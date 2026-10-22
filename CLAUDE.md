@@ -444,6 +444,8 @@ bmi-calculator, compound-annual-growth-rate-calculator, health-insurance-calc, h
 
 **주의:** "배치 완료 = 전부 등록됨"이 아니었음. 배치 작업 후 CATEGORY_MAP/sitemap 등록을 빠뜨린 파일이 실제로 존재했으므로, 새 배치 만들 때마다 `grep -c "'SLUG':" related.js`로 등록 여부 직접 확인할 것.
 
+**"업데이트 필요한 것 점검" 요청 시: `MAINTENANCE.md` §0 절차와 §1 표·2027 대기 목록의 파일부터 먼저 확인할 것.**
+
 ## 연도별 정기 점검 필요 항목 (매년 수치 바뀌는 계산기)
 
 > **전체 유지보수 점검표는 `MAINTENANCE.md` 참고** (2026-09-06 신설 — 법정수치·canonical/sitemap/404·모바일성능·고립페이지 + 점검 캘린더). 아래 표는 계산기 수치 부분 요약.
@@ -454,7 +456,7 @@ bmi-calculator, compound-annual-growth-rate-calculator, health-insurance-calc, h
 |---|---|---|
 | working-days-calc.html | `HOLIDAYS_2026` 공휴일 날짜 목록 (설날/추석 등 음력 기준) | 매년 (다음해 초 필수) |
 | national-pension-calculator.html | 보험료율(9.5%), 상한(659만원)·하한(41만원) | 매년 7월 |
-| health-insurance.html / health-insurance-calc.html / health-insurance-calculator.html | 보험료율(7.19%), 장기요양보험료율(13.14%), 점수당 금액(208.4원) | 매년 |
+| health-insurance.html / health-insurance-calc.html / health-insurance-calculator.html | 보험료율(7.19%), 장기요양보험료율(13.14%), 점수당 금액(211.5원, 2026-10-22 정정) | 매년 |
 | minimum-wage.html | 최저시급(10,320원) | 매년 1월 |
 | ltv-calculator.html | 규제지역 무주택 40%·생애최초 70%·서민실수요 60%, 절대한도 15/25억 구간 (2025.10.15 대책 반영, 2026-09-06 갱신 — 이전엔 폐지된 9억 구간제 40/20·50/30 사용 중이었음), 규제지역 목록 | 부동산 대책 발표 시 수시(분기 1회) |
 | severance.html / severance-tax.html 등 4대보험·세금 계열 전체 | 요율 전반 | 매년 |
