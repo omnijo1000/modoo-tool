@@ -52,12 +52,20 @@ Google Fonts 외부 로드 전면 폐지(EU IP 전송 이슈). `/fonts.css` + `/
 - 미포함 글리프: `✗ ✕ ✔`(Noto Sans KR 자체에 없음) → 시스템폰트 폴백. `✓ → ← ₩ ·`는 포함.
 
 ### SEO 메타/hreflang (SLUG 교체)
+
+한국어 단일 문서 페이지(대부분의 툴·카테고리·법적 고지)는 canonical만 둔다. `?lang=en`은 JS가 문구를 바꾸는 같은 문서이므로 hreflang으로 선언하지 않는다.
+```html
+<link rel="canonical" href="https://modoohub.com/SLUG.html">
+```
+
+실제로 색인 가능한 영문 정적 페이지(`SLUG-en.html`)가 있을 때만 hreflang 세트를 선언한다.
 ```html
 <link rel="canonical" href="https://modoohub.com/SLUG.html">
 <link rel="alternate" hreflang="ko" href="https://modoohub.com/SLUG.html">
-<link rel="alternate" hreflang="en" href="https://modoohub.com/SLUG.html?lang=en">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/SLUG-en.html">
 <link rel="alternate" hreflang="x-default" href="https://modoohub.com/SLUG.html">
 ```
+`sitemap.xml`의 `<xhtml:link>`도 같은 규칙(실제 영문 URL이 있을 때만).
 
 ### related.js (반드시 </body> 직전)
 ```html
@@ -251,11 +259,12 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
 - en 섹션: 같은 key
 
 ### 카운터 업데이트 (replace_all:true)
-- `394가지` → `N가지`
-- `394 tools` → `N tools`
-- `394种工具` → `N种工具`
-- `394種のツール` → `N種のツール`
+- `319가지` → `N가지`
+- `319 tools` → `N tools`
+- `319种工具` → `N种工具`
+- `319種のツール` → `N種のツール`
 - 메타 description도 수동 업데이트
+- 함께 고칠 곳: `index.html`(카드·footer i18n), `about.html`(4개 언어), `category/*.html`의 `All N Tools`, `category/category-i18n.js`의 `.replace('{n}', 'N')`, `llms.txt`, `related.js`의 `CAT_INFO.count`
 
 ## sitemap.xml 업데이트 방법
 

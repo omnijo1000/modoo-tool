@@ -2,6 +2,21 @@
 
 날짜별로 그날 세션에서 있었던 일을 요약. 코드/전략 파일(PROMOTION_PLAN.md, CONTENT_AUDIT_PROGRESS.md, promotion/*)에 이미 기록된 세부사항은 여기서 반복 안 하고 링크만 걺.
 
+## 2026-11-30
+
+### 애드센스 "가치가 별로 없는 콘텐츠" 반려 대응 1차 (브랜치 `fix/adsense-low-value-content`)
+
+진단 원문: 워크스페이스의 `modoo-tool-애드센스-진단-2026-11-30.md`(저장소 밖 파일).
+
+- **홈에 편집 콘텐츠 추가** — hero 아래 '모두의 툴은 어떤 사이트인가요' 섹션(무엇을 하는 곳인지·검증 기준·운영 주체·최종 업데이트) + 카테고리 10곳 안내 문장 + '가이드' 섹션(가이드 8편 카드). 홈 산문 0자 → 약 800자.
+- **AI 표기 정리** — 홈 카드·i18n(ko/en)·`related.js`(4개 언어)의 'AI ○○ 생성기' 9종을 실제 페이지명 '○○ 템플릿 생성기'로 통일. 해당 8개 페이지 eyebrow 'AI · Generator' → 'Template · Generator'.
+- **hreflang 정리** — 실제 영문 정적 URL이 없는데 `?lang=en`을 가리키던 287페이지와 sitemap `<xhtml:link>` 36줄 제거(287 + json/base64 5페이지 = 292페이지). `-en.html` 실페이지가 있는 곳은 유지.
+- **광고 고지 정합** — privacy §3(5항) "현재 광고 미게재" → "애드센스 코드가 설치되어 있고 승인·게재 시작 시 광고가 표시될 수 있음"(ko/en/zh/ja). privacy·terms·contact·about에서 `adsbygoogle.js` 제거(광고 코드는 콘텐츠 762페이지에 유지).
+- **카운터·언어 정합** — 317→319(index·about·카테고리 11페이지·category-i18n.js), 홈 그리드에 누락돼 있던 툴 2개(건강보험료 정산·국민연금 보험료) 카드 추가로 홈 카드 319 = 실제 툴 319, llms.txt 총계 394→319·카테고리 수치를 `related.js` CAT_INFO와 일치, title/description 언어 불일치 8페이지 통일, 홈 카드 '실시간 환율 변환'·unit-converter "Free, no ads" 등 페이지 내용과 어긋나는 문구 수정.
+- **문서** — CLAUDE.md의 hreflang 규칙(한국어 단일 문서는 canonical만, 실제 `-en.html`이 있을 때만 hreflang)과 카운터 갱신 목록 갱신.
+- 검증: 인라인 스크립트 1,282개·JSON-LD 1,217개 문법 오류 0, sitemap 766 URL XML 유효·전부 실파일 존재·스텁 0·중복 0, 수정 페이지 태그 구조 검사 통과.
+- **남은 결정(이번 PR에서 손대지 않음)**: 스텁 69개 삭제 vs Cloudflare Pages 이전(`_redirects`로 실제 301), 본문 1,200자 미만 툴 40개 보강/통합.
+
 ## 2026-08-04 ~ 08-07
 
 ### 사이트 버그 수정
