@@ -263,22 +263,9 @@
     }catch(e){}
   }
 
-  /* ---- English view: release the Korean source text from the system-font guard ----
-     theme-instrument.css keeps .seo / [data-i18n] / .vh source text on system fonts while
-     html[lang="en"] so the Hangul webfont slice is not fetched for text that is about to be
-     translated. By the time this script runs the page's inline i18n has already applied the
-     visitor's language, so the guard can be lifted here (before first paint where possible). */
-  function markI18nReady(){
-    if((document.documentElement.lang || 'ko').slice(0,2) !== 'en') return;
-    var els = document.querySelectorAll('.seo, [data-i18n], .vh[data-vh]');
-    for(var i=0;i<els.length;i++) els[i].classList.add('i18n-ready');
-  }
-  markI18nReady();
-
   injectThemeColor(); /* before first paint where possible */
 
   document.addEventListener('DOMContentLoaded', function(){
-    markI18nReady();
     injectMesh();
     initTooltips();
     injectSkipLink();

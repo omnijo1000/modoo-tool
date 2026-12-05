@@ -22,18 +22,17 @@ html{overflow-x:clip;}
 @supports not (overflow:clip){html{overflow-x:hidden;}}
 body{background:var(--bg); color:var(--text); font-family:var(--sans); min-height:100vh; position:relative; overflow-x:hidden; -webkit-font-smoothing:antialiased;}
 
-/* ---- English view: Korean source text before the page's own i18n runs ----
-   Tool pages keep their SEO/FAQ block and a few labels authored in Korean and swap them
-   for the visitor's language with an inline script. Until that swap lands, a Korean glyph
-   must not fall through to the self-hosted "Noto Sans KR" faces: doing so makes an English
-   visitor download the hangul slice (~70 KB per weight) for text they never read.
-   theme-instrument.js adds .i18n-ready once the swap has happened, so the translated text
-   is back on the brand stack. */
-html[lang="en"] .seo:not(.i18n-ready),
-html[lang="en"] [data-i18n]:not(.i18n-ready),
-html[lang="en"] .vh:not(.i18n-ready){
-  font-family:-apple-system, "Segoe UI", "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-}
+/* ---- English view: keep Korean glyphs off the Hangul webfont ----
+   Tool pages are authored in Korean and their inline i18n swaps the copy for the visitor's
+   language, but an English view still carries Korean text: the pre-i18n source of the
+   SEO/FAQ block, and a few Korean terms kept as examples inside English sentences
+   ("Pyeong (평)", "eojeol", "정말정말"). Under the brand stack those glyphs fell through
+   Segoe UI / SF to the self-hosted "Noto Sans KR" faces and pulled the hangul slice
+   (~70 KB per weight) for text the English visitor barely reads.
+   Leading the English view's stack with the OS Korean faces keeps Latin text exactly where
+   it was (Segoe UI / SF first) and renders Korean with the system font instead, so no
+   hangul slice is fetched. Korean views keep var(--sans) untouched. */
+html[lang="en"]{--sans:-apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;}
 
 /* ---- ambient mesh (injected by theme-instrument.js) ---- */
 .mesh{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;}
