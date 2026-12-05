@@ -385,8 +385,11 @@ def check_jsonld(page_map):
         # FAQ 본문 ↔ JSON-LD 질문 일치(경고)
         if '"FAQPage"' in page.raw:
             for q in re.findall(r'Q\.\s*([^?<>]{5,110}\?)', page.text):
-                key = re.sub(r"\s+", " ", q).strip()[:24]
-                if key and key not in re.sub(r"\s+", " ", page.raw.replace("\\", "")):
+                norm = lambda t: re.sub(r"\s+", " ", t.replace("\\", "")
+                                        .replace("\u2019", "'").replace("\u2018", "'")
+                                        .replace("\u201c", '"').replace("\u201d", '"'))
+                key = norm(q).strip()[:24]
+                if key and key not in norm(page.raw):
                     warn(f"FAQ 본문 질문이 JSON-LD에 없음: {path} / {key}")
     print(f"[3] JSON-LD: 파싱실패 {bad} / Breadcrumb {crumbs} / FAQ {faqs} / ItemList {lists}")
 
@@ -451,7 +454,10 @@ def check_categories(pages, page_map, served):
         crumb = re.search(r"\"BreadcrumbList\".*?\"name\":\"([^\"]+)\",\"item\":\"[^\"]*category/",
                           page.raw, re.S)
         label = crumb.group(1) if crumb else None
-        counts = re.findall(r"(?:도구|계산기)\s*(\d+)개", page.text)
+        # 허브 본문에 "… 61개" 처럼 실제 개수가 표기되는지(전체 319개 카드와 혼동 방지)
+        counts = re.findall(r"(?:도구|계산기)\s*(\d+)개", page.text) + \
+                 re.findall(r"(\d+)개\s*(?:도구|계산기)", page.text)
+        counts = [c for c in counts if c != "319"]
         if counts and str(len(want)) not in counts:
             err(f"{cat}: 본문 표기 {sorted(set(counts))}개 != CATEGORY_MAP {len(want)}")
         elif not counts:
@@ -573,6 +579,7 @@ def check_fonts(pages, page_map):
     faces = re.findall(r"@font-face\{([^}]*)\}", css)
     ranges = []
     files = []
+    weights = set()
     for f in faces:
         if "'Noto Sans KR'" not in f:
             continue
@@ -586,25 +593,26 @@ def check_fonts(pages, page_map):
                 err(f"폰트 파일 없음: {src.group(1)}")
             elif open(fp, "rb").read(4) != b"wOF2":
                 err(f"woff2 형식 아님: {src.group(1)}")
+        if w and w.group(1).strip().isdigit():
+            weights.add(int(w.group(1)))
         if ur:
             for part in ur.group(1).split(","):
-                part = part.strip()
-                m = re.fullmatch(r"U\+([0-9A-Fa-f]+)(?:-([0-9A-Fa-f]+))?", part)
+                m = re.fullmatch(r"U\+([0-9A-Fa-f]+)(?:-([0-9A-Fa-f]+))?",
+                                 part.strip())
                 if m:
                     lo = int(m.group(1), 16)
                     hi = int(m.group(2), 16) if m.group(2) else lo
                     ranges.append((lo, hi))
-        if not w or " " not in w.group(1):
-            warn("Noto Sans KR @font-face가 가변 범위(font-weight:100 900)가 아님")
     if not ranges:
         err("fonts.css에 Noto Sans KR unicode-range 슬라이스 없음")
         return
+    missing_weights = {400, 600, 700} - weights
+    if missing_weights:
+        err(f"Noto Sans KR 웨이트 누락: {sorted(missing_weights)}")
     missing = Counter()
     for path, page in page_map.items():
         for ch in set(page.raw):
             cp = ord(ch)
-            if any(hi <= cp for hi in ()) :
-                continue
             if any(lo <= cp <= hi for lo, hi in ranges):
                 continue
             if any(lo <= cp <= hi for lo, hi in EMOJI_OK):
@@ -617,8 +625,8 @@ def check_fonts(pages, page_map):
              + " ".join(f"{c}(U+{ord(c):04X})" for c, _ in missing.most_common(12)))
     total = sum(os.path.getsize(os.path.join(ROOT, f.lstrip("/")))
                 for f in files if os.path.exists(os.path.join(ROOT, f.lstrip("/"))))
-    print(f"[7] 폰트: 슬라이스 {len(files)}개 / 전체 {total/1024:.0f} KB / "
-          f"미커버 문자 {len(missing)}종")
+    print(f"[7] 폰트: @font-face {len(files)}개 / 웨이트 {sorted(weights)} / "
+          f"전체 {total/1024:.0f} KB / 미커버 문자 {len(missing)}종")
 
 
 # --------------------------------------------------------------------------- #
