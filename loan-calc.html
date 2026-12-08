@@ -45,6 +45,7 @@
   .faq-list { margin-top:12px; }
 
   .show { display:block !important; }
+html[lang="en"] .guide-links{display:none;}
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
@@ -73,6 +74,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"대출이자 계산기","url":"https://modoohub.com/loan-calc.html","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"대출금액·이자율·기간 입력으로 월 납입금, 총 이자, 상환 스케줄을 즉시 계산. 원리금균등·원금균등·만기일시 전부 지원."}</script>
 <script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer></script>
 </head>
 <body>
 <header>
@@ -176,7 +178,7 @@
     </table></div>
   </div>
 
-    <div class="seo" role="region" aria-label="도움말 및 자주 묻는 질문" id="seoSection"><p style="font-size:13px;margin-bottom:16px;"><a href="guides/loan-equal-payment-vs-equal-principal-interest-diff.html" style="color:var(--cyan);">📖 원리금균등 vs 원금균등, 총이자 3,500만원 차이의 비밀 가이드 보기</a></p><p style="font-size:13px;margin-bottom:16px;"><a href="guides/rental-contract-checklist.html" style="color:var(--cyan);">📖 전월세 계약 전 체크리스트 가이드 보기</a></p>
+    <div class="seo" role="region" aria-label="도움말 및 자주 묻는 질문" id="seoSection"><p class="guide-links" style="font-size:13px;margin-bottom:16px;"><a href="guides/loan-equal-payment-vs-equal-principal-interest-diff.html" style="color:var(--cyan);">📖 원리금균등 vs 원금균등, 총이자 3,500만원 차이의 비밀 가이드 보기</a></p><p class="guide-links" style="font-size:13px;margin-bottom:16px;"><a href="guides/rental-contract-checklist.html" style="color:var(--cyan);">📖 전월세 계약 전 체크리스트 가이드 보기</a></p>
     <h2 id="seoTitle">대출이자 계산기 완벽 가이드</h2>
     <p id="seoDesc">대출이자 계산기는 대출금액·이자율·상환기간을 입력하면 월 납입금, 총 상환액, 총 이자를 즉시 계산합니다. 원리금균등상환은 매달 납입금이 동일해 예산 관리가 쉽고 대부분의 주택담보대출·전세자금대출에 적용됩니다. 원금균등상환은 원금을 동일하게 나눠 갚고 이자가 매달 줄어드는 방식으로 총 이자 부담이 적지만 초기 납입금이 높습니다. 만기일시상환은 이자만 납부하다 만기에 원금을 일시 상환하는 방식으로 전세자금·단기 운전자금에 활용됩니다. 원리금균등 계산 공식: 월납입금 = 원금 × [r(1+r)ⁿ] / [(1+r)ⁿ−1], 여기서 r=월이율(연이율÷12), n=상환 개월 수. 예: 3억원·연 4%·30년 → 월 1,432,246원, 총 이자 약 2억1,600만원. 참고로 연 이율이 0%인 무이자 대출은 r=0이라 위 공식이 0/0이 되므로, 계산기는 이 경우 월납입금 = 원금 ÷ 개월 수로 별도 계산합니다.</p>
     <h2 id="seoExTitle">대출 계산 예시</h2>
@@ -201,13 +203,53 @@
   <footer>계산 결과는 참고용입니다 · 실제 대출 조건은 금융기관에 문의하세요 · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">개인정보처리방침</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">소개</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">문의</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">이용약관</a></footer>
 </main>
 <script>
-function fmt(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+function loanIsEn(){ return (document.documentElement.lang||'').slice(0,2) === 'en'; }
+function fmt(n) { return loanIsEn() ? '₩' + Math.round(n).toLocaleString('en-US') : Math.round(n).toLocaleString('ko-KR') + '원'; }
 function fmtShort(n) {
+  if(loanIsEn()) return fmt(n);
   if(n >= 100000000) return (n/100000000).toFixed(1)+'억원';
   if(n >= 10000) return Math.round(n/10000)+'만원';
   return fmt(n);
 }
 
+const LOAN_EN = {
+  '대출이자':'Loan Interest','계산기':'Calculator',
+  '원리금균등·원금균등 상환 방식별 월 납입금액 자동 계산':'Monthly payment for equal-payment, equal-principal and bullet repayment',
+  '원리금균등':'Equal payment','원금균등':'Equal principal','만기일시상환':'Bullet repayment',
+  '대출 금액':'Loan amount','원':'KRW','5천만':'₩50M','1억':'₩100M','2억':'₩200M','3억':'₩300M','5억':'₩500M',
+  '연 금리 (%)':'Annual interest rate (%)','2026년 주담대 평균 약 4~5%':'Korean mortgage rates averaged about 4–5% in 2026',
+  '대출 기간':'Loan term','년':'years',
+  '✓ 원리금균등 계산 결과':'✓ Equal payment result','✓ 원금균등 계산 결과':'✓ Equal principal result','✓ 만기일시상환 계산 결과':'✓ Bullet repayment result',
+  '월 납입금액 (고정)':'Monthly payment (fixed)','첫 달 납입금액':'First month payment','월 이자 납입금액':'Monthly interest payment',
+  '대출 원금':'Principal','총 납입금액':'Total repayment','총 이자':'Total interest','이자 비율':'Interest share',
+  '첫 달 납입금':'First month payment','마지막 달 납입금':'Last month payment',
+  '상환 방식 비교':'Compare repayment methods','월 납입 (고정)':'Monthly payment (fixed)','첫 달 납입':'First payment',
+  '상환 스케줄':'Repayment schedule','처음 12개월':'First 12 months',
+  '회차':'No.','납입금':'Payment','원금':'Principal','이자':'Interest','잔액':'Balance',
+  '📖 원리금균등 vs 원금균등, 총이자 3,500만원 차이의 비밀 가이드 보기':'📖 Read the guide: Equal payment vs equal principal →'
+};
+const _loanOrig = new WeakMap();
+function localizeLoan(){
+  if(!localizeLoan._host){
+    localizeLoan._host = document.querySelector('main');
+    if(!localizeLoan._host) return;
+  }
+  const walker = document.createTreeWalker(localizeLoan._host, NodeFilter.SHOW_TEXT);
+  let n;
+  while((n = walker.nextNode())){
+    const el = n.parentElement;
+    if(!el) continue;
+    if(el.closest('.seo')) continue;
+    if(!_loanOrig.has(n) && !/[\uAC00-\uD7A3]/.test(n.nodeValue)) continue;
+    if(!_loanOrig.has(n)) _loanOrig.set(n, n.nodeValue);
+    const original = _loanOrig.get(n);
+    const m = original.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    const core = (m ? m[2] : original).replace(/\s+/g,' ');
+    let next = original;
+    if(loanIsEn() && LOAN_EN[core] !== undefined) next = m ? m[1] + LOAN_EN[core] + m[3] : LOAN_EN[core];
+    if(n.nodeValue !== next) n.nodeValue = next;
+  }
+}
 let repayType = 'equal-payment';
 
 function setLoan(v) { document.getElementById('loanAmt').value = v; calc(); }
@@ -267,7 +309,7 @@ function calc() {
       const interest = balance * monthlyRate;
       const principal = monthly - interest;
       balance -= principal;
-      rows.push(`<tr><td>${i}회</td><td>${fmt(monthly)}</td><td>${fmt(principal)}</td><td>${fmt(interest)}</td><td>${fmtShort(Math.max(0,balance))}</td></tr>`);
+      rows.push(`<tr><td>${i}${loanIsEn()?'':'회'}</td><td>${fmt(monthly)}</td><td>${fmt(principal)}</td><td>${fmt(interest)}</td><td>${fmtShort(Math.max(0,balance))}</td></tr>`);
     }
     document.getElementById('scheduleBody').innerHTML = rows.join('');
 
@@ -287,7 +329,7 @@ function calc() {
       balance -= principalPerMonth;
       if(i===1) firstMonthly = monthly;
       if(i===months) lastMonthly = monthly;
-      if(i<=12) rows.push(`<tr><td>${i}회</td><td>${fmt(monthly)}</td><td>${fmt(principalPerMonth)}</td><td>${fmt(interest)}</td><td>${fmtShort(Math.max(0,balance))}</td></tr>`);
+      if(i<=12) rows.push(`<tr><td>${i}${loanIsEn()?'':'회'}</td><td>${fmt(monthly)}</td><td>${fmt(principalPerMonth)}</td><td>${fmt(interest)}</td><td>${fmtShort(Math.max(0,balance))}</td></tr>`);
     }
 
     document.getElementById('resultTag').textContent = '✓ 원금균등 계산 결과';
@@ -321,7 +363,7 @@ function calc() {
     const rows = [];
     for(let i=1; i<=Math.min(12, months); i++) {
       const isLast = i===months;
-      rows.push(`<tr><td>${i}회</td><td>${fmt(isLast?monthlyInterest+loan:monthlyInterest)}</td><td>${fmt(isLast?loan:0)}</td><td>${fmt(monthlyInterest)}</td><td>${fmtShort(isLast?0:loan)}</td></tr>`);
+      rows.push(`<tr><td>${i}${loanIsEn()?'':'회'}</td><td>${fmt(isLast?monthlyInterest+loan:monthlyInterest)}</td><td>${fmt(isLast?loan:0)}</td><td>${fmt(monthlyInterest)}</td><td>${fmtShort(isLast?0:loan)}</td></tr>`);
     }
     document.getElementById('scheduleBody').innerHTML = rows.join('');
   }
@@ -342,6 +384,7 @@ function calc() {
   document.getElementById('cEqPrinMonthly').textContent = fmt(eqPrinFirst);
   document.getElementById('cEqPrinInterest').textContent = fmtShort(eqPrinInterest);
   compareEl.classList.add('show');
+  localizeLoan();
 }
 </script>
 <script>
@@ -382,7 +425,7 @@ ja:{btn:'🌐 한국어',back:'← ホーム',
 let _loanLang=(()=>{const u=new URLSearchParams(location.search).get('lang');if(u&&_loanSeo[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_loanSeo[s])return s;const n=(navigator.language||'').slice(0,2);return n==='ja'?'en':n==='zh'?'en':n==='ko'?'ko':'en';})();
 const _loanOrder=['ko','en'];
 function loanCycleLang(){const i=_loanOrder.indexOf(_loanLang);_loanLang=_loanOrder[(i+1)%_loanOrder.length];localStorage.setItem('modoo_lang',_loanLang);const url=new URL(location.href);url.searchParams.set('lang',_loanLang);history.replaceState({},'',url);loanApplyLang();}
-function loanApplyLang(){const t=_loanSeo[_loanLang];document.getElementById('loanLangBtn').textContent=t.btn;document.getElementById('loanBack').textContent=t.back;document.getElementById('seoTitle').textContent=t.title;document.getElementById('seoDesc').textContent=t.desc;document.getElementById('seoExTitle').textContent=t.exTitle;document.getElementById('seoExList').innerHTML=t.exList;document.getElementById('seoFaqTitle').textContent=t.faqTitle;document.getElementById('seoFaqList').innerHTML=t.faq;}
+function loanApplyLang(){const t=_loanSeo[_loanLang];document.documentElement.lang=_loanLang;document.title=t.title;document.getElementById('loanLangBtn').textContent=t.btn;document.getElementById('loanBack').textContent=t.back;document.getElementById('seoTitle').textContent=t.title;document.getElementById('seoDesc').textContent=t.desc;document.getElementById('seoExTitle').textContent=t.exTitle;document.getElementById('seoExList').innerHTML=t.exList;document.getElementById('seoFaqTitle').textContent=t.faqTitle;document.getElementById('seoFaqList').innerHTML=t.faq;if(document.getElementById('result')){if(typeof calc==='function')calc();if(typeof localizeLoan==='function')localizeLoan();}}
 loanApplyLang();
 </script>
 <script src="theme-instrument.js"></script>

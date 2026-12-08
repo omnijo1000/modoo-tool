@@ -33,6 +33,7 @@
 <meta name="twitter:description" content="연봉이나 월급을 입력하면 시간당 급여(시급)로 즉시 변환합니다. 주당 근무 시간, 근무일수, 연차·공휴일까지 반영해 정확한 실질 시급을 계산하는 무료 도구.">
 <meta name="twitter:image" content="https://modoohub.com/og-image.png">
 <script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer></script>
 </head>
 <body>
 <header>
@@ -100,6 +101,12 @@ const _i18n={
   ja:{pageTitle:'時給換算計算機 | Modooツール',h1:'💰 時給換算計算機',sub:'年収・月収を時給に換算します',backLink:'← ホーム',langBtn:'🌐 한국어',tab0:'年収→時給',tab1:'月収→時給',annualLabel:'年収（万円）',monthlyLabel:'月収（万円）',workDaysLabel:'週の勤務日数',workHoursLabel:'1日の勤務時間',hourlyLbl:'時給',dailyLbl:'日給',weeklyLbl:'週給',monthlyLbl2:'月給',seoHtml:`<h2>時給換算計算機とは</h2><p>年収または月収を時給に換算します。週の勤務日数と1日の勤務時間をカスタマイズできます。この日本語画面は入力値を「万円」単位で処理します（例：500と入力すると500万円）。英語・中国語画面に切り替えると入力した数値をそのまま使う方式に自動的に変わります（例：80000=$80,000）。フリーランスの料金設定、求人比較、給与交渉に役立ちます。公式：時給 = 年収 / (52週 × 週の勤務日数 × 1日の勤務時間)。</p><h2 class="seo-sub">よくある質問</h2><details class="faq-item"><summary>Q. 年収500万円の時給は？</summary><p>A. 週5日・1日8時間の場合：500万円/(52×5×8)≈2,404円/時間。</p></details><details class="faq-item"><summary>Q. 2024年の最低賃金は？</summary><p>A. 2024年度の全国加重平均最低賃金は1,004円/時間です。</p></details><details class="faq-item"><summary>Q. 年収と月収で計算結果が異なるのはなぜ？</summary><p>A. 年収は52週基準、月収は12ヶ月基準で計算します。賞与の有無でも差が出ます。</p></details><details class="faq-item"><summary>Q. 残業代は含まれますか？</summary><p>A. このツールは所定労働時間のみ計算します。残業代は通常1.25〜1.5倍です。</p></details><details class="faq-item"><summary>Q. フリーランスの料金設定に使えますか？</summary><p>A. はい。目標年収を入力して必要な時給を計算できます。</p></details><details class="faq-item"><summary>Q. 社会保険や税金は？</summary><p>A. このツールは額面計算のみです。社会保険料や所得税は別途考慮してください。</p></details><details class="faq-item"><summary>Q. 2つの求人を比較するには？</summary><p>A. 同じ勤務条件で両方の給与を時給換算して比較してください。</p></details><details class="faq-item"><summary>Q. パートタイムにも使えますか？</summary><p>A. はい。勤務日数と勤務時間をパートの条件に合わせて設定してください。</p></details>`}
 };
 let currentLang='ko', mode=0;
+const SOURCE={
+ko:'📌 2026년 고시 기준 (최종 확인: 2026.7)<br>· 출처: 고용노동부, 국민건강보험공단, 국민연금공단<br>· 본 계산 결과는 참고용이며 실제 금액과 다를 수 있습니다.',
+en:'📌 Based on 2026 published rates (last checked Jul 2026)<br>· Sources: Ministry of Employment and Labor, NHIS, NPS<br>· Results are for reference; actual amounts may differ.',
+zh:'📌 以2026年公告标准为准（最终确认：2026.7）<br>· 来源：雇佣劳动部、国民健康保险公团、国民年金公团<br>· 计算结果仅供参考，实际金额可能不同。',
+ja:'📌 2026年の告示基準（最終確認：2026.7）<br>· 出典：雇用労働部、国民健康保険公団、国民年金公団<br>· 計算結果は参考用であり、実際の金額と異なる場合があります。'
+};
 const CURRENCY={ko:{mult:10000,prefix:'₩',suffix:''},en:{mult:1,prefix:'$',suffix:''},zh:{mult:1,prefix:'',suffix:'元'},ja:{mult:10000,prefix:'',suffix:'円'}};
 const PLACEHOLDERS={ko:{annual:'5000',monthly:'400'},en:{annual:'80000',monthly:'6500'},zh:{annual:'200000',monthly:'16000'},ja:{annual:'500',monthly:'40'}};
 function detectLang(){const p=new URLSearchParams(location.search).get('lang');if(p&&_i18n[p])return p;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=navigator.language||'';if(n.startsWith('zh'))return'en';if(n.startsWith('ja'))return'en';if(n.startsWith('ko'))return'ko';return'en';}
@@ -107,6 +114,7 @@ function applyLang(l){
   const t=_i18n[l]||_i18n.ko;document.title=t.pageTitle;document.documentElement.lang=l;
   document.querySelectorAll('[data-i18n]').forEach(el=>{const v=t[el.dataset.i18n];if(v!==undefined)el.innerHTML=v;});
   document.getElementById('seoContent').innerHTML=t.seoHtml||'';
+  const dsEl=document.getElementById('dataSource');if(dsEl)dsEl.innerHTML=SOURCE[l]||SOURCE.ko;
   const ph=PLACEHOLDERS[l]||PLACEHOLDERS.ko;
   document.getElementById('annual').placeholder=ph.annual;
   document.getElementById('monthly').placeholder=ph.monthly;
@@ -162,7 +170,7 @@ function calc(){
 <script src="theme-instrument.js"></script>
 <footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">개인정보처리방침</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">소개</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">문의</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">이용약관</a></footer>
 <script src="related.js"></script>
-  <p class="data-source" style="text-align:center;font-size:12px;color:var(--text-dim);line-height:1.7;margin-top:16px;padding:0 24px;">📌 2026년 고시 기준 (최종 확인: 2026.7)<br>· 출처: 고용노동부, 국민건강보험공단, 국민연금공단<br>· 본 계산 결과는 참고용이며 실제 금액과 다를 수 있습니다.</p>
+  <p class="data-source" id="dataSource" style="text-align:center;font-size:12px;color:var(--text-dim);line-height:1.7;margin-top:16px;padding:0 24px;">📌 2026년 고시 기준 (최종 확인: 2026.7)<br>· 출처: 고용노동부, 국민건강보험공단, 국민연금공단<br>· 본 계산 결과는 참고용이며 실제 금액과 다를 수 있습니다.</p>
 </body>
 </html>
 
