@@ -492,7 +492,7 @@ bmi-calculator, compound-annual-growth-rate-calculator, health-insurance-calc, h
 3. **파일 저장 전 브라우저에서 실제로 열어서 콘솔 에러(`read_console_messages` 또는 개발자도구 Console) 확인**할 것. 최소한 로드 시점 에러는 0이어야 함. 특히:
    - 같은 페이지에 `<script>` 블록이 여러 개면, 뒤 블록에서 `const`/`let`으로 선언한 걸 앞 블록에서 즉시 실행 코드가 먼저 참조하고 있지 않은지 확인 (TDZ/ReferenceError). 초기화 호출(`init()`, `addXxx()`, `renderXxx()` 등)은 그 함수가 참조하는 모든 `const`/`let` 선언보다 반드시 뒤에 와야 함.
    - `document.getElementById('X').textContent=...`처럼 null 체크 없이 바로 프로퍼티 접근하는 코드는, 그 id를 가진 요소가 실제로 HTML에 있는지 확인. 없으면 그 시점에서 예외가 터져 **그 함수의 남은 코드 전체가 실행되지 않고 스킵됨** (예: open-graph-generator.html은 없는 `formLabel` id 때문에 그 아래 20개 라벨이 전부 초기 로드 시 언어 적용 안 되고 있었음).
-4. **헤더 카테고리 칩(`rt-hdr-cat`)은 related.js가 모든 페이지에 자동 주입**하므로 개별 파일에서 손댈 필요 없음 — 다만 이 요소는 항상 헤더 우측 끝에 오도록 `margin-left:auto`가 related.js 자체 CSS에 박혀 있음(2026-08-18 수정). 헤더 구조를 새로 만들 때 `header{display:flex}`를 벗어나는 레이아웃을 쓰면 이 정렬이 깨질 수 있으니 기존 헤더 구조(`<header><div class="dot"></div><span class="header-label">...</span><a class="back-link">...</a>[<div class="lang-toggle">...]</header>`)를 그대로 따를 것.
+4. **헤더 카테고리 칩(`rt-hdr-cat`)은 related.js가 모든 페이지에 자동 주입**하므로 개별 파일에서 손댈 필요 없음. 2026-12-09부터는 `.header-actions` 그룹(있으면 그 안 EN 앞, 없으면 header 끝)에 들어가고 560px 이하에서 숨겨진다. 헤더는 **좌측 = 브랜드(dot+header-label) + 뒤로가기, 우측 = `.header-actions`(가이드·EN·카테고리 칩)** 구조를 따를 것 — 우측 요소에 `margin-left:auto`를 각각 주면 여백이 갈라져 가운데로 떠 버린다(2026-12-09 수정). 표준: `<header><div class="dot"></div><span class="header-label">MODOO HUB</span><a class="back-link" href="index.html">← 모두의 툴</a><div class="header-actions"><button type="button" class="lang-toggle">🌐 EN</button></div></header>`
 5. 배치 작업 끝나면 실제로 `git push`까지 됐는지, 그리고 GitHub Pages(커스텀 도메인, main 브랜치 서빙)에 반영됐는지 `curl`로 라이브 원본을 직접 떠서 확인할 것 — 로컬 커밋만 하고 push 안 한 채로 "완료"라고 보고한 적 있었음(2026-08-18). AI 요약 도구(WebFetch 등)로 XML/큰 파일 개수를 세면 잘못 셀 수 있으니, 개수 확인은 `curl | grep -c` 같은 직접적인 방법을 쓸 것.
 6. **`about.html`/`privacy.html`/`terms.html`을 수정할 때마다 두 가지를 같이 갱신할 것** (2026-08-18, 애드센스 E-E-A-T 대응으로 신설 — fable5 크로스체크로 "about 페이지 자체가 없다"는 제3자 분석은 틀렸고, "운영자 신원 정보가 없다"는 지적만 유효했던 것으로 확인):
    - 각 파일 4개 언어(ko/en/zh/ja, `privacy.html`은 ja 없이 ko/en/zh) 블록의 `<p class="updated">최종 업데이트: ...` 날짜를 실제 수정일로 갱신. 한 언어만 고치고 나머지 언어 날짜를 안 맞추면 언어별로 최종수정일이 어긋나므로 4곳(또는 3곳) 전부 확인.
@@ -619,7 +619,7 @@ bmi-calculator, compound-annual-growth-rate-calculator, health-insurance-calc, h
 
 ### QA 항목
 - **신규 툴 폰트는 `<link rel="stylesheet" href="/fonts.css">` 1줄** (2026-09-02 self-host 전환). Google Fonts `<link>`·preconnect 금지. (위 "폰트" 섹션 참고)
-- **헤더는 `<div class="dot"></div><span class="header-label">MODOO HUB</span><a class="back-link">...<div class="lang-toggle">` 표준**. `.logo`·`.lang-btn` 클래스 금지(theme CSS가 스타일 안 함).
+- **헤더는 `<div class="dot"></div><span class="header-label">MODOO HUB</span><a class="back-link">...<div class="header-actions"><button class="lang-toggle">` 표준(좌: 브랜드+뒤로가기 / 우: 액션 그룹)**. `.logo`·`.lang-btn` 클래스 금지(theme CSS가 스타일 안 함). 우측 요소마다 `margin-left:auto`를 주지 말 것.
 - **`header{}`·`.back-link{}`·`.seo{}`·`.readout{}` 등 공유 클래스를 개별 파일 `<style>`에서 재정의하지 말 것** — theme-instrument.css가 중앙 관리. 재정의하면 페이지마다 미묘하게 어긋남.
 - **lang toggle은 `<button type="button" class="lang-toggle">`**. `<div>` 금지. FAQ는 `<details class="faq-item"><summary>Q</summary><p>A</p></details>` (theme가 `details.faq-item` 스타일). `<div class="faq-item">`·`.faq-q`·`.faq-a`·커스텀 아코디언 JS 금지.
 - **i18n 문자열을 정규식으로 변환할 때 `\'`(이스케이프된 아포스트로피) 보존** — 라인 기반 매칭 쓰고, `re.sub` 치환문은 콜백(`lambda m: ...`)으로 (치환 문자열의 `\\`가 재해석되어 JSON-LD `\.` 깨진 사례 있음).
