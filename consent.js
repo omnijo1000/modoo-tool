@@ -112,6 +112,17 @@
     btnWrap.appendChild(no); btnWrap.appendChild(ok);
     bar.appendChild(msg); bar.appendChild(btnWrap);
     document.body.appendChild(bar);
+    banner = { bar: bar, msg: msg, more: a, no: no, ok: ok };
+  }
+  var banner = null;
+  function refreshBanner() {
+    if (!banner) return;
+    var t = T[lang()] || T.ko;
+    banner.msg.firstChild.nodeValue = t.msg + ' ';
+    banner.more.textContent = t.more;
+    banner.no.textContent = t.no;
+    banner.ok.textContent = t.ok;
+    banner.bar.setAttribute('aria-label', t.more);
   }
   function mkBtn(label, bg, fg, bd) {
     var b = document.createElement('button');
@@ -128,4 +139,16 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
   else build();
+
+  // 배너가 떠 있는 동안 언어를 바꾸면 배너 문구도 함께 바뀌게 한다
+  try {
+    new MutationObserver(refreshBanner).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== document) {
+      if (t.classList && t.classList.contains('lang-toggle')) { setTimeout(refreshBanner, 0); setTimeout(refreshBanner, 150); return; }
+      t = t.parentElement;
+    }
+  }, true);
 })();
