@@ -2209,7 +2209,7 @@ var GLANG_TEXT = {
   ko: {h1:'가이드', sub:'4대보험·세금·부동산·개발·디자인 실무에서 흔히 헷갈리는 지점을 계산 구조까지 파고들어 정리했습니다.', ph:'가이드 검색...', label:'가이드 검색', empty:'검색 결과가 없습니다.', countSuffix:'개 가이드', back:'← 모두의 툴', toggle:'🌐 EN'},
   en: {h1:'Guides', sub:'In-depth breakdowns of the calculation logic behind common confusions in insurance, tax, real estate, dev, and design work.', ph:'Search guides...', label:'Search guides', empty:'No results.', countSuffix:' guides', back:'← All Tools', toggle:'🌐 한국어'}
 };
-var guideLang = (localStorage.getItem('modoo_lang') === 'en') ? 'en' : 'ko';
+var guideLang = (function(){var q=(new URLSearchParams(location.search).get('lang')||'').slice(0,2);if(q==='en'||q==='ko')return q;return localStorage.getItem('modoo_lang')==='en'?'en':'ko';})();
 
 function applyGuideLang() {
   var t = GLANG_TEXT[guideLang];
@@ -2229,6 +2229,12 @@ function applyGuideLang() {
 
 function toggleGuideLang() {
   guideLang = guideLang === 'ko' ? 'en' : 'ko';
+  try { localStorage.setItem('modoo_lang', guideLang); } catch (e) {}
+  try {
+    var u = new URL(location.href);
+    u.searchParams.set('lang', guideLang);
+    history.replaceState(null, '', u);
+  } catch (e) {}
   applyGuideLang();
 }
 
