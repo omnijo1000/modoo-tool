@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080B14">
-<title>PNG to SVG, 사실은 벡터 트레이싱이 아니다 — 픽셀마다 rect 하나</title>
+<title>PNG to SVG 변환의 동작 방식과 한계</title>
 <meta name="description" content="PNG를 SVG로 바꿔주는 도구가 왜 진짜 벡터 트레이싱이 아니라 픽셀 하나마다 1×1 rect를 찍어내는 방식인지, 실제 코드로 원리와 한계를 설명합니다.">
 <link rel="canonical" href="https://modoohub.com/guides/png-to-svg-not-real-vector-tracing.html">
+<meta name="robots" content="noindex, follow">
 <link rel="alternate" hreflang="ko" href="https://modoohub.com/guides/png-to-svg-not-real-vector-tracing.html">
 <link rel="alternate" hreflang="en" href="https://modoohub.com/guides/png-to-svg-not-real-vector-tracing-en.html">
 <link rel="alternate" hreflang="x-default" href="https://modoohub.com/guides/png-to-svg-not-real-vector-tracing.html">
@@ -18,9 +19,9 @@
 <link rel="stylesheet" href="/fonts.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3371462986089885" crossorigin="anonymous"></script>
+
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"PNG to SVG, 사실은 벡터 트레이싱이 아니다 — 픽셀마다 rect 하나","description":"PNG를 SVG로 바꿔주는 도구가 왜 진짜 벡터 트레이싱이 아니라 픽셀 하나마다 1×1 rect를 찍어내는 방식인지, 실제 코드로 원리와 한계를 설명합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"PNG to SVG 변환의 동작 방식과 한계","description":"PNG를 SVG로 바꿔주는 도구가 왜 진짜 벡터 트레이싱이 아니라 픽셀 하나마다 1×1 rect를 찍어내는 방식인지, 실제 코드로 원리와 한계를 설명합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -66,7 +67,7 @@ details p{margin-top:8px;margin-bottom:0;}
 </header>
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
-  <h1>PNG to SVG, 사실은 벡터 트레이싱이 아니다 — 픽셀마다 rect 하나</h1>
+  <h1>PNG to SVG 변환의 동작 방식과 한계</h1>
   <p class="meta">가이드 · 2026-08-19 최종 확인</p>
 
   <p>"PNG를 SVG로 바꿔준다"는 온라인 도구를 써본 사람이라면 한 번쯤 의아했을 겁니다. 로고를 넣었더니 결과 SVG 파일이 원본 PNG보다 훨씬 크고, 확대해보면 여전히 계단처럼 각져 보입니다. SVG는 벡터 포맷이라 무한히 확대해도 매끈해야 하는데 왜 이럴까요. 답은 간단합니다 — 이런 도구 대부분은 "벡터 트레이싱(vector tracing)"을 하는 게 아니라, 픽셀 하나하나를 그대로 SVG 도형으로 다시 찍어내는 방식이기 때문입니다. 이 가이드는 실제 코드를 근거로 그 차이를 설명합니다.</p>
