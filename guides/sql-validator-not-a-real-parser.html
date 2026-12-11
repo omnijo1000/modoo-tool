@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080B14">
-<title>SQL 유효성 검사기는 사실 파서가 아니다</title>
+<title>SQL 유효성 검사기의 동작 방식과 한계</title>
 <meta name="description" content="브라우저용 SQL 유효성 검사기가 실제로 무엇을 검사하는지 코드로 확인합니다. 괄호·따옴표 짝만 보는 한계와 진짜 파서와의 차이.">
 <link rel="canonical" href="https://modoohub.com/guides/sql-validator-not-a-real-parser.html">
+<meta name="robots" content="noindex, follow">
 <link rel="alternate" hreflang="ko" href="https://modoohub.com/guides/sql-validator-not-a-real-parser.html">
 <link rel="alternate" hreflang="en" href="https://modoohub.com/guides/sql-validator-not-a-real-parser-en.html">
 <link rel="alternate" hreflang="x-default" href="https://modoohub.com/guides/sql-validator-not-a-real-parser.html">
@@ -18,7 +19,7 @@
 <link rel="stylesheet" href="/fonts.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3371462986089885" crossorigin="anonymous"></script>
+
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Article","headline":"SQL 유효성 검사기는 사실 파서가 아니다 — 괄호·따옴표·키워드 3가지만 본다","description":"브라우저용 SQL 유효성 검사기가 실제로 무엇을 검사하는지 코드를 직접 열어 확인합니다. 괄호 짝, 따옴표 짝, 키워드 존재 여부 3가지만 보는 얕은 검사임을 실험으로 증명합니다.","datePublished":"2026-08-25","dateModified":"2026-08-25","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
@@ -65,7 +66,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 </header>
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
-  <h1>SQL 유효성 검사기는 사실 파서가 아니다 — 괄호·따옴표·키워드 3가지만 본다</h1>
+  <h1>SQL 유효성 검사기의 동작 방식과 한계</h1>
   <p class="meta">가이드 · 2026.08.25 최종 확인</p>
 
   <p>"SQL 유효성 검사"라는 이름을 보면 마치 데이터베이스 엔진이 SQL을 해석하는 것과 같은 수준의 검증을 기대하게 됩니다. 하지만 브라우저에서 돌아가는 경량 SQL 검사기 대부분은 실제로 SQL 문법을 이해하지 않습니다. 이 가이드는 실제 코드를 열어 무엇을 검사하고 무엇을 검사하지 않는지 확인하고, 그 한계가 왜 생기는지, 그리고 그런데도 왜 여전히 쓸모가 있는지를 정리합니다.</p>

@@ -3,9 +3,9 @@
 ## 프로젝트 개요
 - **사이트**: https://modoohub.com
 - **구성**: 단일 HTML 파일 집합 (SPA 아님, 각 툴마다 별도 .html)
-- **현재 툴 수**: 317개 (index.html footer 카운터 기준, 2026-07-17 실제 카드 수 재계산 후 정정 — 이전 표기 394/336/327은 오래된 스냅샷과 실제 카드 수 사이 드리프트였음)
-- **HTML 파일**: 387개 (index.html, privacy.html, naverfc…html, category/×11 제외)
-- **sitemap.xml**: 403 URL 항목
+- **현재 툴 수**: 327개 (index.html 도구 카드 실측 — 주석 제외 `<a class="tool-card">` 327개, 2026-12-11 재계산. 이전 표기 319/317은 오래된 스냅샷과 드리프트였음)
+- **HTML 파일**: 394개 (루트 기준, 스텁·카테고리·법적 페이지 포함)
+- **sitemap.xml**: 766 URL 항목 (루트 334 + 가이드 431 + 홈 1, 2026-12-11 실측)
 - **카테고리 허브**: /category/ 디렉토리, 11개 HTML + category-i18n.js
 
 ## 필수 코드 (모든 새 HTML 파일에 공통)
@@ -813,3 +813,7 @@ data-i18n="skipLink">` + 4개 언어 `skipLink` 키. theme-instrument.js injectS
 - PDF.js: `https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js`
 - PDF.js worker: `https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js`
 - jsPDF: `https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js`
+
+## AdSense 개선 작업 (2026-12-11, 브랜치 muse/fix-modoohub-adsense-2026-12-11)
+- 홈페이지 도구 수 327개로 정정, zh/ja i18n·콘텐츠 블록 제거(ko/en 2언어 체계), index/about의 '4개 언어' 표기 수정.
+- 중복 계산기 통합(대출·연봉·부가세)은 noindex + canonical 방식. 자세한 내용은 해당 PR 설명 참조.

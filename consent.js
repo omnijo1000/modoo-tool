@@ -83,10 +83,8 @@
     return (document.documentElement.lang || 'ko').slice(0, 2);
   }
   var T = {
-    ko: { msg: '이 사이트는 방문 통계(Google Analytics)와 광고(Google AdSense)에 쿠키를 사용합니다. 계산·변환 도구의 입력값은 브라우저에서만 처리되며 전송되지 않습니다.', ok: '모두 동의', no: '필수만 사용', more: '자세히' },
-    en: { msg: 'This site uses cookies for analytics (Google Analytics) and ads (Google AdSense). Data you type into the tools is processed only in your browser and is never sent.', ok: 'Accept all', no: 'Essential only', more: 'Details' },
-    zh: { msg: '本站使用 Cookie 进行访问统计（Google Analytics）和广告（Google AdSense）。您在工具中输入的内容仅在浏览器本地处理，不会被发送。', ok: '全部同意', no: '仅必要', more: '详情' },
-    ja: { msg: 'このサイトはアクセス解析（Google Analytics）と広告（Google AdSense）に Cookie を使用します。ツールに入力した内容はブラウザ内でのみ処理され、送信されません。', ok: 'すべて同意', no: '必須のみ', more: '詳細' }
+    ko: { msg: '이 사이트는 방문 통계(Google Analytics)와 광고(Google AdSense, 승인 후에만 표시)에 쿠키를 사용합니다. 계산·변환 도구의 입력값은 브라우저에서만 처리되며 전송되지 않습니다.', ok: '모두 동의', no: '필수만 사용', more: '자세히' },
+    en: { msg: 'This site uses cookies for analytics (Google Analytics) and ads (Google AdSense, shown only after approval). Data you type into the tools is processed only in your browser and is never sent.', ok: 'Accept all', no: 'Essential only', more: 'Details' },
   };
   function build() {
     if (document.getElementById('mh-consent')) return;

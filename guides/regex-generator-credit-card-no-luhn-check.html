@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080B14">
-<title>정규식 생성기의 '신용카드' 패턴은 사실 아무 13자리 숫자에나 매칭된다</title>
+<title>정규식 생성기의 '신용카드' 패턴의 한계와 Luhn 검사</title>
 <meta name="description" content="정규식 생성기의 '신용카드' 프리셋은 자릿수와 구분자만 확인할 뿐, 실제 카드번호 유효성을 판단하는 룬(Luhn) 체크섬은 정규식으로 표현할 수 없습니다.">
 <link rel="canonical" href="https://modoohub.com/guides/regex-generator-credit-card-no-luhn-check.html">
+<meta name="robots" content="noindex, follow">
 <link rel="alternate" hreflang="ko" href="https://modoohub.com/guides/regex-generator-credit-card-no-luhn-check.html">
 <link rel="alternate" hreflang="en" href="https://modoohub.com/guides/regex-generator-credit-card-no-luhn-check-en.html">
 <link rel="alternate" hreflang="x-default" href="https://modoohub.com/guides/regex-generator-credit-card-no-luhn-check.html">
@@ -18,9 +19,9 @@
 <link rel="stylesheet" href="/fonts.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3371462986089885" crossorigin="anonymous"></script>
+
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"정규식 생성기의 '신용카드' 패턴은 사실 아무 13자리 숫자에나 매칭된다","description":"정규식 생성기의 '신용카드' 프리셋은 자릿수와 구분자만 확인할 뿐, 실제 카드번호 유효성을 판단하는 룬(Luhn) 체크섬은 정규식으로 표현할 수 없습니다.","datePublished":"2026-08-25","dateModified":"2026-08-25","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"정규식 생성기의 '신용카드' 패턴의 한계와 Luhn 검사","description":"정규식 생성기의 '신용카드' 프리셋은 자릿수와 구분자만 확인할 뿐, 실제 카드번호 유효성을 판단하는 룬(Luhn) 체크섬은 정규식으로 표현할 수 없습니다.","datePublished":"2026-08-25","dateModified":"2026-08-25","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -62,7 +63,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 </header>
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
-  <h1>정규식 생성기의 '신용카드' 패턴은 사실 아무 13자리 숫자에나 매칭된다</h1>
+  <h1>정규식 생성기의 '신용카드' 패턴의 한계와 Luhn 검사</h1>
   <p class="meta">가이드 · 2026.08.25 최종 확인</p>
 
   <p><a href="../regex-generator.html">정규식 생성기</a>의 "신용카드" 프리셋을 쓰면 카드번호처럼 생긴 문자열을 걸러낼 수 있을 것 같지만, 실제로는 자릿수와 구분자 모양만 확인할 뿐입니다. 진짜 유효한 카드번호인지 판단하려면 룬(Luhn) 알고리즘이라는 체크섬 검증이 필요한데, 이 알고리즘은 애초에 정규식의 표현 범위 밖에 있습니다. 왜 정규식이 이걸 못 하는지, 그리고 실제 프리셋이 무엇을 걸러내고 무엇을 통과시키는지 코드 레벨에서 확인합니다.</p>
