@@ -2,9 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, follow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080B14">
-<title>이미지 프롬프트 생성기, DALL-E 모드에만 있는 숨은 버그</title>
+<title>이미지 프롬프트 생성기의 DALL-E 모드 동작 방식 — 네거티브 프롬프트 처리</title>
 <meta name="description" content="이미지 프롬프트 생성기의 DALL-E 모드에서 공백이 중복되고 네거티브 프롬프트가 조용히 버려지는 실제 코드 버그를 소스 레벨에서 해부합니다.">
 <link rel="canonical" href="https://modoohub.com/guides/image-prompt-generator-dalle-negative-prompt-bug.html">
 <link rel="alternate" hreflang="ko" href="https://modoohub.com/guides/image-prompt-generator-dalle-negative-prompt-bug.html">
@@ -19,7 +20,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"이미지 프롬프트 생성기, DALL-E 모드에만 있는 숨은 버그","description":"이미지 프롬프트 생성기의 DALL-E 모드에서 공백이 중복되고 네거티브 프롬프트가 조용히 버려지는 실제 코드 버그를 소스 레벨에서 해부합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"이미지 프롬프트 생성기의 DALL-E 모드 동작 방식 — 네거티브 프롬프트 처리","description":"이미지 프롬프트 생성기의 DALL-E 모드에서 공백이 중복되고 네거티브 프롬프트가 조용히 버려지는 실제 코드 버그를 소스 레벨에서 해부합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -65,7 +66,7 @@ details p{margin-top:8px;margin-bottom:0;}
 </header>
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
-  <h1>이미지 프롬프트 생성기, DALL-E 모드에만 있는 숨은 버그</h1>
+  <h1>이미지 프롬프트 생성기의 DALL-E 모드 동작 방식 — 네거티브 프롬프트 처리</h1>
   <p class="meta">가이드 · 2026-08-19 최종 확인</p>
 
   <p>Midjourney·DALL-E·Stable Diffusion 세 가지 모델용 프롬프트를 자동으로 만들어주는 도구가 있다면, 세 모델 모두 같은 방식으로 값이 조립될 것이라 생각하기 쉽습니다. 하지만 실제 소스 코드를 뜯어보면 <strong>DALL-E 모드만 완전히 다른 조립 방식</strong>을 쓰고 있고, 그 차이 때문에 눈에 보이는 공백 버그와, 눈에 안 보여서 더 위험한 네거티브 프롬프트 소실 버그가 동시에 존재합니다. 이 가이드는 실제 도구의 JS 코드를 그대로 인용해서 두 버그가 정확히 어디서, 왜 생기는지 설명합니다.</p>

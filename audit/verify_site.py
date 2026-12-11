@@ -313,7 +313,9 @@ def check_sitemap(pages, served, page_map):
     if len(extra) > 20:
         err(f"sitemap 초과 {len(extra)}건(상위 20건만 표시)")
     for e in entries:
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", e["lastmod"]):
+        # lastmod는 sitemap 스펙상 선택 사항이다. 없는 것은 날짜를 주장하지
+        # 않는 것이며 날짜를 지어내는 것보다 낫다. 있는 경우에만 형식을 검사한다.
+        if e["lastmod"] and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", e["lastmod"]):
             err(f"sitemap lastmod 형식 오류: {e['loc']} ({e['lastmod']!r})")
     print(f"[2] sitemap: {len(entries)} URL / 누락 {len(missing)} / 초과 {len(extra)} "
           f"/ noindex {len(noindex)}")
@@ -416,6 +418,16 @@ def check_categories(pages, page_map, served):
         by_cat[cat].append(slug)
         if resolve(f"/{slug}.html", "/", served) is None:
             err(f"CATEGORY_MAP 항목의 파일 없음: {slug}.html")
+    # noindex+canonical 통합 페이지(중복 도구)는 허브 목록·미분류 검사에서 제외한다.
+    # 이들은 실재하는 도구이지만 의도적으로 허브에서 내렸고 대표 페이지로 canonical을
+    # 지정했으므로, 허브 카드 수가 CATEGORY_MAP 항목 수와 일치하지 않는 것은 정상이다.
+    noindex_slugs = {
+        p[1:-5] for p, pg in page_map.items()
+        if p.startswith("/") and p.endswith(".html")
+        and any(t == "meta" and a.get("name", "").lower() == "robots"
+                and "noindex" in a.get("content", "").lower()
+                for t, a in pg.tags)
+    }
     secondary = ("/index.html", "/about.html", "/contact.html", "/privacy.html",
                  "/terms.html", "/404.html")
     tool_pages = {p for p in pages
@@ -430,7 +442,7 @@ def check_categories(pages, page_map, served):
     for path in sorted(cat_files):
         page = page_map[path]
         cat = path.split("/")[-1][:-5]
-        want = sorted(by_cat.get(cat, []))
+        want = sorted(s for s in by_cat.get(cat, []) if s not in noindex_slugs)
         # 본문 카드 링크(../slug.html)
         links = set()
         for tag, attrs in page.tags:
@@ -454,7 +466,7 @@ def check_categories(pages, page_map, served):
         crumb = re.search(r"\"BreadcrumbList\".*?\"name\":\"([^\"]+)\",\"item\":\"[^\"]*category/",
                           page.raw, re.S)
         label = crumb.group(1) if crumb else None
-        # 허브 본문에 "… 61개" 처럼 실제 개수가 표기되는지(전체 319개 카드와 혼동 방지)
+        # 허브 본문에 "… 54개"처럼 실제 개수가 표기되는지(전체 319개 카드와 혼동 방지)
         counts = re.findall(r"(?:도구|계산기)\s*(\d+)개", page.text) + \
                  re.findall(r"(\d+)개\s*(?:도구|계산기)", page.text)
         counts = [c for c in counts if c != "319"]
@@ -464,7 +476,8 @@ def check_categories(pages, page_map, served):
             warn(f"{cat}: 본문에 'N개' 개수 표기 없음")
         if not any("BreadcrumbList" in b for b in page.jsonld):
             err(f"{cat}: BreadcrumbList 없음")
-    not_listed = tool_pages - {f'/{slug}.html' for slug in listed}
+    not_listed = (tool_pages - {f'/{slug}.html' for slug in listed}
+                  - {f'/{s}.html' for s in noindex_slugs})
     if not_listed:
         err(f"어느 카테고리에도 없는 툴 페이지 {len(not_listed)}개: "
             f"{sorted(not_listed)[:8]}")
@@ -491,6 +504,12 @@ def check_meta(pages, page_map):
         return ('http-equiv="refresh"' in page.raw
                 or re.match(r"/naver[0-9a-f]+\.html$", path) is not None)
 
+    def is_noindex(page):
+        """robots noindex 페이지(통합된 중복 도구)는 canonical 중복 검사에서 제외."""
+        return any(t == "meta" and a.get("name", "").lower() == "robots"
+                   and "noindex" in a.get("content", "").lower()
+                   for t, a in page.tags)
+
     for path, page in page_map.items():
         if is_secondary(path, page):
             continue
@@ -505,7 +524,9 @@ def check_meta(pages, page_map):
             descs[d].append(path)
         for tag, attrs in page.tags:
             if tag == "link" and attrs.get("rel") == "canonical" and attrs.get("href"):
-                canon[attrs["href"]].append(path)
+                # noindex 통합 페이지는 대표 페이지와 canonical을 공유하므로 중복 검사에서 제외
+                if not is_noindex(page):
+                    canon[attrs["href"]].append(path)
     for t, ps in titles.items():
         if len(ps) > 1:
             err(f"title 중복({len(ps)}): {ps[:4]} → {t[:50]}")
@@ -520,7 +541,7 @@ def check_meta(pages, page_map):
     for path, page in page_map.items():
         hrefs = [a["href"] for tag, a in page.tags
                  if tag == "link" and a.get("rel") == "canonical"]
-        if path == "/404.html" or is_secondary(path, page):
+        if path == "/404.html" or is_secondary(path, page) or is_noindex(page):
             continue
         want = SITE + ("/" if path == "/index.html" else path)
         if not hrefs:

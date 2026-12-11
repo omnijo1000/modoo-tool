@@ -2,9 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, follow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080B14">
-<title>SVG 미리보기에서 script 태그가 실행 안 되는 이유</title>
+<title>SVG 미리보기의 script 처리 방식 — img+Blob 방식의 안전장치</title>
 <meta name="description" content="SVG는 XML이라 script 태그를 담을 수 있는데, 왜 브라우저 SVG 뷰어에서는 실행되지 않는지 img+Blob 렌더링 방식으로 설명합니다.">
 <link rel="canonical" href="https://modoohub.com/guides/svg-viewer-script-execution-blocked.html">
 <link rel="alternate" hreflang="ko" href="https://modoohub.com/guides/svg-viewer-script-execution-blocked.html">
@@ -19,7 +20,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"SVG 미리보기에서 script 태그가 실행 안 되는 이유 — img+Blob 방식의 안전장치","description":"SVG는 XML이라 script 태그를 담을 수 있는데, 왜 브라우저 SVG 뷰어에서는 실행되지 않는지 img+Blob 렌더링 방식으로 설명합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"SVG 미리보기의 script 처리 방식 — img+Blob 방식의 안전장치 — img+Blob 방식의 안전장치","description":"SVG는 XML이라 script 태그를 담을 수 있는데, 왜 브라우저 SVG 뷰어에서는 실행되지 않는지 img+Blob 렌더링 방식으로 설명합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -65,7 +66,7 @@ details p{margin-top:8px;margin-bottom:0;}
 </header>
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
-  <h1>SVG 미리보기에서 script 태그가 실행 안 되는 이유 — img+Blob 방식의 안전장치</h1>
+  <h1>SVG 미리보기의 script 처리 방식 — img+Blob 방식의 안전장치 — img+Blob 방식의 안전장치</h1>
   <p class="meta">가이드 · 2026-08-19 최종 확인</p>
 
   <p>SVG는 이미지 포맷이면서 동시에 XML 문서입니다. 그리고 XML 문서 안에는 <code>&lt;script&gt;</code> 태그와 <code>onload</code>, <code>onclick</code> 같은 이벤트 핸들러 속성을 넣을 수 있습니다. 즉 SVG 파일 하나가 사실상 작은 웹페이지처럼 동작할 수 있다는 뜻이고, 이건 출처를 모르는 SVG를 함부로 열었을 때 실제로 악용될 수 있는 잘 알려진 XSS(크로스사이트 스크립팅) 공격 벡터입니다. 그런데 이 사이트의 SVG 뷰어를 포함한 대부분의 안전한 SVG 미리보기 도구는 스크립트가 든 SVG를 붙여넣어도 아무 일도 일어나지 않습니다. 왜 그럴까요?</p>
