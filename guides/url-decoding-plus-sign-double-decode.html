@@ -2,9 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, follow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080B14">
-<title>URL 디코딩에서 '+'가 공백이 안 되는 이유 — 이중 디코딩 완전정리</title>
+<title>URL 디코딩에서 '+' 처리와 이중 디코딩 주의점</title>
 <meta name="description" content="decodeURIComponent가 '+'를 그대로 남기는 이유와 application/x-www-form-urlencoded 표기의 차이, 이중 디코딩 시 URIError가 발생하는 원리를 예시로 정리합니다.">
 <link rel="canonical" href="https://modoohub.com/guides/url-decoding-plus-sign-double-decode.html">
 <link rel="alternate" hreflang="ko" href="https://modoohub.com/guides/url-decoding-plus-sign-double-decode.html">
@@ -19,7 +20,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"URL 디코딩에서 '+'가 공백이 안 되는 이유 — 이중 디코딩 완전정리","description":"decodeURIComponent가 '+'를 그대로 남기는 이유와 application/x-www-form-urlencoded 표기의 차이, 이중 디코딩 시 URIError가 발생하는 원리를 예시로 정리합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"URL 디코딩에서 '+' 처리와 이중 디코딩 주의점","description":"decodeURIComponent가 '+'를 그대로 남기는 이유와 application/x-www-form-urlencoded 표기의 차이, 이중 디코딩 시 URIError가 발생하는 원리를 예시로 정리합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -75,7 +76,7 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
 </header>
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
-  <h1>URL 디코딩에서 '+'가 공백이 안 되는 이유 — 이중 디코딩 완전정리</h1>
+  <h1>URL 디코딩에서 '+' 처리와 이중 디코딩 주의점</h1>
   <p class="meta">가이드 · 2026-08-19 최종 확인</p>
 
   <p>검색창이나 폼에서 복사한 <code>q=hello+world</code> 같은 쿼리스트링을 URL 디코더에 붙여넣었는데 <code>+</code>가 공백으로 안 바뀌고 그대로 남아있는 경험, 한 번쯤 있을 겁니다. 오류가 아닙니다. JavaScript의 <code>decodeURIComponent</code>·<code>decodeURI</code>는 애초에 <code>+</code>를 다루도록 설계된 함수가 아니기 때문입니다. 왜 그런지, 그리고 이중으로 인코딩된 값을 디코딩할 때 무엇을 조심해야 하는지 정리했습니다. (인코딩 쪽에서 이중 인코딩이 왜 생기는지는 <a href="url-double-encoding-plus-vs-percent20.html">이중 인코딩(%2520) 가이드</a>에서 다뤘으니, 이 글은 디코딩·+ 처리·오류 케이스에 집중합니다.)</p>

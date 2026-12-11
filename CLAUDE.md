@@ -3,7 +3,7 @@
 ## 프로젝트 개요
 - **사이트**: https://modoohub.com
 - **구성**: 단일 HTML 파일 집합 (SPA 아님, 각 툴마다 별도 .html)
-- **현재 툴 수**: 327개 (index.html 도구 카드 실측 — 주석 제외 `<a class="tool-card">` 327개, 2026-12-11 재계산. 이전 표기 319/317은 오래된 스냅샷과 드리프트였음)
+- **현재 툴 수**: 319개 (실측 3종 일치 — CATEGORY_MAP 319개 = 실제 도구 페이지 319개 = 홈페이지 도구 카드 중 도구 링크 319개. 홈페이지 tool-card 앵커 중 8개는 가이드 링크라 도구 수에서 제외 — Pass 4(2026-12-11)에서 정정)
 - **HTML 파일**: 394개 (루트 기준, 스텁·카테고리·법적 페이지 포함)
 - **sitemap.xml**: 766 URL 항목 (루트 334 + 가이드 431 + 홈 1, 2026-12-11 실측)
 - **카테고리 허브**: /category/ 디렉토리, 11개 HTML + category-i18n.js
@@ -815,5 +815,5 @@ data-i18n="skipLink">` + 4개 언어 `skipLink` 키. theme-instrument.js injectS
 - jsPDF: `https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js`
 
 ## AdSense 개선 작업 (2026-12-11, 브랜치 muse/fix-modoohub-adsense-2026-12-11)
-- 홈페이지 도구 수 327개로 정정, zh/ja i18n·콘텐츠 블록 제거(ko/en 2언어 체계), index/about의 '4개 언어' 표기 수정.
+- 홈페이지 도구 수 327개로 정정(→ Pass 4에서 319개로 바로잡음: 가이드 링크 8개를 도구로 센 오측정), zh/ja i18n·콘텐츠 블록 제거(ko/en 2언어 체계), index/about의 '4개 언어' 표기 수정.
 - 중복 계산기 통합(대출·연봉·부가세)은 noindex + canonical 방식. 자세한 내용은 해당 PR 설명 참조.
