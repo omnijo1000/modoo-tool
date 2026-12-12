@@ -104,9 +104,7 @@ const PRESETS_KO=[
   {label:'읽기 쉬운',alpha:'0123456789ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz'}
 ];
 const PRESETS_EN=[{label:'URL-safe (default)',alpha:PRESETS_KO[0].alpha},{label:'Numbers only',alpha:PRESETS_KO[1].alpha},{label:'Lowercase',alpha:PRESETS_KO[2].alpha},{label:'Hexadecimal',alpha:PRESETS_KO[3].alpha},{label:'Alphanumeric',alpha:PRESETS_KO[4].alpha},{label:'Human readable',alpha:PRESETS_KO[5].alpha}];
-const PRESETS_ZH=[{label:'URL安全（默认）',alpha:PRESETS_KO[0].alpha},{label:'仅数字',alpha:PRESETS_KO[1].alpha},{label:'小写字母',alpha:PRESETS_KO[2].alpha},{label:'十六进制',alpha:PRESETS_KO[3].alpha},{label:'字母数字',alpha:PRESETS_KO[4].alpha},{label:'易读',alpha:PRESETS_KO[5].alpha}];
-const PRESETS_JA=[{label:'URL-safe（デフォルト）',alpha:PRESETS_KO[0].alpha},{label:'数字のみ',alpha:PRESETS_KO[1].alpha},{label:'小文字',alpha:PRESETS_KO[2].alpha},{label:'16進数',alpha:PRESETS_KO[3].alpha},{label:'英数字',alpha:PRESETS_KO[4].alpha},{label:'読みやすい',alpha:PRESETS_KO[5].alpha}];
-const PRESETS={ko:PRESETS_KO,en:PRESETS_EN,zh:PRESETS_ZH,ja:PRESETS_JA};
+const PRESETS={ko:PRESETS_KO,en:PRESETS_EN};
 const _i18n={
   ko:{pageTitle:'NanoID 생성기 - 커스텀 알파벳 고유 ID | MODOO HUB',h1b:'생성기',sub:'커스텀 알파벳·길이 설정 가능한 고유 ID 생성',backLink:'← 모두의 툴',langBtn:'🌐 EN',labelPreset:'프리셋',labelAlphabet:'알파벳',labelLen:'길이',labelCount:'개수',btnGen:'생성',btnCopy:'복사',btnBatch:'일괄 생성',btnCopyBatch:'전체 복사',copied:'복사됨 ✓',entropy:'엔트로피',alphaTrunc:'⚠ 알파벳은 최대 256자까지만 사용되며 나머지는 잘렸습니다',
     seoHtml:`<h2>NanoID 생성기란?</h2><p>NanoID는 URL-safe한 암호학적으로 안전한 고유 ID입니다. 기본 21자로 UUID(36자)보다 짧고, <strong>커스텀 알파벳과 길이</strong>를 자유롭게 설정할 수 있습니다. crypto.getRandomValues()로 뽑은 무작위 바이트를 알파벳 길이로 나눈 나머지에 매핑해 문자를 고르는데, 이때 알파벳 길이가 256의 약수가 아니면(예: 62자, 26자 등) 단순 나머지 연산은 특정 문자가 살짝 더 자주 나오는 모듈로 편향이 생깁니다. 이를 막기 위해 256을 알파벳 길이로 나눈 몫에 알파벳 길이를 곱한 값보다 큰 바이트는 버리고 다시 뽑는 거부 샘플링(rejection sampling) 방식을 사용해 모든 문자가 완전히 균등한 확률로 나오도록 처리합니다. 숫자 전용, 소문자, 16진수 등 다양한 프리셋을 제공합니다.</p>
@@ -132,30 +130,6 @@ const _i18n={
 <details class="faq-item"><summary>Is generation cryptographically secure?</summary><p>Yes — uses Web Crypto API (getRandomValues).</p></details>
 <details class="faq-item"><summary>Can NanoID be used as a DB primary key?</summary><p>Yes — store as VARCHAR/CHAR. Since the values are random rather than sequential, indexing performance may be somewhat lower than with sequential IDs.</p></details>`
   },
-  zh:{pageTitle:'NanoID生成器 - 自定义字母表唯一ID | MODOO HUB',h1b:'生成器',sub:'自定义字母表和长度生成唯一ID',backLink:'← 所有工具',langBtn:'🌐 日本語',labelPreset:'预设',labelAlphabet:'字母表',labelLen:'长度',labelCount:'数量',btnGen:'生成',btnCopy:'复制',btnBatch:'批量生成',btnCopyBatch:'复制全部',copied:'已复制 ✓',entropy:'熵',alphaTrunc:'⚠ 字母表最多只使用前256个字符，其余已被截断',
-    seoHtml:`<h2>NanoID生成器</h2><p>NanoID是URL安全的加密安全唯一ID。默认21字符，比UUID（36字符）更短，可自由设置自定义字母表和长度。工具用crypto.getRandomValues()取得的随机字节对字母表长度取余来选字符，但当字母表长度不能整除256时（例如62或26个字符），单纯取余会让靠前的字符出现的概率略高一些（模偏差）。为避免这个问题，本工具采用拒绝采样（rejection sampling）：丢弃并重新抽取超出"256除以字母表长度的整数倍"范围的字节，从而让每个字符出现的概率完全相等。提供仅数字、小写字母、十六进制等预设。</p>
-<h2 class="seo-sub">常见问题</h2>
-<details class="faq-item"><summary>NanoID的默认字母表？</summary><p>URL安全字符：0-9、A-Z、a-z、_、-，共64个字符。</p></details>
-<details class="faq-item"><summary>21位NanoID的碰撞概率？</summary><p>64^21≈10^38种可能，每秒生成100万个也需数万亿年才会碰撞。</p></details>
-<details class="faq-item"><summary>本工具如何保证字符随机且无偏差？</summary><p>用随机字节（0~255）对字母表长度取余来选字符，但当字母表长度不能整除256时（例如62或26个字符），单纯取余会让靠前的字符出现概率略高。为避免这个问题，超出字母表长度整数倍范围的字节会被丢弃并重新抽取（拒绝采样），从而保证每个字符出现的概率完全相等。</p></details>
-<details class="faq-item"><summary>自定义字母表中有重复字符或超过256个字符会怎样？</summary><p>重复字符会自动去重，只保留一个。字母表最多只使用前256个字符，超出部分会被截断，并在熵信息下方显示警告。如果没有这个上限，一旦字母表种类数超过字节值（0~255）能表示的范围，拒绝采样的过滤逻辑就可能一个字节都通不过，导致生成过程无限卡住。</p></details>
-<details class="faq-item"><summary>NanoID可以直接用于URL吗？</summary><p>可以，默认URL安全字母表无需百分号编码。</p></details>
-<details class="faq-item"><summary>NanoID可排序吗？</summary><p>不可以，它是随机的。如需时序排序请使用ULID。</p></details>
-<details class="faq-item"><summary>生成是否加密安全？</summary><p>是的，使用Web Crypto API（getRandomValues）。</p></details>
-<details class="faq-item"><summary>NanoID能作为数据库主键吗？</summary><p>可以，存储为VARCHAR/CHAR即可。由于是随机值而非顺序值，索引性能可能略低于顺序ID。</p></details>`
-  },
-  ja:{pageTitle:'NanoID生成ツール - カスタムアルファベット一意ID | MODOO HUB',h1b:'生成ツール',sub:'カスタムアルファベット・長さ設定可能な一意ID生成',backLink:'← ホーム',langBtn:'🌐 한국어',labelPreset:'プリセット',labelAlphabet:'アルファベット',labelLen:'長さ',labelCount:'個数',btnGen:'生成',btnCopy:'コピー',btnBatch:'一括生成',btnCopyBatch:'全コピー',copied:'コピー完了 ✓',entropy:'エントロピー',alphaTrunc:'⚠ アルファベットは最大256文字までのみ使用され、残りは切り捨てられました',
-    seoHtml:`<h2>NanoID生成ツールとは</h2><p>NanoIDはURL-safeな暗号論的に安全な一意IDです。デフォルト21文字でUUID（36文字）より短く、カスタムアルファベットと長さを自由に設定できます。crypto.getRandomValues()で取得したランダムバイトをアルファベットの長さで割った余りに文字を対応させますが、アルファベットの長さが256を割り切れない場合（62文字や26文字など）、単純な剰余演算では前の方の文字がわずかに多く出現するモジュロバイアスが生じます。これを防ぐため、アルファベット長の倍数のうち256以下に収まる範囲を超えるバイトは破棄して再抽選する棄却サンプリング（rejection sampling）を使用し、すべての文字が完全に均等な確率で出現するようにしています。数字のみ、小文字、16進数などのプリセットも提供します。</p>
-<h2 class="seo-sub">よくある質問</h2>
-<details class="faq-item"><summary>NanoIDのデフォルトアルファベットは？</summary><p>URL-safe文字：0-9、A-Z、a-z、_、-の合計64文字です。</p></details>
-<details class="faq-item"><summary>21文字NanoIDの衝突確率は？</summary><p>64^21≈10^38通り。毎秒100万個生成しても数兆年後に衝突の可能性が生じます。</p></details>
-<details class="faq-item"><summary>このツールは偏りのないランダムな文字をどう保証していますか？</summary><p>ランダムなバイト(0~255)をアルファベットの長さで割った余りで文字を選びますが、アルファベットの長さが256を割り切れない場合(62文字や26文字など)、単純な剰余演算では前の方の文字がわずかに多く出現する偏りが生じます。これを防ぐため、アルファベット長の倍数の範囲を超えるバイトは破棄して再抽選する棄却サンプリングを使い、すべての文字が完全に同じ確率で出現するようにしています。</p></details>
-<details class="faq-item"><summary>カスタムアルファベットに同じ文字を複数入れたり256文字を超えて入力するとどうなりますか？</summary><p>重複文字は自動的に1つだけ残して削除されます。またアルファベットは最大256文字までしか使用されず、それを超える分は切り捨てられ、エントロピー情報の下に警告が表示されます。この上限がないと、アルファベットの種類数がバイト値(0~255)で表現できる範囲を超えた時点で、棄却サンプリングのフィルターが1つもバイトを通過させられなくなり、生成処理が無限に止まってしまう可能性があるためです。</p></details>
-<details class="faq-item"><summary>NanoIDをURLに直接使えますか？</summary><p>はい。デフォルトのURL-safeアルファベットはパスやクエリパラメーターでエンコード不要です。</p></details>
-<details class="faq-item"><summary>NanoIDはソート可能ですか？</summary><p>いいえ、ランダムなのでソートできません。時系列ソートが必要ならULIDを使ってください。</p></details>
-<details class="faq-item"><summary>生成は暗号論的に安全ですか？</summary><p>はい。Web Crypto API（getRandomValues）を使用します。</p></details>
-<details class="faq-item"><summary>NanoIDをDBの主キーに使えますか？</summary><p>はい。VARCHAR/CHARフィールドに保存できます。値がランダムで順序を持たないため、インデックス性能は順次IDよりやや低くなる場合があります。</p></details>`
-  }
 };
 const LANGS=['ko','en'];
 let _lang='ko',_currentId='';
