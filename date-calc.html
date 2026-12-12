@@ -77,7 +77,7 @@ html[lang="ko"] .guide-links{display:block;}
       <div class="input-row" style="margin-bottom:12px;">
         <div class="card">
           <label class="field-label" for="addDays" data-i18n="lblDays">일수</label>
-          <input type="number" id="addDays" placeholder="30" oninput="calcAdd()">
+          <input type="number" id="addDays" value="30" placeholder="30" oninput="calcAdd()">
         </div>
         <div class="card">
           <label class="field-label" for="addMonths" data-i18n="lblMonths">개월수</label>
@@ -288,7 +288,12 @@ function _applyLang() {
     if (v !== undefined) el.innerHTML = v;
   });
   const back = document.querySelector('.back-link');
-  if (back) back.textContent = (_lang === 'ko') ? '← 모두의 툴' : (_lang === 'zh') ? '← 首页' : (_lang === 'ja') ? '← ホーム' : '← Home';
+  if (back) back.textContent = (_lang === 'ko') ? '← 모두의 툴' : '← Home';
+  // 결과 카드가 표시 중이면 현재 탭 계산을 다시 실행해 언어를 반영한다
+  // (loan-calc의 loanApplyLang()이 calc()를 다시 부르는 것과 같은 패턴)
+  if (document.getElementById('result').style.display !== 'none') {
+    if (currentTab === 'diff') calcDiff(); else calcAdd();
+  }
 }
 const _langOrder = ['ko','en'];
 function cycleLang() {
@@ -301,6 +306,9 @@ function cycleLang() {
   _applyLang();
 }
 _applyLang();
+// 기본값(기준 날짜 오늘, 일수 30)으로 첫 로드 시 바로 결과 표시
+// (_applyLang()과 baseDate 기본값 설정 이후에 호출되어야 _i18n[_lang]을 쓴다)
+calcAdd();
 </script>
 <script src="theme-instrument.js"></script>
 <div class="guide-links" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/statute-of-limitations-debt-types-korea.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 소멸시효 계산 가이드 →</a></div>
