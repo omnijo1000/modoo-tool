@@ -22,7 +22,7 @@
     '홈으로': 'Home',
     '← 도구 목록': '← All Tools',
     '모두의 툴 · 무료 ·': 'Modoo Hub · Free ·',
-    '무료 · 총 319가지 도구 ·': 'Free · 319 tools ·',
+    '무료 · 총 312가지 도구 ·': 'Free · 312 tools ·',
     '© 2026 MODOO HUB · 무료 온라인 도구 모음 ·': '© 2026 MODOO HUB · Free online tools ·',
     '모든 데이터는 브라우저에서만 처리됩니다 · 서버로 전송되지 않습니다 ·': 'All data is processed in your browser only · never sent to a server ·',
     '모든 처리는 브라우저에서만 이루어집니다 · 서버로 전송되지 않습니다 ·': 'All processing happens in your browser · nothing is sent to a server ·',
