@@ -1027,14 +1027,61 @@
     }
   }
 
+  // ── 푸터 현지화 (중앙집중식) ──────────────────────────────────────
+  // 언어 토글이 있는 페이지 중 푸터에 i18n 훅이 없는 페이지는 EN 모드에서도
+  // 푸터가 한국어로 남는다. <footer> 안의 텍스트 노드만 정확 일치 맵으로
+  // 번역한다. 요소 구조(링크)는 절대 건드리지 않으며(삭제·재생성 없음),
+  // 원본은 WeakMap에 저장해 ko 복귀 시 복원한다. 문제 1 방식으로 이미
+  // EN 처리된 푸터는 번역 대상이 영문이므로 no-op이다.
+  var FOOTER_MAP = {
+    '개인정보처리방침': 'Privacy Policy',
+    '소개': 'About',
+    '문의': 'Contact',
+    '이용약관': 'Terms',
+    '홈으로': 'Home',
+    '모든 데이터는 브라우저에서만 처리됩니다 · 서버로 전송되지 않습니다': 'All data is processed in your browser · Never sent to any server',
+    '모든 변환은 브라우저에서 처리됩니다': 'All conversions are processed in your browser',
+    '모든 처리는 브라우저에서만 이루어집니다 · 서버로 전송되지 않습니다': 'All processing happens in your browser only · Never sent to any server',
+    '계산 결과는 참고용입니다 · 실제 대출 조건은 금융기관에 문의하세요': 'Results are for reference only · Consult your bank for actual loan terms'
+  };
+  var _footerOrig = new WeakMap();
+  function localizeFooter() {
+    var footer = document.querySelector('footer');
+    if (!footer) return;
+    var en = getLang() === 'en';
+    var walker = document.createTreeWalker(footer, NodeFilter.SHOW_TEXT);
+    var node, nodes = [];
+    while ((node = walker.nextNode())) nodes.push(node);
+    nodes.forEach(function (n) {
+      var v = n.nodeValue;
+      // 원본은 한글을 포함한 노드에서만 저장한다: EN 상태로 처음 본 노드를
+      // 원본으로 삼으면 ko 복귀 시 영문이 복원되는 것을 막기 위함.
+      if (!_footerOrig.has(n)) {
+        if (!/[\uAC00-\uD7A3]/.test(v)) return;
+        _footerOrig.set(n, v);
+      }
+      var orig = _footerOrig.get(n);
+      if (!en) { if (n.nodeValue !== orig) n.nodeValue = orig; return; }
+      var m = orig.match(/^(\s*)([\s\S]*?)(\s*)$/);
+      var core = (m ? m[2] : orig).replace(/\s+/g, ' ');
+      var hadSep = /·\s*$/.test(core);
+      var key = core.replace(/\s*·$/, '');
+      var tr = FOOTER_MAP[key];
+      if (tr === undefined) return;
+      n.nodeValue = (m ? m[1] : '') + tr + (hadSep ? ' ·' : '') + (m ? m[3] : '');
+    });
+  }
+
   function renderAll() {
     renderBreadcrumbSchema();
     renderHeaderChip();
     renderPrivacyLink();
     renderRelatedSection();
+    localizeFooter();
   }
 
   renderBreadcrumbSchema();
+  localizeFooter();
   document.addEventListener('DOMContentLoaded', renderAll);
 
   // 페이지 자체 언어 토글은 새로고침 없이 document.documentElement.lang만 바꾸므로,
