@@ -97,30 +97,6 @@ const _i18n={
 <details class="faq-item"><summary>In CSV mode, is a comma inside a double-quoted value handled safely?</summary><p>The simple case — one quote type wrapping a value with no other quotes inside it — is handled safely. But a doubled <code>""</code> escape (the RFC 4180 convention) or a value mixing quote types can get mis-split the same way described above.</p></details>
 <details class="faq-item"><summary>Is any data sent to a server during conversion?</summary><p>No. Both the regex-based parsing and the JSON serialization happen entirely in the browser — the SQL or CSV you type is never transmitted anywhere.</p></details>`
   },
-  zh:{pageTitle:'SQL转JSON - SQL INSERT/CSV转JSON数组 | MODOO HUB',sub:'SQL INSERT 或 CSV → JSON数组转换',backLink:'← 所有工具',langBtn:'🌐 日本語',labelIn:'SQL输入',labelOut:'JSON输出',btnCopy:'复制',btnClear:'清除',copied:'已复制 ✓',rows:'行',
-    seoHtml:`<h2>SQL转JSON转换器</h2><p>用于拆分值的<code>splitCSVLine</code>函数逐字符扫描，每遇到一个引号字符就翻转一次"是否在引号内"的标志位，但并不会把引号字符本身放进结果里。因此后面代码中用来判断"这个值是否被引号包裹"的正则表达式，看到的值早已被去掉了引号，这段判断实际上永远不会为真，是死代码；而像<code>'O''Brien'</code>这样在SQL里用两个连续单引号转义出的撇号，也完全不会被保留，会整体消失变成"OBrien"。此外这个标志位不区分单引号和双引号、由两者共用，因此一个值里如果混用两种引号，其中的逗号可能被错误地当成字段分隔符。</p>
-<h2 class="seo-sub">常见问题</h2>
-<details class="faq-item"><summary>SQL中转义的单引号('')真的会被保留吗？</summary><p>不会。像<code>'O''Brien'</code>这样用两个连续单引号转义的部分，会被逐字符解析的代码误判为在第二个引号处就已经结束字符串，实际的撇号字符完全不会保留下来，结果会变成"OBrien"。</p></details>
-<details class="faq-item"><summary>判断"值是否被引号包裹"的正则表达式真的起作用吗？</summary><p>实际上不起作用。这个判断执行时，前面的字符扫描器早已把所有引号字符都去掉了，因此被检测的值不可能还带有引号，这个判断条件永远为假，是无法触及的死代码。</p></details>
-<details class="faq-item"><summary>一个值里混用单引号和双引号会怎样？</summary><p>可能出问题。"是否在引号内"这个标志位不区分两种引号、由两者共用，因此如果双引号包裹的值内部含有单引号（撇号），标志位会在那里被提前关闭，导致后面出现的逗号被错误地当成字段分隔符处理。</p></details>
-<details class="faq-item"><summary>一次粘贴多条INSERT语句，每条语句的列名能各自正确应用吗？</summary><p>不能。列名只会从输入中第一条匹配到的INSERT语句里读取一次，之后发现的所有INSERT语句都会原样复用这份列名。如果粘贴的是表结构或列不同的多条INSERT语句，第二条及之后的语句实际列名会被忽略，错误地套用第一条语句的列名。</p></details>
-<details class="faq-item"><summary>NULL值是如何处理的？</summary><p>不带引号书写的<code>NULL</code>（不区分大小写）会转换为JSON的<code>null</code>。</p></details>
-<details class="faq-item"><summary>数字和字符串实际是按什么标准区分的？</summary><p>正如上面所说，基于引号判断字符串的代码是死代码，实际上完全取决于值是否匹配数字格式的正则表达式（<code>-?\\d+(\\.\\d+)?</code>）。不匹配该模式且不是NULL的值，无论原本是否带引号都会保留为字符串。</p></details>
-<details class="faq-item"><summary>CSV模式下双引号内的逗号能安全处理吗？</summary><p>简单情况（只用一种引号包裹、内部没有其他引号）可以安全处理。但转义的<code>""</code>（RFC 4180方式）或引号混用的值，可能会像上面说明的那样被错误拆分。</p></details>
-<details class="faq-item"><summary>转换过程中数据会发送到服务器吗？</summary><p>不会。正则解析和JSON序列化全部在浏览器内完成，输入的SQL或CSV不会被发送到任何地方。</p></details>`
-  },
-  ja:{pageTitle:'SQL to JSON変換 - SQL INSERT/CSVをJSONに変換 | MODOO HUB',sub:'SQL INSERT またはCSV → JSON配列に変換',backLink:'← ホーム',langBtn:'🌐 한국어',labelIn:'SQL入力',labelOut:'JSON出力',btnCopy:'コピー',btnClear:'クリア',copied:'コピー完了 ✓',rows:'行',
-    seoHtml:`<h2>SQL to JSON変換ツールとは</h2><p>値を分割する<code>splitCSVLine</code>関数は1文字ずつ走査し、引用符に出会うたびに「引用符内かどうか」を示すフラグを1つ反転させるだけで、引用符文字自体は結果に含めません。そのため、後続のコードにある「値が引用符で囲まれているか」を判定する正規表現は、すでに引用符が取り除かれた値を見ることになり、実質的に一度も真にならないデッドコードです。また<code>'O''Brien'</code>のようにSQLでアポストロフィをエスケープするために単一引用符を2つ重ねた部分も保持されず、丸ごと消えて「OBrien」になります。さらにこのフラグは単一引用符と二重引用符を区別せず共有しているため、1つの値の中に両方の引用符が混在すると、その中のカンマがフィールド区切りと誤認識されることがあります。</p>
-<h2 class="seo-sub">よくある質問</h2>
-<details class="faq-item"><summary>SQLでエスケープされた単一引用符('')は実際に保持されますか？</summary><p>いいえ。<code>'O''Brien'</code>のように単一引用符を2つ重ねてエスケープした部分は、1文字ずつ読むパーサーによって2つ目の引用符の時点で文字列が終了したと誤認識され、実際のアポストロフィ文字は残らず「OBrien」という結果になります。</p></details>
-<details class="faq-item"><summary>「値が引用符で囲まれているか」を判定する正規表現は実際に機能していますか？</summary><p>実質的に機能していません。この判定が実行される時点で、その前の文字スキャナーがすでにすべての引用符文字を取り除いているため、判定対象の値に引用符が残っていることはなく、この条件は常に偽になる到達不能なコードです。</p></details>
-<details class="faq-item"><summary>1つの値の中で単一引用符と二重引用符を混在させるとどうなりますか？</summary><p>問題が起きる可能性があります。「引用符内かどうか」を示すフラグが2種類の引用符を区別せず共有されているため、二重引用符で囲んだ値の中に単一引用符（アポストロフィ）が含まれていると、その時点でフラグがオフになってしまい、その後に出てくるカンマがフィールド区切りとして誤って処理されることがあります。</p></details>
-<details class="faq-item"><summary>複数のINSERT文を一度に貼り付けた場合、それぞれの列名は正しく適用されますか？</summary><p>いいえ。列名は入力内で最初にマッチしたINSERT文からただ一度だけ読み取られ、それ以降に見つかるすべてのINSERT文にそのまま再利用されます。テーブルや列構成が異なる複数のINSERT文を貼り付けると、2つ目以降の文では実際の列名が無視され、最初の文の列名が誤って適用されることがあります。</p></details>
-<details class="faq-item"><summary>NULL値はどう処理されますか？</summary><p>引用符なしで書かれた<code>NULL</code>（大文字小文字は区別しません）はJSONの<code>null</code>に変換されます。</p></details>
-<details class="faq-item"><summary>数値と文字列は実際にはどんな基準で区別されますか？</summary><p>前述の通り引用符の有無で文字列を判定するコードはデッドコードのため、実際には値が数値形式の正規表現（<code>-?\\d+(\\.\\d+)?</code>）に一致するかどうかだけで数値か文字列かが決まります。このパターンに一致せずNULLでもない値は、元々引用符で囲まれていたかどうかに関わらずそのまま文字列として残ります。</p></details>
-<details class="faq-item"><summary>CSVモードで二重引用符内のカンマは安全に処理されますか？</summary><p>単純なケース（1種類の引用符だけで囲み、内部に他の引用符がない場合）は安全に処理されます。ただしエスケープされた<code>""</code>（RFC 4180方式）や引用符が混在する値は、上記と同様の理由で誤って分割されることがあります。</p></details>
-<details class="faq-item"><summary>変換中にデータがサーバーに送信されますか？</summary><p>いいえ。正規表現による解析とJSONのシリアライズはすべてブラウザ内で行われ、入力したSQLやCSVはどこにも送信されません。</p></details>`
-  }
 };
 const LANGS=['ko','en'];
 let _lang='ko',_mode='insert';
