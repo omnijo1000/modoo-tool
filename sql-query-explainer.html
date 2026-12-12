@@ -139,60 +139,6 @@ const _i18n={
 <details class="faq-item"><summary>Does the explanation update automatically while I type?</summary><p>Yes — about 0.5 seconds after you stop typing, it automatically re-analyzes and refreshes the cards (debounced). You can also click the Explain button to refresh immediately.</p></details>
 <details class="faq-item"><summary>Is my SQL sent to a server?</summary><p>No. Both the regex matching and text slicing happen entirely in the browser — the query you type is never transmitted anywhere.</p></details>`
   },
-  zh:{h1Accent:'查询解释器',sub:'输入SQL查询，逐步解释每个子句的作用',backLink:'← 所有工具',langBtn:'🌐 日本語',btnExplain:'解释',btnSample:'示例',btnClear:'清除',emptyMsg:'请输入SQL查询并点击解释',
-    clauses:{
-      SELECT:{label:'SELECT',desc:(v)=>`要检索的列: ${v}`,detail:(v)=>v.includes('*')?'* 返回所有列。':v.match(/COUNT|SUM|AVG|MAX|MIN/)?'包含聚合函数。':''},
-      FROM:{label:'FROM',desc:(v)=>`源表: ${v}`,detail:()=>'查询的主表。'},
-      JOIN:{label:'JOIN',desc:(v)=>`与其他表连接: ${v}`,detail:(v)=>v.toUpperCase().startsWith('LEFT')?'LEFT JOIN: 保留左表的所有行。':v.toUpperCase().startsWith('RIGHT')?'RIGHT JOIN: 保留右表的所有行。':'INNER JOIN: 仅返回两表中匹配的行。'},
-      WHERE:{label:'WHERE',desc:(v)=>`行过滤条件: ${v}`,detail:(v)=>v.includes('AND')||v.includes('OR')?'复合条件。':v.includes('LIKE')?'使用LIKE进行模式匹配。':v.includes('IN')?'IN子句: 匹配列表中的任意值。':''},
-      'GROUP BY':{label:'GROUP BY',desc:(v)=>`按列分组: ${v}`,detail:()=>'与聚合函数(COUNT、SUM等)一起使用。'},
-      HAVING:{label:'HAVING',desc:(v)=>`组过滤条件: ${v}`,detail:()=>'WHERE过滤行；HAVING过滤聚合后的组。'},
-      'ORDER BY':{label:'ORDER BY',desc:(v)=>`排序依据: ${v}`,detail:(v)=>v.toUpperCase().includes('DESC')?'降序排列。':'升序排列（默认）。'},
-      LIMIT:{label:'LIMIT',desc:(v)=>`最大返回行数: ${v}`,detail:()=>'用于性能优化和分页。'},
-      OFFSET:{label:'OFFSET',desc:(v)=>`跳过的行数: ${v}`,detail:()=>'与LIMIT一起用于分页。'},
-      INSERT:{label:'INSERT',desc:(v)=>`插入数据: ${v}`,detail:()=>'向表中添加新行。'},
-      UPDATE:{label:'UPDATE',desc:(v)=>`更新数据: ${v}`,detail:()=>'修改现有行的值。'},
-      DELETE:{label:'DELETE',desc:(v)=>`删除数据: ${v}`,detail:()=>'从表中删除行。'},
-      CREATE:{label:'CREATE',desc:(v)=>`创建: ${v}`,detail:()=>'创建新表或索引。'},
-    },
-    seoHtml:`<h2>SQL查询解释器</h2><p>这个工具并不会把查询解析成语法树，而是用一个正则表达式找出SELECT、FROM、WHERE等关键字在文本中出现的位置，再把相邻关键字之间的原始文本直接截取出来做成卡片。由于完全不区分括号的嵌套层级，子查询内部的SELECT、FROM、WHERE也会和外层查询的子句一样被平铺列出，从卡片列表上无法直观区分哪些是嵌套在子查询里的。LEFT JOIN、RIGHT JOIN、INNER JOIN和WITH（CTE）虽然徽章颜色显示正确，但由于语言词典里没有为这些具体关键字准备专门的说明文字，说明栏里经常会原样重复显示SQL原文，而不是真正的解释。</p>
-<h2 class="seo-sub">常见问题</h2>
-<details class="faq-item"><summary>会真正区分子查询的嵌套结构吗？</summary><p>不会。由于正则表达式不区分括号深度、只在整个字符串中按顺序查找关键字位置，子查询内部的SELECT、FROM、WHERE会和外层查询的子句一样被平铺列出。仅凭卡片列表无法判断哪些子句属于嵌套的子查询。</p></details>
-<details class="faq-item"><summary>使用LEFT JOIN或RIGHT JOIN会得到什么说明？</summary><p>徽章颜色会正确显示为JOIN类型，但由于词典中没有针对LEFT JOIN、RIGHT JOIN、INNER JOIN这些具体关键字的说明文字，不会出现详细解释，只会在说明栏原样重复显示连接条件的原文。"保留左表所有行"这类具体说明只连接到SQL中不带修饰词、单纯写"JOIN"时的条目上。</p></details>
-<details class="faq-item"><summary>使用WITH子句（CTE）会有说明吗？</summary><p>WITH关键字同样会被拆分成独立卡片，但没有为WITH子句准备专门的说明文字，所以会原样再次显示原文。不会对CTE的结构或复用方式进行任何解释。</p></details>
-<details class="faq-item"><summary>会提供索引使用、避免SELECT *之类的优化建议吗？</summary><p>不会。这个工具的重点完全在于拆分子句并说明每个子句的作用，代码中没有任何生成性能优化建议的逻辑。</p></details>
-<details class="faq-item"><summary>查询中有错误会帮忙修复吗？</summary><p>不会。没有错误修复功能，只是在输入的文本中查找关键字并拆分成卡片。即使存在语法错误，也不会显示错误提示，只会出现被奇怪截断的卡片。</p></details>
-<details class="faq-item"><summary>会区分MySQL、PostgreSQL、Oracle等方言的差异吗？</summary><p>不会。拆分子句时使用的是同一份通用关键字列表，无法识别特定数据库专属的语法，只能对标准的SELECT/FROM/WHERE/JOIN类结构提供通用说明。</p></details>
-<details class="faq-item"><summary>输入过程中说明会自动更新吗？</summary><p>会，停止输入约0.5秒后会自动重新分析并刷新卡片（防抖处理）。也可以点击"解释"按钮立即刷新。</p></details>
-<details class="faq-item"><summary>输入的SQL会发送到服务器吗？</summary><p>不会。正则匹配和文本截取全部在浏览器内完成，输入的查询不会被发送到任何地方。</p></details>`
-  },
-  ja:{h1Accent:'クエリ解説器',sub:'SQLクエリを入力すると各句の役割をステップごとに説明します',backLink:'← ホーム',langBtn:'🌐 한국어',btnExplain:'解説',btnSample:'サンプル',btnClear:'クリア',emptyMsg:'SQLクエリを入力して解説ボタンをクリックしてください',
-    clauses:{
-      SELECT:{label:'SELECT',desc:(v)=>`取得する列: ${v}`,detail:(v)=>v.includes('*')?'* はすべての列を返します。':v.match(/COUNT|SUM|AVG|MAX|MIN/)?'集計関数が含まれています。':''},
-      FROM:{label:'FROM',desc:(v)=>`ソーステーブル: ${v}`,detail:()=>'クエリの基本テーブルです。'},
-      JOIN:{label:'JOIN',desc:(v)=>`他のテーブルと結合: ${v}`,detail:(v)=>v.toUpperCase().startsWith('LEFT')?'LEFT JOIN: 左テーブルのすべての行を保持します。':v.toUpperCase().startsWith('RIGHT')?'RIGHT JOIN: 右テーブルのすべての行を保持します。':'INNER JOIN: 両テーブルで一致する行のみを返します。'},
-      WHERE:{label:'WHERE',desc:(v)=>`行フィルター条件: ${v}`,detail:(v)=>v.includes('AND')||v.includes('OR')?'複合条件が含まれています。':v.includes('LIKE')?'LIKEによるパターンマッチングを使用します。':v.includes('IN')?'IN句: リスト内の値のいずれかに一致する行を返します。':''},
-      'GROUP BY':{label:'GROUP BY',desc:(v)=>`グループ化の基準列: ${v}`,detail:()=>'集計関数(COUNT、SUM等)と一緒に使用されます。'},
-      HAVING:{label:'HAVING',desc:(v)=>`グループフィルター条件: ${v}`,detail:()=>'WHEREは行を、HAVINGは集計後のグループをフィルタリングします。'},
-      'ORDER BY':{label:'ORDER BY',desc:(v)=>`ソート基準: ${v}`,detail:(v)=>v.toUpperCase().includes('DESC')?'降順でソートします。':'昇順（デフォルト）でソートします。'},
-      LIMIT:{label:'LIMIT',desc:(v)=>`返す最大行数: ${v}`,detail:()=>'パフォーマンスとページネーションに使用されます。'},
-      OFFSET:{label:'OFFSET',desc:(v)=>`スキップする行数: ${v}`,detail:()=>'LIMITと一緒にページネーションに使用されます。'},
-      INSERT:{label:'INSERT',desc:(v)=>`データ挿入: ${v}`,detail:()=>'テーブルに新しい行を追加します。'},
-      UPDATE:{label:'UPDATE',desc:(v)=>`データ更新: ${v}`,detail:()=>'既存の行の値を更新します。'},
-      DELETE:{label:'DELETE',desc:(v)=>`データ削除: ${v}`,detail:()=>'テーブルから行を削除します。'},
-      CREATE:{label:'CREATE',desc:(v)=>`作成: ${v}`,detail:()=>'新しいテーブルまたはインデックスを作成します。'},
-    },
-    seoHtml:`<h2>SQLクエリ解説器とは</h2><p>このツールはクエリを構文木として解析するのではなく、正規表現1つでSELECT・FROM・WHEREなどのキーワードが文字列のどこに出現するかを探し、キーワードとキーワードの間のテキストをそのまま切り出してカードとして表示する方式です。括弧で囲まれたサブクエリの深さをまったく区別しないため、サブクエリ内部のSELECT・FROM・WHEREも外側のクエリの句とまったく同じ見た目のカードとして並び、どれが入れ子になっているかは視覚的に区別できません。またLEFT JOIN・RIGHT JOIN・INNER JOIN・WITH（CTE）はバッジの色は正しく表示されますが、これらのキーワード専用の説明文が言語辞書に用意されていないため、説明欄に元のSQLテキストがそのまま再表示されることがあります。</p>
-<h2 class="seo-sub">よくある質問</h2>
-<details class="faq-item"><summary>サブクエリの入れ子構造を実際に区別して表示してくれますか？</summary><p>いいえ。正規表現は括弧の深さに関係なく文字列全体からキーワードの位置を順に探すだけなので、サブクエリ内のSELECT・FROM・WHEREも外側のクエリの句とまったく同じようにフラットに並びます。どの句がサブクエリの内部にあるかは、カード一覧を見るだけでは判断できません。</p></details>
-<details class="faq-item"><summary>LEFT JOINやRIGHT JOINを使うとどんな説明が出ますか？</summary><p>バッジの色はJOIN系として正しく表示されますが、LEFT JOIN・RIGHT JOIN・INNER JOINという具体的なキーに対する説明文が言語辞書に用意されていないため、詳しい説明は出ず、元の結合条件のテキストが説明欄にそのまま繰り返し表示されます。「左テーブルのすべての行を保持します」といった具体的な説明は、SQLに修飾語を付けずに単に「JOIN」とだけ書いた場合の項目にのみ紐づいています。</p></details>
-<details class="faq-item"><summary>WITH句（CTE）を使うと説明が出ますか？</summary><p>WITHキーワードも独立したカードとして分割されますが、WITH句専用の説明文は用意されていないため、元のテキストがそのまま再表示される形になります。CTEの構造や再利用の仕方についての説明は提供されません。</p></details>
-<details class="faq-item"><summary>インデックス活用やSELECT *を避けるといった最適化のヒントも提案してくれますか？</summary><p>いいえ。このツールは句を分けてそれぞれが何をするかを説明することだけに焦点を当てており、コード内にパフォーマンス最適化の提案を生成するロジックは一切ありません。</p></details>
-<details class="faq-item"><summary>クエリにエラーがあれば修正してくれますか？</summary><p>いいえ。エラー修正機能はなく、入力したテキストからキーワードを見つけて構造を分けて表示することに専念しています。文法エラーがあってもエラーメッセージは出ず、単に不自然に区切られたカードが表示されることがあります。</p></details>
-<details class="faq-item"><summary>MySQL・PostgreSQL・Oracleなど方言の違いも区別して説明しますか？</summary><p>いいえ。1つの共通キーワードリストを基準に句を分けているため、特定のDBMS専用の構文は認識できず、標準的なSELECT/FROM/WHERE/JOIN系の構造についての一般的な説明のみを提供します。</p></details>
-<details class="faq-item"><summary>入力中に自動で説明が更新されますか？</summary><p>はい、入力が止まってから約0.5秒後に自動的に再解析されカードが更新されます（デバウンス処理）。解説ボタンを押してすぐに更新することもできます。</p></details>
-<details class="faq-item"><summary>入力したSQLはサーバーに送信されますか？</summary><p>いいえ。正規表現によるマッチングと文字列の切り出しはすべてブラウザ内で行われ、入力したクエリはどこにも送信されません。</p></details>`
-  }
 };
 function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
 function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}

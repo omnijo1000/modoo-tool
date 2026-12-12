@@ -125,36 +125,6 @@ const _i18n={
 <details class="faq-item"><summary>Are advanced YAML features like anchors (&), aliases (*), or block scalars (|, >) supported?</summary><p>No. This parser only recognizes simple single-line "key: value" patterns, so anchors, aliases, and block scalars either fail to match or get incorrectly absorbed as part of a value.</p></details>
 <details class="faq-item"><summary>Can it handle large YAML files?</summary><p>Everything runs as line-by-line regex matching in the browser, so very large files can get slow. Given the limitations described above, for any configuration comparison that actually matters, it\'s worth cross-checking against the original files rather than trusting the diff output alone.</p></details>`
   },
-  zh:{h1Accent:'Diff比较器',sub:'输入两个YAML即时比较并高亮显示添加、删除和更改的项目',backLink:'← 所有工具',langBtn:'🌐 日本語',
-    lblLeft:'YAML A（原始）',lblRight:'YAML B（修改）',btnDiff:'比较',btnSample:'示例',btnClear:'清除',
-    lgAdd:'已添加',lgDel:'已删除',lgChg:'已更改',
-    stats:(a,d,c)=>`+${a} 添加  -${d} 删除  ~${c} 更改`,
-    seoHtml:`<h2>YAML Diff比较器</h2><p>这个工具的解析器用正则表达式<code>^(\\s*)([\\w.\\-]+)\\s*:\\s*(.*)$</code>逐行扫描，只识别"键: 值"这种模式——行首的缩进虽然会被正则捕获，但实际上完全没有被使用。结果就是<code>database:</code>下面缩进的<code>host:</code>、<code>port:</code>这类键，全都会不加嵌套地进入同一个最顶层的扁平对象，如果不同小节里有同名的键（比如database.host和cache.host），后解析的会直接覆盖前一个。"- 项目"这种块级列表因为没有冒号，正则完全不会匹配，整行都会被忽略；行内数组（<code>tags: [a, b]</code>）也不会被真正解析成数组，只是原样当作字符串处理。</p>
-<h2 class="seo-sub">常见问题</h2>
-<details class="faq-item"><summary>这个工具真的能理解YAML的缩进（嵌套结构）吗？</summary><p>不能。正则表达式虽然会捕获行首的空白，但这个值在代码里完全没有被用到。无论缩进层级是多少，所有匹配到的键都会被存进同一个扁平对象里。</p></details>
-<details class="faq-item"><summary>"嵌套键的差异会用点号表示法显示"这个说法准确吗？</summary><p>不太准确。由于解析阶段就已经丢弃了缩进信息，根本不知道某个键原本属于哪个父级，因此也就没有依据可以生成点号路径。</p></details>
-<details class="faq-item"><summary>不同小节里有同名的键会怎样？</summary><p>比如同一个文件里既有<code>database: host: a.com</code>又有<code>cache: host: b.com</code>，由于缩进被忽略，两个"host"键会在同一个顶层命名空间里冲突，后解析的值会覆盖先解析的值。明明是两个不同的值，比较结果里可能只体现出一个。</p></details>
-<details class="faq-item"><summary>YAML的块级列表（"- 项目"）也会被比较吗？</summary><p>不会。解析器的正则表达式只识别带冒号的"键: 值"行，因此以连字符开头的块级列表行完全不会匹配，会从比较中彻底消失。</p></details>
-<details class="faq-item"><summary>行内数组（例如tags: [a, b, c]）是怎么比较的？</summary><p>并不会被真正解析成数组。字符串"[a, b, c]"会原样存为值，再整体被<code>JSON.stringify</code>包一层，并不会逐个元素进行比较。</p></details>
-<details class="faq-item"><summary>YAML注释（#）的改动能被检测到吗？</summary><p>基本检测不到。没有冒号的纯注释行完全不会匹配正则，会被彻底忽略；而"值 # 注释"这种跟在值后面的注释，会连同注释文字一起被原样存进值里，导致只改动注释也会被显示成值本身发生了变化。</p></details>
-<details class="faq-item"><summary>锚点(&)、别名(*)、多行字符串(|、&gt;)这类高级YAML语法支持吗？</summary><p>不支持。这个解析器只识别单行的"键: 值"模式，因此锚点、别名、块状标量这类高级语法要么完全不匹配，要么会被错误地并入某个值里。</p></details>
-<details class="faq-item"><summary>能处理大型YAML文件吗？</summary><p>所有处理都是在浏览器内按行做正则匹配，非常大的文件可能会变慢。鉴于上述这些局限性，如果是关系重大的配置比较，建议不要完全依赖这里的比较结果，最好同时对照原始文件确认。</p></details>`
-  },
-  ja:{h1Accent:'Diff比較器',sub:'2つのYAMLを入力して追加・削除・変更された項目を色分けして表示します',backLink:'← ホーム',langBtn:'🌐 한국어',
-    lblLeft:'YAML A（元）',lblRight:'YAML B（変更後）',btnDiff:'比較',btnSample:'サンプル',btnClear:'クリア',
-    lgAdd:'追加',lgDel:'削除',lgChg:'変更',
-    stats:(a,d,c)=>`+${a} 追加  -${d} 削除  ~${c} 変更`,
-    seoHtml:`<h2>YAML Diff比較器とは</h2><p>このツールのパーサーは正規表現<code>^(\\s*)([\\w.\\-]+)\\s*:\\s*(.*)$</code>で1行ずつ「キー: 値」の形だけを走査する方式で、行頭のインデントは正規表現に取り込まれるだけで実際にはどこにも使われていません。その結果、<code>database:</code>の下にインデントされた<code>host:</code>や<code>port:</code>のようなキーも、入れ子にならず全て同じ最上位のフラットなオブジェクトに格納され、異なるセクションに同じ名前のキーがあると(例:database.hostとcache.host)、片方がもう片方を上書きしてしまいます。「- 項目」形式のブロックスタイルの配列はコロンがないため正規表現に一切マッチせず丸ごと無視され、インライン配列(<code>tags: [a, b]</code>)も実際には配列として解釈されず文字列のまま扱われます。</p>
-<h2 class="seo-sub">よくある質問</h2>
-<details class="faq-item"><summary>このツールは実際にYAMLのインデント（入れ子構造）を理解していますか？</summary><p>いいえ。正規表現は各行の先頭の空白を取り込みますが、その値はコード内のどこでも使用されていません。インデントの深さに関わらず、マッチしたすべてのキーが1つのフラットなオブジェクトに同じように格納されます。</p></details>
-<details class="faq-item"><summary>入れ子になったキーの差分をドット記法で表示するというのは事実ですか？</summary><p>正確にはそうではありません。解析段階でインデント自体が無視されるため、そもそもどのキーがどの親の下にあったかという情報が残らず、ドット記法でパスを表示する根拠自体が存在しません。</p></details>
-<details class="faq-item"><summary>異なるセクションに同じ名前のキーがあるとどうなりますか？</summary><p>例えば<code>database: host: a.com</code>と<code>cache: host: b.com</code>が同じファイルにあると、インデントが無視されるため2つの「host」キーが同じ最上位の名前空間で衝突し、後から解析された値が先の値を上書きします。実際には異なる2つの値なのに、比較結果には1つしか反映されないことがあります。</p></details>
-<details class="faq-item"><summary>YAMLのブロックスタイルのリスト（「- 項目」）も比較されますか？</summary><p>いいえ。パーサーの正規表現はコロン(:)がある「キー: 値」形式の行しか認識しないため、ハイフンで始まるブロックスタイルのリスト行はマッチせず、比較対象から丸ごと除外されます。</p></details>
-<details class="faq-item"><summary>インライン配列（例：tags: [a, b, c]）はどう比較されますか？</summary><p>実際には配列として解釈されません。「[a, b, c]」という文字列がそのまま値として保存され、その文字列全体がさらに<code>JSON.stringify</code>で包まれるだけで、配列要素ごとの比較は行われません。</p></details>
-<details class="faq-item"><summary>YAMLコメント（#）の変更も検出されますか？</summary><p>ほとんど検出されません。コロンのない単独のコメント行は正規表現に一切マッチせず完全に無視され、「値 # コメント」のように値の後に付くコメントはコメントの文字列ごと値の一部としてそのまま保存されるため、コメントだけを変更しても値自体が変わったかのように表示されます。</p></details>
-<details class="faq-item"><summary>アンカー(&)やエイリアス(*)、複数行文字列(|、&gt;)のような高度なYAML構文も対応していますか？</summary><p>対応していません。このパーサーは単純な1行の「キー: 値」パターンしか認識しないため、アンカー・エイリアス・ブロックスカラーのような高度な構文はマッチしないか、値の一部として誤って取り込まれることがあります。</p></details>
-<details class="faq-item"><summary>大きなYAMLファイルも処理できますか？</summary><p>すべての処理がブラウザ内で行単位の正規表現マッチングとして行われるため、非常に大きなファイルでは遅くなることがあります。上記の制約を踏まえると、実務上重要な設定の比較では、この結果だけを鵜呑みにせず元のファイルも併せて確認することをおすすめします。</p></details>`
-  }
 };
 function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
 function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
