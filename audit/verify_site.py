@@ -411,8 +411,8 @@ def category_map():
 def check_categories(pages, page_map, served):
     cmap = category_map()
     print(f"[4] CATEGORY_MAP 항목 {len(cmap)}")
-    if len(cmap) != 319:
-        err(f"CATEGORY_MAP 항목이 319개가 아님: {len(cmap)}")
+    if len(cmap) != 312:
+        err(f"CATEGORY_MAP 항목이 312개가 아님: {len(cmap)}")
     by_cat = defaultdict(list)
     for slug, cat in cmap.items():
         by_cat[cat].append(slug)
@@ -466,10 +466,10 @@ def check_categories(pages, page_map, served):
         crumb = re.search(r"\"BreadcrumbList\".*?\"name\":\"([^\"]+)\",\"item\":\"[^\"]*category/",
                           page.raw, re.S)
         label = crumb.group(1) if crumb else None
-        # 허브 본문에 "… 54개"처럼 실제 개수가 표기되는지(전체 319개 카드와 혼동 방지)
+        # 허브 본문에 "… 54개"처럼 실제 개수가 표기되는지(전체 312개 카드와 혼동 방지)
         counts = re.findall(r"(?:도구|계산기)\s*(\d+)개", page.text) + \
                  re.findall(r"(\d+)개\s*(?:도구|계산기)", page.text)
-        counts = [c for c in counts if c != "319"]
+        counts = [c for c in counts if c != "312"]
         if counts and str(len(want)) not in counts:
             err(f"{cat}: 본문 표기 {sorted(set(counts))}개 != CATEGORY_MAP {len(want)}")
         elif not counts:

@@ -30,17 +30,12 @@
     /* ── 금융 ── */
     'compound-interest':         { ko: '복리 계산기',         en: 'Compound Interest',         zh: '复利计算器',         ja: '複利計算機',           icon: '💰' },
     'savings-calc':              { ko: '적금 계산기',          en: 'Savings Calculator',         zh: '储蓄计算器',         ja: '積立計算機',           icon: '🏦' },
-    'sip-calculator':            { ko: 'SIP 계산기',           en: 'SIP Calculator',             zh: 'SIP计算器',          ja: 'SIP計算機',            icon: '📈' },
     'investment-return-calculator': { ko: '투자 수익률 계산기', en: 'Investment Return',         zh: '投资收益计算器',      ja: '投資収益計算機',       icon: '📈' },
     'roi-calculator':            { ko: 'ROI 계산기',           en: 'ROI Calculator',             zh: 'ROI计算器',          ja: 'ROI計算機',            icon: '📊' },
     'fire-calculator':           { ko: 'FIRE 계산기',          en: 'FIRE Calculator',            zh: 'FIRE计算器',         ja: 'FIRE計算機',           icon: '🔥' },
     'inflation-calculator':      { ko: '물가상승률 계산기',    en: 'Inflation Calculator',       zh: '通胀计算器',         ja: 'インフレ計算機',       icon: '📉' },
-    'emi-calculator':            { ko: 'EMI 계산기',           en: 'EMI Calculator',             zh: 'EMI计算器',          ja: 'EMI計算機',            icon: '🏠' },
     'loan-calculator-en':        { ko: '대출 계산기',          en: 'Loan Calculator',            zh: '贷款计算器',         ja: 'ローン計算機',         icon: '💳' },
     'mortgage-calculator':       { ko: '모기지 계산기',        en: 'Mortgage Calculator',        zh: '房贷计算器',         ja: '住宅ローン計算機',     icon: '🏡' },
-    'apr-calculator':            { ko: 'APR 계산기',           en: 'APR Calculator',             zh: 'APR计算器',          ja: 'APR計算機',            icon: '📋' },
-    'loan-payoff-calculator':    { ko: '대출 상환 계산기',     en: 'Loan Payoff Calculator',     zh: '贷款还清计算器',      ja: 'ローン完済計算機',     icon: '✅' },
-    'gst-calculator':            { ko: 'GST 계산기',           en: 'GST Calculator',             zh: 'GST计算器',          ja: 'GST計算機',            icon: '🧾' },
     'vat-calculator-global':     { ko: '글로벌 VAT 계산기',   en: 'Global VAT Calculator',      zh: '全球VAT计算器',       ja: '世界VAT計算機',        icon: '🌍' },
     'currency-converter':        { ko: '환율 계산기',          en: 'Currency Converter',         zh: '汇率换算',           ja: '為替計算機',           icon: '💱' },
     /* ── 건강 ── */
@@ -238,7 +233,6 @@
     'hashtag-generator':         { ko: '해시태그 생성기',      en: 'Hashtag Generator',          zh: '标签生成器',          ja: 'ハッシュタグ生成器',   icon: '#️⃣' },
     /* ── 한국 전용: 급여 ── */
     'salary':                    { ko: '연봉 실수령액',        en: 'Take-Home Pay (KR)',         zh: '韩国税后工资',        ja: '韓国税引手取り',       icon: '💰' },
-    'salary-reverse':            { ko: '연봉 역산 계산기',     en: 'Reverse Salary Calc (KR)',   zh: '韩国逆算工资',        ja: '韓国年俸逆算',         icon: '🔄' },
     'salary-raise':              { ko: '연봉 인상 계산기',     en: 'Salary Raise Calc (KR)',     zh: '韩国工资涨幅',        ja: '韓国昇給計算機',       icon: '📈' },
     'salary-negotiation':        { ko: '연봉 협상 계산기',     en: 'Salary Negotiation (KR)',    zh: '韩国薪资谈判',        ja: '韓国年俸交渉',         icon: '🤝' },
     'payslip-calc':              { ko: '급여명세서 계산기',    en: 'Payslip Calculator (KR)',    zh: '韩国工资单',          ja: '韓国給与明細',         icon: '📋' },
@@ -361,7 +355,6 @@
     'discount-calculator':       { ko: '할인 계산기', en: 'Discount Calculator', zh: '折扣计算器', ja: '割引計算機', icon: '🏷️' },
     // productivity
     'meeting-cost-calculator':   { ko: '회의 비용 계산기', en: 'Meeting Cost Calculator', zh: '会议成本计算器', ja: '会議コスト計算機', icon: '💸' },
-    'salary-per-hour-calculator':{ ko: '시간당 급여 계산기', en: 'Salary Per Hour Calculator', zh: '时薪换算器', ja: '時給換算計算機', icon: '💰' },
     'freelancer-rate-calculator':{ ko: '프리랜서 요율 계산기', en: 'Freelancer Rate Calculator', zh: '自由职业报价计算器', ja: 'フリーランス料金計算機', icon: '🧮' },
     'time-zone-meeting-planner': { ko: '시간대 회의 플래너', en: 'Time Zone Meeting Planner', zh: '时区会议规划器', ja: 'タイムゾーン会議プランナー', icon: '🌍' },
     // 배치 27 (고아 페이지)
@@ -388,11 +381,11 @@
   // 같은 배열 안의 도구들이 서로 "관련 도구"가 됨
   var GROUPS = [
     // 금융: 저축·투자
-    ['compound-interest','savings-calc','sip-calculator','investment-return-calculator','roi-calculator','fire-calculator','inflation-calculator'],
+    ['compound-interest','savings-calc','investment-return-calculator','roi-calculator','fire-calculator','inflation-calculator'],
     // 금융: 대출·모기지
-    ['emi-calculator','loan-calculator-en','mortgage-calculator','apr-calculator','loan-payoff-calculator'],
+    ['loan-calc','loan-calculator-en','mortgage-calculator'],
     // 금융: 세금·환율
-    ['gst-calculator','vat-calculator-global','currency-converter','inflation-calculator'],
+    ['vat-calculator-global','currency-converter','inflation-calculator'],
     // 건강
     ['bmi-calc','body-fat-calculator','calorie-calculator','macro-calculator','water-intake','pace-calculator'],
     // 임신
@@ -603,7 +596,7 @@
     // 텍스트: 정렬·변환
     ['text-sorter','alphabetizer','text-reverser','text-shuffler','slug-generator','hashtag-generator','case-converter'],
     // 한국: 급여
-    ['salary','salary-reverse','salary-raise','salary-negotiation','payslip-calc','overtime-pay','minimum-wage','weekly-holiday','annual-leave','parental-leave','severance'],
+    ['salary','salary-raise','salary-negotiation','payslip-calc','overtime-pay','minimum-wage','weekly-holiday','annual-leave','parental-leave','severance'],
     // 한국: 보험·연금
     ['four-insurance','national-pension','national-pension-calculator','health-insurance','health-insurance-calc','retirement-calc','retirement-pension','unemployment'],
     // 한국: 세금
@@ -623,12 +616,11 @@
     // 금융 계산기
     ['cagr-calculator','roi-calculator','investment-return-calculator','compound-interest'],
     ['margin-calculator','profit-calculator','break-even-calculator','commission-calculator','roi-calculator'],
-    ['discount-calculator','gst-calculator'],
-    ['vat-calc','discount-calculator','percent-calc','gst-calculator'],
+    ['vat-calc','discount-calculator','percent-calc'],
     ['discount-calculator','percent-calc','cagr-calculator'],
     // 생산성 도구
-    ['meeting-cost-calculator','salary-per-hour-calculator','freelancer-rate-calculator','time-zone-meeting-planner'],
-    ['salary-per-hour-calculator','freelancer-rate-calculator','meeting-cost-calculator','wpm-calculator'],
+    ['meeting-cost-calculator','freelancer-rate-calculator','time-zone-meeting-planner'],
+    ['freelancer-rate-calculator','meeting-cost-calculator','wpm-calculator'],
     ['time-zone-meeting-planner','meeting-cost-calculator','time-calculator','business-days-calculator'],
     // 배치 27 이미지 변환
     ['avif-to-jpg','jpg-to-avif','heic-to-jpg','jpg-to-heic','webp-to-jpg'],
@@ -645,8 +637,8 @@
     // 배치 28
     ['qr-code-generator','lorem-ipsum-generator','uuid-generator','nanoid-generator','password-generator'],
     ['lorem-ipsum-generator','qr-code-generator','random-word-generator','text-merger'],
-    ['severance','health-insurance','national-pension','salary-per-hour-calculator'],
-    ['health-insurance','national-pension','severance','salary-per-hour-calculator','meeting-cost-calculator'],
+    ['severance','health-insurance','national-pension'],
+    ['health-insurance','national-pension','severance','meeting-cost-calculator'],
     ['national-pension','health-insurance','severance','cagr-calculator'],
   ];
 
@@ -678,11 +670,10 @@
     // Finance
     'compound-interest':'finance-calculators','savings-calc':'finance-calculators',
     'inflation-calculator':'finance-calculators','currency-converter':'finance-calculators',
-    'sip-calculator':'finance-calculators','emi-calculator':'finance-calculators',
-    'loan-calculator-en':'finance-calculators','gst-calculator':'finance-calculators',
+    'loan-calculator-en':'finance-calculators',
     'vat-calculator-global':'finance-calculators','mortgage-calculator':'finance-calculators',
-    'roi-calculator':'finance-calculators','apr-calculator':'finance-calculators',
-    'loan-payoff-calculator':'finance-calculators','investment-return-calculator':'finance-calculators',
+    'roi-calculator':'finance-calculators',
+    'investment-return-calculator':'finance-calculators',
     'fire-calculator':'finance-calculators',
     // Health
     'bmi-calc':'health-calculators',
@@ -831,7 +822,7 @@
     'margin-calculator':'finance-calculators','profit-calculator':'finance-calculators','break-even-calculator':'finance-calculators',
     'commission-calculator':'finance-calculators','discount-calculator':'finance-calculators',
     
-    'meeting-cost-calculator':'date-time-tools','salary-per-hour-calculator':'finance-calculators',
+    'meeting-cost-calculator':'date-time-tools',
     'freelancer-rate-calculator':'finance-calculators',
     'time-zone-meeting-planner':'date-time-tools',
     // 배치 27 (고아 페이지)
@@ -865,7 +856,7 @@
     'realestate-fee':'finance-calculators','rent-convert':'finance-calculators',
     'retirement-calc':'finance-calculators','retirement-pension':'finance-calculators',
     'salary':'finance-calculators','salary-negotiation':'finance-calculators',
-    'salary-raise':'finance-calculators','salary-reverse':'finance-calculators',
+    'salary-raise':'finance-calculators',
     'severance':'finance-calculators','severance-tax':'finance-calculators',
     'split-calculator':'finance-calculators','stock-tax':'finance-calculators',
     'tip-calculator':'finance-calculators','unemployment':'finance-calculators',
