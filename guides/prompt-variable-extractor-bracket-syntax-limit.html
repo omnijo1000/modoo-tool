@@ -20,7 +20,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"{{변수}}는 되는데 [변수]는 왜 안 되나","description":"프롬프트 변수 추출기가 {{변수}}, {변수}는 인식하면서 [변수](대괄호)는 지원하지 않는 이유를 정규식 구조와 마크다운 링크·각주 문법 충돌 관점에서 분석합니다.","datePublished":"2026-08-21","dateModified":"2026-08-21","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"{{변수}}와 [변수] — 프롬프트 변수 문법 정리","description":"프롬프트 변수 추출기가 {{변수}}, {변수}는 인식하면서 [변수](대괄호)는 지원하지 않는 이유를 정규식 구조와 마크다운 링크·각주 문법 충돌 관점에서 분석합니다.","datePublished":"2026-08-21","dateModified":"2026-08-21","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -62,10 +62,10 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 </header>
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
-  <h1>{{변수}}는 되는데 [변수]는 왜 안 되나</h1>
+  <h1>{{변수}}와 [변수] — 프롬프트 변수 문법 정리</h1>
   <p class="meta">가이드 · 2026.08.21 최종 확인</p>
 
-  <p>프롬프트 템플릿을 여기저기서 긁어 쓰다 보면 변수 표기법이 도구마다 제각각이라는 걸 알게 됩니다. 어떤 곳은 <code>{{변수}}</code>, 어떤 곳은 <code>{변수}</code>, 또 어떤 문서는 <code>[변수]</code>로 표시합니다. <a href="../prompt-variable-extractor.html">프롬프트 변수 추출기</a>에 대괄호로 쓴 템플릿을 넣으면 아무것도 추출되지 않는데, 이건 버그가 아니라 의도된 설계입니다. 왜 하필 대괄호만 빠졌는지, 실제 정규식 구조를 뜯어보면서 그 이유를 정리했습니다.</p>
+  <p>프롬프트 템플릿을 여기저기서 긁어 쓰다 보면 변수 표기법이 도구마다 제각각이라는 걸 알게 됩니다. 어떤 곳은 <code>{{변수}}</code>, 어떤 곳은 <code>{변수}</code>, 또 어떤 문서는 <code>[변수]</code>로 표시합니다. <a href="../prompt-variable-extractor.html">프롬프트 변수 추출기</a>에 대괄호로 쓴 템플릿을 넣으면 아무것도 추출되지 않는데, 이건 버그가 아니라 의도된 설계입니다. 대괄호가 지원 범위에서 빠진 이유를 실제 정규식 구조를 기준으로 정리합니다.</p>
 
   <h2>1. 변수 문법이 도구마다 다른 이유</h2>
   <p>프롬프트 변수 표기법은 표준이 정해진 적이 없습니다. 각 생태계가 자기 언어의 문자열 치환 문법을 그대로 가져다 썼을 뿐입니다. <code>{{변수}}</code>(이중 중괄호)는 LangChain의 PromptTemplate, Jinja2, Handlebars.js가 표준으로 쓰고, <code>{변수}</code>(단일 중괄호)는 파이썬의 <code>str.format()</code>과 f-string 계열에서 흔합니다. <code>$변수</code>는 파이썬 <code>string.Template</code>과 셸 스크립트 파이프라인에서, <code>{% for %}</code> 같은 퍼센트 구문은 반복·조건이 필요한 Jinja2 고급 템플릿에서 사용됩니다. 즉 "어떤 문법을 쓰느냐"는 그 프롬프트가 어느 프레임워크를 거쳐 왔는지를 보여주는 흔적이기도 합니다.</p>
@@ -79,7 +79,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   </div>
   <p>정규식 자체에 대괄호 <code>[ ]</code>를 다루는 패턴이 아예 존재하지 않습니다. 즉 "인식률이 낮다"가 아니라 "애초에 검사 대상이 아니다"가 정확한 설명입니다. 흥미로운 점은 두 정규식이 서로 겹친다는 것입니다. <code>{{역할}}</code>이라는 문자열은 이중 중괄호 정규식에도 걸리지만, 단일 중괄호 정규식이 안쪽의 <code>{역할}</code> 부분도 별도로 매칭합니다. 결과가 중복되지 않는 이유는 추출된 값을 배열이 아니라 <strong>Set(중복 제거 집합)</strong>에 담기 때문입니다. 두 정규식이 겹쳐도 최종 결과에는 "역할" 하나만 남습니다.</p>
 
-  <h2>3. 대괄호가 빠진 진짜 이유: 마크다운과의 충돌</h2>
+  <h2>3. 대괄호를 지원하지 않는 이유: 마크다운 문법과의 충돌</h2>
   <p>대괄호 문법 <code>[변수]</code>를 넣지 않은 이유는 기술적으로 불가능해서가 아니라, 지원하는 순간 오작동 위험이 훨씬 커지기 때문입니다. 대괄호는 이미 두 가지 흔한 텍스트 문법에서 쓰이고 있습니다.</p>
   <ul>
     <li><strong>마크다운 링크</strong>: <code>[텍스트](URL)</code> 형식에서 대괄호 안은 링크의 표시 텍스트입니다.</li>

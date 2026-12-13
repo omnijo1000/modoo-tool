@@ -75,12 +75,12 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   <p>이 상태가 반복되면 잔액이 계속 불어나 사실상 "영원히 못 갚는 대출"이 됩니다. 변동금리 대출에서 초기 3%로 시작해 월 상환액 400,000원(잔액 2,000만원 기준 월이자 50,000원, 문제 없음)으로 정했다가, 금리가 8%로 급등해 월이자가 133,333원이 됐는데 상환액을 그대로 두면 같은 함정에 빠집니다.</p>
 
   <h2>3. 이 사이트 계산기가 실제로 감지하는지 코드로 확인</h2>
-  <p>이건 가정이 아니라 실제로 <a href="../loan-payoff-calculator.html">대출 상환 계산기(Loan Payoff Calculator)</a> 코드를 실행해서 확인한 결과입니다. 계산 로직인 <code>simulate()</code> 함수는 매달 <code>prin = Math.min(pmt - int, b)</code>로 원금 상환분을 구하는데, 만약 이 값이 0 이하이면(즉 월 납입금이 이자보다 작거나 같으면) 함수가 즉시 <code>null</code>을 반환합니다. 이를 호출하는 <code>calc()</code> 함수는 <code>if(!base){alert(t.alertTooLow);return;}</code> 로직으로 "월 납입금이 이자보다 커야 합니다"라는 경고창(alert)을 띄우고 계산을 즉시 중단합니다.</p>
+  <p>이건 가정이 아니라 실제로 <a href="../loan-calc.html">대출 상환 계산기(Loan Payoff Calculator)</a> 코드를 실행해서 확인한 결과입니다. 계산 로직인 <code>simulate()</code> 함수는 매달 <code>prin = Math.min(pmt - int, b)</code>로 원금 상환분을 구하는데, 만약 이 값이 0 이하이면(즉 월 납입금이 이자보다 작거나 같으면) 함수가 즉시 <code>null</code>을 반환합니다. 이를 호출하는 <code>calc()</code> 함수는 <code>if(!base){alert(t.alertTooLow);return;}</code> 로직으로 "월 납입금이 이자보다 커야 합니다"라는 경고창(alert)을 띄우고 계산을 즉시 중단합니다.</p>
   <p><strong>즉 이 계산기는 음의 상각이 발생하는 입력값을 실제로 감지해서 막습니다</strong> — 이 점은 hint에서 예상한 대로 맞았습니다. 다만 한 가지 짚어야 할 점이 있습니다: 감지 방식이 "경고 후 계산 자체를 거부"하는 하드 블록이라, 실제 음의 상각이 벌어졌을 때 잔액이 어떻게 불어나는지 그래프나 표로 보여주는 기능은 없습니다. 즉 "이 조합은 계산 불가"라고만 알려줄 뿐, "이대로 두면 몇 년 뒤 잔액이 얼마가 되는지"는 이 계산기로 확인할 수 없습니다.</p>
 
   <h2>4. 실전 대응: 함정에 빠지지 않으려면</h2>
   <ul>
-    <li><strong>변동금리 대출은 정기적으로 재계산</strong>: 금리가 오를 때마다 <a href="../loan-payoff-calculator.html">대출 상환 계산기</a>에 현재 잔액·새 금리·현재 납입액을 넣어 "경고가 뜨지 않는지"부터 확인하세요. 경고가 뜬다면 이미 최소 이자도 못 내고 있다는 뜻입니다.</li>
+    <li><strong>변동금리 대출은 정기적으로 재계산</strong>: 금리가 오를 때마다 <a href="../loan-calc.html">대출 상환 계산기</a>에 현재 잔액·새 금리·현재 납입액을 넣어 "경고가 뜨지 않는지"부터 확인하세요. 경고가 뜬다면 이미 최소 이자도 못 내고 있다는 뜻입니다.</li>
     <li><strong>최소 필요 납입액 역산</strong>: 최소한 이자만큼은 내야 원금이 줄지 않는 것도 방지할 수 있으니, 월이자 = 잔액 × (연이율 ÷ 12) 공식으로 마지노선을 미리 계산해두세요.</li>
     <li><strong>추가 납입 여력 확인</strong>: 이자보다 여유 있게 납입해야 원금이 실제로 줄어드는 만큼, <a href="../loan-calculator-en.html">Loan Calculator</a>로 정상적인 상환 스케줄을 미리 비교해보세요.</li>
   </ul>
@@ -92,10 +92,10 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. 최소한 얼마를 내야 원금이 줄어드나요?</summary><p style="margin-top:8px;">그 달 발생 이자(잔액 × 연이율 ÷ 12)보다 많이 내야 합니다. 정확히 이자만큼만 내면 원금은 그대로 유지되고(줄지 않고), 이자보다 조금이라도 더 내야 원금이 실제로 줄어들기 시작합니다.</p></details>
 
   <div class="tool-links">
-    <a href="../loan-payoff-calculator.html">→ 대출 상환 계산기</a>
+    <a href="../loan-calc.html">→ 대출 상환 계산기</a>
     <a href="../loan-calculator-en.html">→ Loan Calculator</a>
     <a href="../mortgage-calculator.html">→ 모기지 계산기</a>
-    <a href="../emi-calculator.html">→ EMI 계산기</a>
+    <a href="../loan-calc.html">→ EMI 계산기</a>
   </div>
 
   <footer>© 2026 MODOO HUB · 본 가이드는 일반 정보 제공 목적이며 실제 대출 조건은 금융기관과 반드시 상담하세요.</footer>

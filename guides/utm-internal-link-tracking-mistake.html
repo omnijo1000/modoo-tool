@@ -2,9 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, follow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080B14">
-<title>UTM, 내부 링크에 붙이면 왜 절대 안 되나 | MODOO HUB</title>
+<title>UTM 파라미터와 내부 링크 — 세션 집계 구조 정리 | MODOO HUB</title>
 <meta name="description" content="UTM 파라미터를 내부 링크에 붙이면 GA가 방문을 새 세션으로 잘못 집계해 실제 유입 데이터가 왜곡되는 이유를 설명합니다.">
 <link rel="canonical" href="https://modoohub.com/guides/utm-internal-link-tracking-mistake.html">
 <link rel="alternate" hreflang="ko" href="https://modoohub.com/guides/utm-internal-link-tracking-mistake.html">
@@ -19,7 +20,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"UTM, 내부 링크에 붙이면 왜 절대 안 되나","description":"UTM 파라미터를 내부 링크에 붙이면 GA가 방문을 새 세션으로 잘못 집계해 실제 유입 데이터가 왜곡되는 이유를 설명합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"UTM 파라미터와 내부 링크 — 세션 집계 구조 정리","description":"UTM 파라미터를 내부 링크에 붙이면 GA가 방문을 새 세션으로 잘못 집계해 실제 유입 데이터가 왜곡되는 이유를 설명합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -65,7 +66,7 @@ details p{margin-top:8px;margin-bottom:0;}
 </header>
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
-  <h1>UTM, 내부 링크에 붙이면 왜 절대 안 되나</h1>
+  <h1>UTM 파라미터와 내부 링크 — 세션 집계 구조 정리</h1>
   <p class="meta">가이드 · 2026-08-19 최종 확인</p>
 
   <p>UTM 파라미터는 원래 "이 방문자가 어디서 왔는가"를 표시하는 꼬리표입니다. 그런데 이 꼬리표를 사이트 <strong>내부</strong> 링크에 붙이면, 이미 잘 추적되고 있던 방문 하나가 둘로 쪼개지고 원래의 진짜 유입 출처가 지워집니다. 이 가이드는 왜 그런 일이 벌어지는지, Google Analytics(GA)의 세션 판정 로직을 기준으로 설명합니다.</p>
@@ -80,7 +81,7 @@ details p{margin-top:8px;margin-bottom:0;}
     <strong>구체적인 예시</strong>: 방문자가 구글 광고를 클릭해 사이트에 도착합니다(<code>utm_source=google&utm_medium=cpc</code>로 정상 태깅됨). 사이트를 둘러보다가, 내부 배너 하나를 클릭합니다. 그런데 그 배너 링크에 실수로 <code>utm_source=newsletter&utm_medium=email</code>이 붙어 있었습니다. 이 클릭 한 번으로 GA는 "이 방문자는 사실 뉴스레터에서 왔다"고 새로 판단하고, 원래 세션을 끝내고 새 세션을 뉴스레터 소스로 집계할 수 있습니다. 결과: 세션 수는 실제보다 부풀려지고(방문 1건이 2건으로), 원래 진짜 공로가 있던 구글 광고의 기여도는 지워집니다.
   </div>
 
-  <h2>3. 왜 이게 그냥 "숫자 오차"가 아니라 심각한 문제인가</h2>
+  <h2>3. 세션 수·기여도 왜곡이 의사결정에 미치는 영향</h2>
   <p>마케팅 예산은 보통 채널별 성과(어떤 광고가 전환을 몇 건 만들었는지)를 근거로 배분됩니다. 내부 링크에 UTM을 잘못 붙이면 두 가지 방향으로 데이터가 왜곡됩니다. 첫째, <strong>세션 수 과대 집계</strong> — 실제 방문자 수보다 세션 수가 부풀려져 사이트 트래픽이 실제보다 좋아 보입니다. 둘째, <strong>기여 도용(attribution theft)</strong> — 원래 유료 광고나 이메일 캠페인이 받아야 할 전환 공로가, 우연히 방문자가 클릭한 내부 배너의(의미 없는) UTM 값으로 옮겨갑니다. 이 두 왜곡이 겹치면 "어떤 마케팅 채널에 예산을 더 써야 하는가" 같은 실제 의사결정이 잘못된 데이터 위에서 내려지게 됩니다.</p>
 
   <h2>4. 올바른 사용 패턴</h2>
