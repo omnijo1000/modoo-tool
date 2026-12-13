@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080B14">
+<title>JWT Authentication: Complete Guide to Structure, Verification, Expiry, and 7 Security Mistakes</title>
+<meta name="description" content="The Header.Payload.Signature structure of JWT (JSON Web Token), how signature verification works, how expiry is handled, and 7 security mistakes that come up often in practice.">
+<link rel="canonical" href="https://modoohub.com/guides/jwt-authentication-guide-en.html">
+<meta property="og:title" content="JWT Authentication: Complete Guide to Structure, Verification, Expiry, and 7 Security Mistakes">
+<meta property="og:description" content="The Header.Payload.Signature structure of JWT (JSON Web Token), how signature verification works, how expiry is handled, and 7 security mistakes that come up often in practice.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://modoohub.com/guides/jwt-authentication-guide-en.html">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JWT Authentication: Complete Guide to Structure, Verification, Expiry, and 7 Security Mistakes">
+<meta name="twitter:description" content="The Header.Payload.Signature structure of JWT (JSON Web Token), how signature verification works, how expiry is handled, and 7 security mistakes that come up often in practice.">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/guides/jwt-authentication-guide.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/guides/jwt-authentication-guide-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/guides/jwt-authentication-guide.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/fonts.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"JWT Authentication: Complete Guide to Structure, Verification, Expiry, and 7 Security Mistakes","description":"JWT structure, how signature verification works, expiry handling, and 7 security mistakes from practice.","datePublished":"2026-12-13","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+</script>
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
+.skip-link{position:absolute;left:12px;top:-48px;z-index:100;background:var(--surface);color:var(--text);border:1px solid var(--accent);border-radius:8px;padding:8px 14px;font-size:13px;text-decoration:none;transition:top .15s;}
+.skip-link:focus{top:12px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;line-height:1.8;}
+header{border-bottom:1px solid var(--border);padding:16px 20px;display:flex;align-items:center;gap:10px;}
+.logo{font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;letter-spacing:.1em;}
+.back-link{margin-left:auto;font-size:12px;color:var(--text-dim);text-decoration:none;}
+.back-link:hover{color:var(--text-muted);}
+main{max-width:760px;margin:0 auto;padding:40px 20px 80px;}
+h1{font-size:clamp(24px,4vw,34px);font-weight:700;margin-bottom:10px;line-height:1.3;}
+.meta{font-size:13px;color:var(--text-dim);margin-bottom:36px;}
+h2{font-size:20px;font-weight:700;margin:36px 0 14px;color:var(--text);border-left:3px solid var(--accent);padding-left:12px;}
+p{font-size:15px;color:#ccc;margin-bottom:14px;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+code{font-family:'DM Mono',monospace;background:var(--surface2);padding:2px 6px;border-radius:4px;font-size:13px;color:var(--accent);}
+pre{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;overflow-x:auto;font-family:'DM Mono',monospace;font-size:12px;color:#ccc;margin:14px 0;}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;}
+th{background:var(--surface);color:var(--text-muted);font-weight:700;}
+td{color:#ccc;}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin:18px 0;}
+.box strong{color:var(--accent);}
+ul,ol{margin:10px 0 14px 22px;color:#ccc;font-size:15px;}
+li{margin-bottom:6px;}
+.tool-links{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0;}
+.tool-links a{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:13px;color:var(--text-muted);}
+.tool-links a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none;}
+footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-size:12px;color:var(--text-dim);}
+</style>
+<script src="../consent.js"></script>
+</head>
+<body>
+<header>
+  <span class="logo">MODOO HUB</span>
+  <a href="../index.html?lang=en" class="back-link">← All Tools</a>
+</header>
+<a href="#main" class="skip-link">Skip to content</a>
+<main id="main" tabindex="-1">
+  <h1>JWT Authentication: Complete Guide to Structure, Verification, Expiry, and 7 Security Mistakes</h1>
+  <p class="meta">Guide · Last verified Dec 13, 2026</p>
+
+  <p>JWT (JSON Web Token) is the de facto standard for modern web and mobile API authentication. Yet many people use it knowing only that "a token is split into three parts," without understanding what the signature actually guarantees or why the expiry time should be short. This guide covers everything from JWT's structure to the security mistakes made in practice, in one place.</p>
+
+  <h2>1. JWT's three-part structure</h2>
+  <p>A JWT consists of three parts separated by dots, <code>Header.Payload.Signature</code>, each encoded in URL-safe Base64.</p>
+  <pre>eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0IiwiZXhwIjoxNzUyNDU2MDAwfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c</pre>
+  <ul>
+    <li><strong>Header</strong>: JSON containing the signing algorithm (alg) and token type (typ). Example: <code>{"alg":"HS256","typ":"JWT"}</code></li>
+    <li><strong>Payload</strong>: the actual data, called claims. It includes standard claims such as sub (subject), exp (expiry), and iat (issued at), plus custom claims.</li>
+    <li><strong>Signature</strong>: the value of the Header and Payload combined, signed with a secret key (or private key). Without this value, token tampering cannot be detected.</li>
+  </ul>
+  <p>To inspect a token's contents directly, paste it into the <a href="../jwt-decoder.html?lang=en">JWT Decoder</a> — it automatically splits the three parts and shows them in human-readable form.</p>
+
+  <h2>2. Header and Payload are "encoded," not "encrypted"</h2>
+  <p>This is the most important misconception. Base64 is an encoding, not encryption, so <strong>anyone can decode it and read the contents</strong>. A JWT is secure not because it hides its contents, but because the Signature lets you detect tampering. That means sensitive information such as passwords or national ID numbers must never be put in the Payload as-is. You can experiment directly with how Base64 encoding and decoding work in the <a href="../base64-decoder.html?lang=en">Base64 Decoder</a>.</p>
+
+  <h2>3. How signature verification works: HMAC vs RSA</h2>
+  <p>Signing algorithms fall into two main families: symmetric-key (HS256 and similar, HMAC-based) and asymmetric-key (RS256 and similar, RSA-based). With HMAC, the server uses the same secret key for issuing and verifying, so if the key leaks, anyone can forge tokens. You can see how an HMAC signature is computed directly with the <a href="../hmac-generator.html?lang=en">HMAC Generator</a>. With RSA, only the issuing server holds the private key while verifying servers receive only the public key, which suits microservice architectures where several services need to verify tokens.</p>
+
+  <h2>4. Handling expiry (exp): why it should be short</h2>
+  <p>Once issued, a JWT is hard for the server to forcibly invalidate (not keeping server-side state like a session is both JWT's advantage and its drawback). So the only way to limit the damage if a token is stolen is a <strong>short expiry time</strong>. In practice, the access token is given 15 minutes to 1 hour and the refresh token a few days to a few weeks, so that when the access token expires it is reissued with the refresh token. The exp claim is stored as a Unix timestamp (in seconds), so to find out what actual time a given exp value means, convert it directly with the <a href="../timestamp.html?lang=en">Timestamp Converter</a>.</p>
+
+  <h2>5. Seven security mistakes that come up often in practice</h2>
+  <table>
+    <tr><th>#</th><th>Mistake</th><th>Consequence</th></tr>
+    <tr><td>1</td><td>Allowing alg:none</td><td>Tokens accepted as valid with no signature — total defeat</td></tr>
+    <tr><td>2</td><td>Letting the client choose alg</td><td>Exposed to RS256→HS256 downgrade attacks</td></tr>
+    <tr><td>3</td><td>Setting a long expiry (days to months)</td><td>Longer damage window if stolen</td></tr>
+    <tr><td>4</td><td>Storing sensitive data in the Payload</td><td>Information leaks from decoding alone</td></tr>
+    <tr><td>5</td><td>Storing tokens in localStorage</td><td>Exposed directly to XSS attacks</td></tr>
+    <tr><td>6</td><td>Parsing only the Payload without verifying the signature</td><td>Forged tokens trusted as-is</td></tr>
+    <tr><td>7</td><td>No reuse detection for Refresh Tokens</td><td>A stolen Refresh Token can be reused indefinitely</td></tr>
+  </table>
+  <div class="box"><strong>Recommended</strong>: store tokens in a cookie with HttpOnly, Secure, and SameSite attributes set, and on the server always pin the signing algorithm to a whitelist when verifying.</div>
+
+  <h2>Use iss and aud claims to prevent token misuse</h2>
+  <p>Just as often overlooked as exp are the iss (issuer) and aud (audience) claims. In an architecture where several services share tokens issued by the same authentication server, a mistake can occur where a token issued for service A is accepted as-is by service B without verification. Your verification logic must check that iss is a trusted issuer and that aud points to yourself — that is how you block the case of "the token is valid, but it was never meant for this service."</p>
+
+  <h2>Frequently Asked Questions</h2>
+  <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. Can a JWT be forcibly expired?</summary><p style="margin-top:8px;">Not by default. The realistic alternatives are to maintain a server-side blacklist (revocation list) separately, or to keep expiry times short and use a Refresh Token rotation strategy.</p></details>
+  <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. What is the difference between the iat and exp claims?</summary><p style="margin-top:8px;">iat (issued at) is the time of issue and exp (expiration) is the time of expiry. Both are stored as Unix timestamps (in seconds).</p></details>
+  <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. How do I create a test JWT?</summary><p style="margin-top:8px;">Use the <a href="../jwt-generator.html?lang=en">JWT Generator</a> to enter the Payload and secret key you want and create a test token instantly.</p></details>
+
+  <div class="tool-links">
+    <a href="../jwt-decoder.html?lang=en">→ JWT Decoder</a>
+    <a href="../jwt-generator.html?lang=en">→ JWT Generator</a>
+    <a href="../hmac-generator.html?lang=en">→ HMAC Generator</a>
+    <a href="../base64-decoder.html?lang=en">→ Base64 Decoder</a>
+    <a href="../timestamp.html?lang=en">→ Timestamp Converter</a>
+  </div>
+
+  <footer>© 2026 MODOO HUB · This guide is provided for general technical information purposes.</footer>
+</main>
+</body>
+</html>

@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"JSON 숫자가 깨지는 이유: IEEE 754와 2^53의 함정","description":"큰 정수를 JSON으로 주고받을 때 마지막 몇 자리가 왜 바뀌는지, IEEE 754 배정밀도 부동소수점과 2^53이라는 경계가 왜 생기는지, 실무에서 큰 ID값을 안전하게 다루는 방법을 계산 예시로 정리합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"JSON 숫자가 깨지는 이유: IEEE 754와 2^53의 함정","description":"큰 정수를 JSON으로 주고받을 때 마지막 몇 자리가 왜 바뀌는지, IEEE 754 배정밀도 부동소수점과 2^53이라는 경계가 왜 생기는지, 실무에서 큰 ID값을 안전하게 다루는 방법을 계산 예시로 정리합니다.","datePublished":"2026-08-19","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -85,7 +85,7 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
   <h1>JSON 숫자가 깨지는 이유: IEEE 754와 2^53의 함정</h1>
   <p class="meta">가이드 · 2026-08-19 최종 확인</p>
 
-  <p>API 응답에서 받은 큰 정수 ID가 원본과 마지막 몇 자리가 다르게 찍히는 걸 본 적이 있다면, 그건 이 도구나 서버의 버그가 아닐 가능성이 큽니다. JavaScript(그리고 이를 기반으로 하는 대부분의 JSON 파서)는 모든 숫자를 하나의 형식, 즉 IEEE 754 배정밀도 부동소수점(double)으로 저장합니다. 이 형식은 정수를 <strong>최대 2^53(9,007,199,254,740,992, 약 900조)까지만</strong> 오차 없이 정확하게 표현할 수 있습니다. 이 가이드에서는 그 경계가 왜 하필 2^53인지, 그리고 이 한계를 실무에서 어떻게 우회하는지를 계산 구조부터 풀어서 설명합니다.</p>
+  <p>API 응답에서 받은 큰 정수 ID가 원본과 마지막 몇 자리가 다르게 찍히는 걸 본 적이 있다면, 그건 이 도구나 서버의 버그가 아닐 가능성이 큽니다. JavaScript(그리고 이를 기반으로 하는 대부분의 JSON 파서)는 모든 숫자를 하나의 형식, 즉 IEEE 754 배정밀도 부동소수점(double)으로 저장합니다. 이 형식은 정수를 <strong>최대 2^53(9,007,199,254,740,992, 약 9,000조)까지만</strong> 오차 없이 정확하게 표현할 수 있습니다. 이 가이드에서는 그 경계가 왜 하필 2^53인지, 그리고 이 한계를 실무에서 어떻게 우회하는지를 계산 구조부터 풀어서 설명합니다.</p>
 
   <h2>1. 부동소수점이 정수를 무한정 정확히 표현하지 못하는 이유</h2>
   <p>IEEE 754 double은 64비트를 세 부분으로 나눠 씁니다: 부호 1비트, 지수(exponent) 11비트, 그리고 가수부(fraction, mantissa) 52비트입니다. 숫자는 "부호 × 1.가수부 × 2^지수" 형태로 저장되는데, 여기서 "1."이 항상 암묵적으로 붙는 이유는 정규화된 이진수는 항상 선행 비트가 1이기 때문입니다. 문제는 JavaScript에는 정수 전용 타입이 따로 없다는 점입니다. 1, 3.14, 9007199254740993이 전부 같은 64비트 double 형식 안에 욱여넣어지고, 가수부가 담을 수 있는 유효숫자 자릿수는 이 형식 하나로 고정돼 있습니다. 소수든 정수든 표현할 수 있는 정밀도는 딱 52비트(암묵 비트를 더해 53비트) 만큼뿐이라는 뜻입니다.</p>
