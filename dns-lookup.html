@@ -164,6 +164,7 @@ async function dnsLookup(domain, type) {
   return results;
 }
 
+let _lastRecords = null, _lastDomain = '', _lastType = '';
 function normalizeDomain(raw) {
   return raw.trim().replace(/^https?:\/\//i,'').replace(/\/.*$/,'').toLowerCase();
 }
@@ -184,6 +185,7 @@ function hideError() {
 }
 
 function renderResults(records, domain, type) {
+  _lastRecords = records; _lastDomain = domain; _lastType = type;
   const t = _i18n[currentLang] || _i18n.ko;
   document.getElementById('resultsTitle').textContent = `${domain} — ${type}`;
   document.getElementById('recordCount').textContent = `${records.length} ${t.recordsUnit || 'records'}`;
@@ -302,6 +304,7 @@ function applyLang(l){
   const inp=document.getElementById('domainInput');
   if(inp)inp.placeholder=l==='ko'?'예: google.com':'e.g. google.com';
   document.getElementById('seoArea').innerHTML=t.seoHtml;
+  if(_lastRecords&&!document.getElementById('resultsCard').classList.contains('hidden'))renderResults(_lastRecords,_lastDomain,_lastType);
 }
 function toggleLang(){
   const order=['ko','en'];
