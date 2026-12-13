@@ -43,7 +43,8 @@ gtag('js',new Date());gtag('config','G-NR6VJF0534');
 <header>
   <div class="dot"></div>
   <span class="header-label">MODOO HUB</span>
-  <a href="index.html" class="back-link">← 모두의 툴</a>
+  <a href="index.html" class="back-link" id="backBtn">← 모두의 툴</a>
+  <div class="header-actions"><button type="button" class="lang-toggle" onclick="cycleLang()" id="langBtn">🌐 EN</button></div>
 </header>
 <main>
   <div class="eyebrow">금융 · 계산기</div>
@@ -161,8 +162,9 @@ gtag('js',new Date());gtag('config','G-NR6VJF0534');
 </main>
 <script>
 function set(id, v) { document.getElementById(id).value = v; calc(); }
-function fmtW(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+function fmtW(n) { return Math.round(n).toLocaleString('ko-KR') + (window._modooLang==='en'?' KRW':'원'); }
 function fmtM(n) {
+  if(window._modooLang==='en'){ if(n>=12) return Math.floor(n/12)+' yr'+(n%12?' '+n%12+' mo':''); return n+' mo'; }
   if (n >= 12) return Math.floor(n/12) + '년 ' + (n%12 ? n%12+'개월' : '');
   return n + '개월';
 }
@@ -200,6 +202,20 @@ function calc() {
   document.getElementById('rRatio').textContent = (ratio * 100).toFixed(1) + '% (' + remain + '/' + total + ')';
   document.getElementById('rFee').textContent = fmtW(fee);
 }
+</script>
+<script>
+/* i18n ko/en — finance upgrade 2026-12-13. Calc logic untouched; only visible text is localised. */
+const _i18n={ko:{pageTitle:"중도상환수수료 계산기 2026 - 갚으면 수수료 얼마? 3년 면제 확인",langBtn:'🌐 EN',backBtn:'← 모두의 툴',seoHtml:''},en:{pageTitle:"Prepayment Fee Calculator 2026 - Early Repayment Fee",langBtn:'🌐 한국어',backBtn:'← All Tools',seoHtml:"<h2>What is a prepayment (early repayment) fee?</h2><p>When you repay a loan early, the lender may charge a fee to recover the interest it expected to earn. The fee is usually a percentage of the amount repaid early, scaled by the remaining term: fee = early-repayment principal × fee rate (%) × (remaining term ÷ total term). Most Korean banks waive the fee after 3 years (36 months) from the loan start, so check the waiver date in your loan agreement before repaying.</p><h2 class=\"seo-sub\">FAQ</h2><details class=\"faq-item\"><summary>Q. When is the prepayment fee waived?</summary><p>A. In most cases after 36 months from the loan start. The exact waiver terms are in your loan agreement.</p></details><details class=\"faq-item\"><summary>Q. How is the fee calculated?</summary><p>A. Early-repayment principal × fee rate × (remaining term ÷ total term). The shorter the remaining term, the smaller the fee.</p></details><details class=\"faq-item\"><summary>Q. Is early repayment still worth it if there is a fee?</summary><p>A. Compare the fee with the interest you save on the remaining principal. If the saved interest is larger, early repayment still pays off.</p></details><details class=\"faq-item\"><summary>Q. Does the fee apply to all loan types?</summary><p>A. It usually applies to mortgages and personal loans within the first 3 years. Policy loans and some products have no fee — check your agreement.</p></details>"}};
+const _i18nText={"10년": "10 years", "15년": "15 years", "1억": "₩100M", "20년": "20 years", "2억": "₩200M", "30년": "30 years", "3억": "₩300M", "5천만": "₩50M", "✓ 대출 실행 후 36개월 이상 경과 — 대부분 은행에서 중도상환수수료가 면제됩니다. 정확한 면제 여부는 해당 은행 약정서를 확인하세요.": "✓ 36+ months since the loan started — most banks waive the prepayment fee. Check your loan agreement for the exact waiver terms.", "개월": "months", "경과 기간 (개월)": "Elapsed time (months)", "금융 · 계산기": "Finance · Calculator", "단, 대출 실행 후 3년(36개월) 경과 시 대부분 면제": "In most cases the fee is waived after 3 years (36 months) from the loan start", "대출 잔여 기간": "Remaining loan term", "대출 총 기간 (개월)": "Total loan term (months)", "수수료 = 중도상환원금 × 수수료율(%) × (잔여기간 ÷ 대출기간)": "Fee = early-repayment principal × fee rate (%) × (remaining term ÷ total term)", "수수료 계산기": "Fee Calculator", "실제 부담 금액": "Amount you actually pay", "원": "KRW", "잔여 기간 비율": "Remaining-term share", "적용 수수료율": "Applied fee rate", "조기상환 원금 · 수수료율 · 잔여 기간으로 중도상환수수료 즉시 계산": "Instant fee from early-repayment principal, fee rate, and remaining term", "중도상환": "Prepayment", "중도상환 원금": "Early-repayment principal", "중도상환수수료": "Prepayment fee", "중도상환수수료 계산 공식": "Prepayment fee formula", "중도상환수수료율": "Prepayment fee rate"};
+const _i18nPh={};
+let _lang='ko';const LANGS=['ko','en'];
+const _origText=new WeakMap();const _phOrig={};let _seoOrig=null;let _localizing=false;
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=navigator.language?.slice(0,2);return n==='ko'?'ko':'en';}
+function cycleLang(){const idx=LANGS.indexOf(_lang);_lang=LANGS[(idx+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const url=new URL(location.href);url.searchParams.set('lang',_lang);history.replaceState({},'',url);applyLang();}
+function _localizeText(){const host=document.querySelector('main');if(!host)return;const walker=document.createTreeWalker(host,NodeFilter.SHOW_TEXT);const nodes=[];let n;while((n=walker.nextNode()))nodes.push(n);for(const node of nodes){const el=node.parentElement;if(!el)continue;if(el.closest('.seo')||el.closest('.guide-links')||el.closest('script')||el.closest('style'))continue;if(!_origText.has(node)&&!/[가-힣]/.test(node.nodeValue))continue;if(!_origText.has(node))_origText.set(node,node.nodeValue);const original=_origText.get(node);const m=original.match(/^(\s*)([\s\S]*?)(\s*)$/);const core=m?m[2].replace(/\s+/g,' '):original;let next=original;if(_lang==='en'&&_i18nText[core]!==undefined)next=m?m[1]+_i18nText[core]+m[3]:_i18nText[core];if(node.nodeValue!==next)node.nodeValue=next;}}
+function applyLang(){const t=_i18n[_lang];window._modooLang=_lang;document.documentElement.lang=_lang;document.title=t.pageTitle;const lb=document.getElementById('langBtn');if(lb)lb.textContent=t.langBtn;const bb=document.getElementById('backBtn');if(bb)bb.innerHTML=t.backBtn;for(const id of Object.keys(_i18nPh)){const el=document.getElementById(id);if(!el)continue;if(!(_phOrig[id]))_phOrig[id]=el.placeholder;el.placeholder=_lang==='en'?_i18nPh[id]:_phOrig[id];}const seo=document.querySelector('.seo');if(seo){if(_seoOrig===null)_seoOrig=seo.innerHTML;seo.innerHTML=_lang==='en'&&t.seoHtml?t.seoHtml:_seoOrig;}try{if(typeof calc==='function')calc();}catch(e){}_localizeText();}
+_lang=detectLang();applyLang();
+if(typeof MutationObserver!=='undefined'){const _obs=new MutationObserver(()=>{if(_localizing)return;_localizing=true;try{_localizeText();}finally{_localizing=false;}});const _host=document.querySelector('main');if(_host)_obs.observe(_host,{childList:true,subtree:true,characterData:true});}
 </script>
 <script src="theme-instrument.js"></script>
 <script src="related.js"></script>

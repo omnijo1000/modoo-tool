@@ -46,7 +46,8 @@
 <header>
   <div class="dot"></div>
   <span class="header-label">MODOO HUB</span>
-  <a href="index.html" class="back-link">← 모두의 툴</a>
+  <a href="index.html" class="back-link" id="backBtn">← 모두의 툴</a>
+  <div class="header-actions"><button type="button" class="lang-toggle" onclick="cycleLang()" id="langBtn">🌐 EN</button></div>
 </header>
 <main>
   <h1>전월세 전환<br><span>계산기</span></h1>
@@ -144,7 +145,7 @@
 </main>
 <script>
 let currentTab = 'toRent';
-function fmt(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+function fmt(n) { return Math.round(n).toLocaleString('ko-KR') + (window._modooLang==='en'?' KRW':'원'); }
 function switchTab(tab) {
   currentTab = tab;
   document.getElementById('tabToRent').style.display = tab==='toRent'?'':'none';
@@ -189,6 +190,20 @@ function calc() {
     document.getElementById('d2v').textContent = fmt(leaseConvert);
   }
 }
+</script>
+<script>
+/* i18n ko/en — finance upgrade 2026-12-13. Calc logic untouched; only visible text is localised. */
+const _i18n={ko:{pageTitle:"전월세 전환 계산기 - 전세→월세 월세→전세 변환",langBtn:'🌐 EN',backBtn:'← 모두의 툴',seoHtml:''},en:{pageTitle:"Jeonse-Monthly Rent Conversion Calculator (Korean Lease Conversion)",langBtn:'🌐 한국어',backBtn:'← All Tools',seoHtml:"<h2>What is the jeonse–monthly rent conversion calculator?</h2><p>It finds the fair amount when switching between jeonse (a large lump-sum deposit with no monthly rent) and monthly rent. Formula: monthly rent = (jeonse deposit − deposit kept) × conversion rate ÷ 12. In the “Jeonse → Monthly rent” tab, enter the jeonse deposit and the deposit you will keep under the monthly-rent contract; the difference is converted at the rate. A new deposit of 0 means pure monthly rent; a larger value means a mixed-deposit contract. The “Monthly rent → Jeonse” tab reverses it: monthly rent × 12 ÷ rate gives the equivalent deposit, added to the existing deposit. The default rate is 5.0% and can be adjusted. The legal cap is the Bank of Korea base rate + 2 points, which changes as the base rate moves.</p><h2 class=\"seo-sub\">FAQ</h2><details class=\"faq-item\"><summary>Q. Can I refuse if the landlord wants to switch jeonse to monthly rent?</summary><p>A. While exercising your right to request a contract renewal, you can ask to keep jeonse. A new contract after expiry, however, is largely the landlord's call, so negotiation is needed.</p></details><details class=\"faq-item\"><summary>Q. What is the legal cap on the conversion rate?</summary><p>A. Under the Housing Lease Protection Act, the cap is the Bank of Korea base rate + 2 points. With the base rate at 3.00% (Oct 2026), the cap is 5.00%. Demanding more is unlawful.</p></details><details class=\"faq-item\"><summary>Q. Do I need a new contract when converting?</summary><p>A. Yes. A change from jeonse to monthly rent requires a new lease contract, and you should get a new confirmation date to stay protected.</p></details><details class=\"faq-item\"><summary>Q. Can it calculate a mixed deposit too?</summary><p>A. Yes. Enter the deposit you keep in the “new deposit” field and the calculator converts only the remainder (jeonse deposit − new deposit). Example: jeonse ₩300M to a ₩100M-deposit mixed contract converts ₩200M to monthly rent.</p></details><details class=\"faq-item\"><summary>Q. When does the lease reporting duty apply?</summary><p>A. Under the housing lease reporting system, contracts with a deposit over ₩60M or monthly rent over ₩300,000 must be reported to the local community centre within 30 days.</p></details><details class=\"faq-item\"><summary>Q. Is the same formula used to convert monthly rent back to jeonse?</summary><p>A. Yes: monthly rent × 12 ÷ conversion rate gives the equivalent deposit, then add the existing deposit. Use the “Monthly rent → Jeonse” tab.</p></details><details class=\"faq-item\"><summary>Q. Where do I apply for a conversion?</summary><p>A. There is no application office — the parties agree the new terms when renewing the lease. For disputes, apply for mediation at the Housing Lease Dispute Mediation Committee.</p></details>"}};
+const _i18nText={"✓ 월세 → 전세 전환 결과": "✓ Monthly rent → jeonse result", "✓ 전세 → 월세 전환 결과": "✓ Jeonse → monthly rent result", "계산기": "Calculator", "계산식": "Formula", "기존 보증금": "Existing deposit", "법정 상한": "Legal cap", "법정 상한: 기준금리 + 2%p (현재 약 5%)": "Legal cap: base rate + 2 points (currently about 5%)", "새 보증금": "New deposit", "원": "KRW", "월세": "Monthly rent", "월세 = 전환금액 × 전환율 ÷ 12": "Monthly rent = converted amount × conversion rate ÷ 12", "월세 → 전세": "Monthly rent → Jeonse", "월세 전환분": "Portion converted to monthly rent", "적용 범위": "Scope", "전세 → 월세": "Jeonse → Monthly rent", "전세 ↔ 월세 전환금액을 계산합니다": "Convert between jeonse (lump-sum deposit) and monthly rent", "전세 환산금액": "Jeonse-equivalent amount", "전월세 전환": "Jeonse–Monthly Rent Conversion", "전월세 전환율 (%)": "Conversion rate (%)", "전월세 전환율 기준": "Conversion rate basis", "전환 보증금": "Converted deposit", "전환 후 보증금 (월세 계약 시 남길 보증금)": "Deposit after conversion (deposit kept under the monthly-rent contract)", "전환할 보증금 = 전세금 - 새 보증금": "Amount converted = jeonse deposit − new deposit", "주택임대차보호법 적용 주택": "Homes covered by the Housing Lease Protection Act", "한국은행 기준금리 + 2%p": "Bank of Korea base rate + 2 points", "현재 보증금": "Current deposit", "현재 월세": "Current monthly rent", "현재 전세 보증금": "Current jeonse deposit"};
+const _i18nPh={};
+let _lang='ko';const LANGS=['ko','en'];
+const _origText=new WeakMap();const _phOrig={};let _seoOrig=null;let _localizing=false;
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=navigator.language?.slice(0,2);return n==='ko'?'ko':'en';}
+function cycleLang(){const idx=LANGS.indexOf(_lang);_lang=LANGS[(idx+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const url=new URL(location.href);url.searchParams.set('lang',_lang);history.replaceState({},'',url);applyLang();}
+function _localizeText(){const host=document.querySelector('main');if(!host)return;const walker=document.createTreeWalker(host,NodeFilter.SHOW_TEXT);const nodes=[];let n;while((n=walker.nextNode()))nodes.push(n);for(const node of nodes){const el=node.parentElement;if(!el)continue;if(el.closest('.seo')||el.closest('.guide-links')||el.closest('script')||el.closest('style'))continue;if(!_origText.has(node)&&!/[가-힣]/.test(node.nodeValue))continue;if(!_origText.has(node))_origText.set(node,node.nodeValue);const original=_origText.get(node);const m=original.match(/^(\s*)([\s\S]*?)(\s*)$/);const core=m?m[2].replace(/\s+/g,' '):original;let next=original;if(_lang==='en'&&_i18nText[core]!==undefined)next=m?m[1]+_i18nText[core]+m[3]:_i18nText[core];if(node.nodeValue!==next)node.nodeValue=next;}}
+function applyLang(){const t=_i18n[_lang];window._modooLang=_lang;document.documentElement.lang=_lang;document.title=t.pageTitle;const lb=document.getElementById('langBtn');if(lb)lb.textContent=t.langBtn;const bb=document.getElementById('backBtn');if(bb)bb.innerHTML=t.backBtn;for(const id of Object.keys(_i18nPh)){const el=document.getElementById(id);if(!el)continue;if(!(_phOrig[id]))_phOrig[id]=el.placeholder;el.placeholder=_lang==='en'?_i18nPh[id]:_phOrig[id];}const seo=document.querySelector('.seo');if(seo){if(_seoOrig===null)_seoOrig=seo.innerHTML;seo.innerHTML=_lang==='en'&&t.seoHtml?t.seoHtml:_seoOrig;}try{if(typeof calc==='function')calc();}catch(e){}_localizeText();}
+_lang=detectLang();applyLang();
+if(typeof MutationObserver!=='undefined'){const _obs=new MutationObserver(()=>{if(_localizing)return;_localizing=true;try{_localizeText();}finally{_localizing=false;}});const _host=document.querySelector('main');if(_host)_obs.observe(_host,{childList:true,subtree:true,characterData:true});}
 </script>
 <script src="theme-instrument.js"></script>
 <script src="related.js"></script>

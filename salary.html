@@ -92,7 +92,8 @@
 <header>
   <div class="dot"></div>
   <span class="header-label">MODOO HUB</span>
-  <a href="index.html" class="back-link">← 모두의 툴</a>
+  <a href="index.html" class="back-link" id="backBtn">← 모두의 툴</a>
+  <div class="header-actions"><button type="button" class="lang-toggle" onclick="cycleLang()" id="langBtn">🌐 EN</button></div>
 </header>
 <main>
   <div class="eyebrow">금융 · 계산기</div>
@@ -174,6 +175,7 @@
   <div class="box" style="margin-bottom:40px;">
     <div class="section-label">2026년 4대보험 요율 (근로자 부담)</div>
     <div class="field-row"><span class="fk">국민연금</span><span class="rate-val">4.75% (2026년 인상)</span></div>
+    <div class="field-row"><span class="fk">국민연금 기준소득월액</span><span class="rate-val">상한 617만원(1~6월) / 659만원(7월~) · 하한 39만원 / 41만원</span></div>
     <div class="field-row"><span class="fk">건강보험</span><span class="rate-val">3.595%</span></div>
     <div class="field-row"><span class="fk">장기요양보험</span><span class="rate-val">건강보험료 × 13.14%</span></div>
     <div class="field-row"><span class="fk">고용보험</span><span class="rate-val">0.9%</span></div>
@@ -201,13 +203,32 @@
 </main>
 <script src="tax-table.js"></script>
 <script>
-function fmt(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+function fmt(n) { return Math.round(n).toLocaleString(window._modooLang==='en'?'en-US':'ko-KR') + (window._modooLang==='en'?' KRW':'원'); }
 function fmtShort(n) {
+  if (window._modooLang==='en') return Math.round(n).toLocaleString('en-US')+' KRW';
   if (n >= 100000000) return (n/100000000).toFixed(1)+'억원';
   if (n >= 10000) return Math.round(n/10000)+'만원';
   return fmt(n);
 }
 function setSalary(v) { document.getElementById('salary').value = v; _firstRun = false; calc(); }
+
+// 국민연금 기준소득월액 상·하한 (2026년, 보건복지부 고시)
+// 구분 기준은 월급 기준 시점의 현재 월이다: 1~6월은 상한 617만원·하한 39만원,
+// 7~12월은 상한 659만원·하한 41만원. month 인자는 검증용(생략 시 현재 월).
+const PENSION_LIMITS_2026 = {
+  firstHalf:  { cap: 6170000, floor: 390000 },  // 2026년 1~6월
+  secondHalf: { cap: 6590000, floor: 410000 }   // 2026년 7월~
+};
+function getPensionLimits(month) {
+  const m = month || (new Date().getMonth() + 1);
+  return m <= 6 ? PENSION_LIMITS_2026.firstHalf : PENSION_LIMITS_2026.secondHalf;
+}
+function calcPension(insBase, month) {
+  if (!insBase || insBase <= 0) return 0;
+  const lim = getPensionLimits(month);
+  const base = Math.min(Math.max(insBase, lim.floor), lim.cap);
+  return Math.floor(base * 0.0475); // 국민연금 4.75%
+}
 
 // 근로소득 간이세액표 (소득세법 시행령 [별표 2], 2026.2.27 개정, 국세청 공식 조견표 원본 수치)
 // 월급여액(비과세 및 학자금 제외, 단위 천원) 770 이상 10,000 미만 구간 × 공제대상가족수 1~11명
@@ -236,7 +257,9 @@ function calc(silent) {
   const insBase = Math.max(0, monthly - nontax);
 
   // 2026년 요율
-  const pension    = Math.floor(insBase * 0.0475);   // 국민연금 4.75%
+  // 국민연금 기준소득월액 상·하한 (보건복지부 고시): 1~6월 상한 617만원·하한 39만원,
+  // 7월~ 상한 659만원·하한 41만원. 월급 기준 시점(현재 월)으로 구분한다.
+  const pension    = calcPension(insBase);   // 국민연금 4.75% (상·하한 적용)
   const health     = Math.floor(insBase * 0.03595);  // 건강보험 3.595%
   const care       = Math.floor(health * 0.1314);    // 장기요양 건보료×13.14%
   const employment = Math.floor(insBase * 0.009);    // 고용보험 0.9%
@@ -269,6 +292,21 @@ function calc(silent) {
   if (!silent && !_firstRun) announceResult('월 실수령액 ' + fmt(netMonthly) + ', 총 공제액 ' + fmt(totalDeduct) + ', 실효세율 ' + (totalDeduct / monthly * 100).toFixed(1) + '%');
   _firstRun = false;
 }
+</script>
+<script>
+/* i18n ko/en — finance upgrade 2026-12-13. Calc logic untouched; only visible text is localised. */
+const _i18n={ko:{pageTitle:"연봉 실수령액 계산기 2026 - 세후 월급 자동 계산",langBtn:'🌐 EN',backBtn:'← 모두의 툴',seoHtml:''},en:{pageTitle:"Take-Home Pay Calculator 2026 — After-Tax Monthly Salary",langBtn:'🌐 한국어',backBtn:'← All Tools',seoHtml:"<h2>What is take-home pay?</h2><p>Take-home pay is what actually lands in your bank account after the four major insurances (National Pension, Health Insurance, Long-term Care Insurance, Employment Insurance) and earned-income tax plus local income tax are deducted from your pre-tax annual salary. The 2026 National Pension rate rose from 4.5% to 4.75%, so take-home pay is slightly lower at the same salary. For an annual salary of ₩40M (1 dependent, ₩200K tax-free), monthly take-home pay is about ₩2.94M (₩2,935,775). All four insurances and income tax are calculated on taxable pay (monthly pay minus the tax-free amount), and income tax uses the pre-insurance amount, as in the National Tax Service simplified tax table. Since salary negotiation normally uses pre-tax figures, check your take-home pay with this calculator first when planning living expenses.</p><h2>2026 employee deduction rates</h2><p>National Pension 4.75% · Health Insurance 3.595% · Long-term Care Insurance 13.14% of the health premium · Employment Insurance 0.9% · income tax per the simplified table · local income tax 10% of income tax. The employer pays the same rates separately.</p><h2>FAQ</h2><p><strong>Q. What is the take-home pay for a ₩50M salary?</strong><br>A. About ₩3.57M a month (₩3,571,531) with 1 dependent and ₩200K tax-free. More dependents mean less income tax and higher take-home pay. Enter your own details in the calculator for the exact figure.</p><p><strong>Q. What is the tax-free amount and why does it matter?</strong><br>A. Tax-free pay items such as meal allowance (₩200K/month), self-driving allowance (up to ₩200K/month), and childbirth/childcare allowance (₩200K/month). A larger tax-free amount lowers the base for the four insurances and income tax, raising take-home pay.</p><p><strong>Q. How do I count dependents?</strong><br>A. The number of basic-deduction dependents under the Income Tax Act, including yourself, a spouse with income of ₩1M or less, children, and parents aged 60+. Dual-income couples usually each set 1 person.</p><p><strong>Q. Why does the result differ from my actual payslip?</strong><br>A. Each company's extra allowances, welfare points, and night/overtime pay differ. This calculator uses the standard simplified tax table, so use it as a reference.</p><p><strong>Q. Is salary negotiated pre-tax or after-tax?</strong><br>A. Pre-tax (gross) is the convention. The same pre-tax ₩40M can give different take-home pay depending on deductions, so always check with this calculator when you receive an offer.</p><p><strong>Q. What is the take-home pay for a ₩30M salary?</strong><br>A. About ₩2.24M a month (₩2,244,425) with 1 dependent and ₩200K tax-free. National Pension, Health Insurance, Employment Insurance, and income tax together leave about 89.8% of pre-tax pay.</p><p><strong>Q. What are the four major insurance rates?</strong><br>A. In 2026: National Pension 4.75%, Health Insurance 3.595%, Long-term Care Insurance 13.14% of the health premium, Employment Insurance 0.9%. Only the employee share is deducted; the employer pays the same separately.</p>"}};
+const _i18nText={"금융 · 계산기": "Finance · Calculator", "연봉": "Annual salary", "실수령액 계산기": "Take-home pay calculator", "2026년 4대보험 요율 기준 · 세후 월급 자동 계산": "Based on 2026 four major insurance rates · automatic after-tax monthly pay", "연봉 (세전)": "Annual salary (pre-tax)", "원": "KRW", "3천만": "₩30M", "4천만": "₩40M", "5천만": "₩50M", "6천만": "₩60M", "8천만": "₩80M", "1억": "₩100M", "비과세액 (월)": "Tax-free amount (monthly)", "식대 등 비과세 항목 (기본 20만원)": "Tax-free items such as meal allowance (default ₩200K)", "부양가족 수": "Number of dependents", "본인 포함 (소득세 간이세액표 기준)": "Including yourself (per the income-tax simplified table)", "월 실수령액": "Monthly take-home pay", "월 공제 내역": "Monthly deductions", "국민연금 (4.75%)": "National Pension (4.75%)", "건강보험 (3.595%)": "Health Insurance (3.595%)", "장기요양보험 (건보료×13.14%)": "Long-term Care Insurance (health premium × 13.14%)", "고용보험 (0.9%)": "Employment Insurance (0.9%)", "소득세 (간이세액표)": "Income tax (simplified table)", "지방소득세 (소득세×10%)": "Local income tax (income tax × 10%)", "총 공제액": "Total deductions", "연 실수령액": "Annual take-home pay", "연 공제 총액": "Annual total deductions", "실효 공제율": "Effective deduction rate", "2026년 4대보험 요율 (근로자 부담)": "2026 four major insurance rates (employee share)", "국민연금": "National Pension", "4.75% (2026년 인상)": "4.75% (raised in 2026)", "국민연금 기준소득월액": "National Pension standard monthly income", "상한 617만원(1~6월) / 659만원(7월~) · 하한 39만원 / 41만원": "Cap ₩6.17M (Jan–Jun) / ₩6.59M (Jul–) · floor ₩390K / ₩410K", "건강보험": "Health Insurance", "장기요양보험": "Long-term Care Insurance", "건강보험료 × 13.14%": "Health premium × 13.14%", "고용보험": "Employment Insurance", "기준: 2026년 국세청 간이세액표 · 국민연금 4.75% · 건강보험 3.595% · 고용보험 0.9%. 계산 결과는 참고용이며 실제 급여는 회사 급여 규정에 따릅니다. 전문가 조언이 아닙니다.": "Basis: 2026 National Tax Service simplified tax table · National Pension 4.75% · Health Insurance 3.595% · Employment Insurance 0.9%. Results are for reference only; actual pay follows your employer's payroll rules. Not professional advice."};
+const _i18nPh={};
+let _lang='ko';const LANGS=['ko','en'];
+const _origText=new WeakMap();const _phOrig={};let _seoOrig=null;let _localizing=false;
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=navigator.language?.slice(0,2);return n==='ko'?'ko':'en';}
+function cycleLang(){const idx=LANGS.indexOf(_lang);_lang=LANGS[(idx+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const url=new URL(location.href);url.searchParams.set('lang',_lang);history.replaceState({},'',url);applyLang();}
+function _localizeText(){const host=document.querySelector('main');if(!host)return;const walker=document.createTreeWalker(host,NodeFilter.SHOW_TEXT);const nodes=[];let n;while((n=walker.nextNode()))nodes.push(n);for(const node of nodes){const el=node.parentElement;if(!el)continue;if(el.closest('.seo')||el.closest('.guide-links')||el.closest('script')||el.closest('style'))continue;if(!_origText.has(node)&&!/[가-힣]/.test(node.nodeValue))continue;if(!_origText.has(node))_origText.set(node,node.nodeValue);const original=_origText.get(node);const m=original.match(/^(\s*)([\s\S]*?)(\s*)$/);const core=m?m[2].replace(/\s+/g,' '):original;let next=original;if(_lang==='en'&&_i18nText[core]!==undefined)next=m?m[1]+_i18nText[core]+m[3]:_i18nText[core];if(node.nodeValue!==next)node.nodeValue=next;}}
+function applyLang(){const t=_i18n[_lang];window._modooLang=_lang;document.documentElement.lang=_lang;document.title=t.pageTitle;const lb=document.getElementById('langBtn');if(lb)lb.textContent=t.langBtn;const bb=document.getElementById('backBtn');if(bb)bb.innerHTML=t.backBtn;for(const id of Object.keys(_i18nPh)){const el=document.getElementById(id);if(!el)continue;if(!(_phOrig[id]))_phOrig[id]=el.placeholder;el.placeholder=_lang==='en'?_i18nPh[id]:_phOrig[id];}const seo=document.querySelector('.seo');if(seo){if(_seoOrig===null)_seoOrig=seo.innerHTML;seo.innerHTML=_lang==='en'&&t.seoHtml?t.seoHtml:_seoOrig;}try{calc(true)}catch(e){}_localizeText();}
+
+_lang=detectLang();applyLang();
+if(typeof MutationObserver!=='undefined'){const _obs=new MutationObserver(()=>{if(_localizing)return;_localizing=true;try{_localizeText();}finally{_localizing=false;}});const _host=document.querySelector('main');if(_host)_obs.observe(_host,{childList:true,subtree:true,characterData:true});}
 </script>
 <script src="theme-instrument.js"></script>
 <script src="related.js"></script>

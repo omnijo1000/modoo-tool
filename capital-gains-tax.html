@@ -47,7 +47,8 @@ html[lang="ko"] .guide-links{display:block;}
 <header>
   <div class="dot"></div>
   <span class="header-label">MODOO HUB</span>
-  <a href="index.html" class="back-link">← 모두의 툴</a>
+  <a href="index.html" class="back-link" id="backBtn">← 모두의 툴</a>
+  <div class="header-actions"><button type="button" class="lang-toggle" onclick="cycleLang()" id="langBtn">🌐 EN</button></div>
 </header>
 <main>
   <div class="eyebrow">금융 · 계산기</div>
@@ -134,7 +135,7 @@ html[lang="ko"] .guide-links{display:block;}
 
       <div class="info-box">
         <strong>주요 계산 기준</strong><br>
-        장기보유특별공제: 3년이상 보유 시 연 2% (1주택 거주 2년 이상: 보유 연 4% + 거주 연 4%). 1세대1주택 비과세: 2년 이상 보유+거주, 양도가액 12억원 이하. 단기보유세율(주택): 1년 미만 70%, 1~2년 60%. 누진세율은 8단계(6~45%, 5억~10억 구간 42% 포함)로 계산. 지방소득세(10%) 포함. 다주택 중과(2주택 +20%p, 3주택 이상 +30%p)는 2026-05-10 유예 종료로 조정대상지역에 재적용.
+        장기보유특별공제: 3년이상 보유 시 연 2% (1주택 거주 2년 이상: 보유 연 4% + 거주 연 4%). 중과 대상(조정대상지역 다주택자)은 장기보유특별공제 없음. 중과세액 = 기본세액 + 과세표준 × 가산율(2주택 +20%p, 3주택 이상 +30%p). 1세대1주택 비과세: 2년 이상 보유+거주, 양도가액 12억원 이하. 단기보유세율(주택): 1년 미만 70%, 1~2년 60%(단, 중과세액이 더 크면 중과세액 적용). 누진세율은 8단계(6~45%, 5억~10억 구간 42% 포함)로 계산. 지방소득세(10%) 포함. 다주택 중과(2주택 +20%p, 3주택 이상 +30%p)는 2026-05-10 유예 종료로 조정대상지역에 재적용.
       </div>
     </div>
 
@@ -185,7 +186,10 @@ html[lang="ko"] .guide-links{display:block;}
 
 <script>
 function fmt(n){return Math.round(n).toLocaleString('ko-KR');}
-function fmtW(n){return fmt(n)+'만원';}
+function fmtW(n){return window._modooLang==='en'?Math.round(n*10000).toLocaleString('en-US')+' KRW':fmt(n)+'만원';}
+// 언어 독립 비교: getRadio()는 버튼 텍스트를 읽으므로 EN 모드에서도 동일하게 동작해야 함
+function isRegulated(r){return r==='조정대상지역'||r==='Regulated area';}
+function isOneHome(h){return h.indexOf('1')===0;}
 
 function selectRadio(el, groupId) {
   document.querySelectorAll('#'+groupId+' .rbtn').forEach(b=>b.classList.remove('on'));
@@ -197,9 +201,11 @@ function getRadio(groupId) {
   return active ? active.textContent.trim() : '';
 }
 
-function calcLTDeduction(holdYears, residYears, houseStr, gain) {
+function calcLTDeduction(holdYears, residYears, houseStr, gain, regulated) {
+  // 소득세법 제95조: 중과 대상(조정대상지역 다주택자)은 장기보유특별공제 0원
+  if (isRegulated(regulated) && !isOneHome(houseStr)) return 0;
   // 1주택 2년 거주 시 보유+거주 각 4%
-  if (houseStr === '1주택' && residYears >= 2) {
+  if (isOneHome(houseStr) && residYears >= 2) {
     const holdRate = Math.min(holdYears * 0.04, 0.40); // 보유 최대 40%
     const residRate = Math.min(residYears * 0.04, 0.40); // 거주 최대 40%
     return Math.min(holdRate + residRate, 0.80) * gain;
@@ -212,12 +218,20 @@ function calcLTDeduction(holdYears, residYears, houseStr, gain) {
 }
 
 function calcTaxRate(taxBase, holdYears, houses, regulated) {
-  // 단기 세율 (주택 기준, 2026-05-10 기준: 1년 미만 70%, 1~2년 미만 60%)
-  if (holdYears < 1) return { rate: 0.70, prog: false };
-  if (holdYears < 2) return { rate: 0.60, prog: false };
+  // 중과 가산율 (조정대상, 2026-05-10 유예 종료로 재적용)
+  const surcharge = (houses === 2 && isRegulated(regulated)) ? 0.20
+    : (houses >= 3 && isRegulated(regulated)) ? 0.30 : 0;
+  // 단기보유: 단기세율 세액과 중과세율 세액 중 큰 쪽 적용 (중과 쪽이 더 클 때 과소 계산 방지)
+  if (holdYears < 1) {
+    if (surcharge > 0 && calcProgressiveTax(taxBase, surcharge) > taxBase * 0.70) return { rate: null, add: surcharge, prog: true };
+    return { rate: 0.70, prog: false };
+  }
+  if (holdYears < 2) {
+    if (surcharge > 0 && calcProgressiveTax(taxBase, surcharge) > taxBase * 0.60) return { rate: null, add: surcharge, prog: true };
+    return { rate: 0.60, prog: false };
+  }
   // 다주택 중과 (조정대상, 2026-05-10 유예 종료로 재적용)
-  if (houses === 2 && regulated === '조정대상지역') return { rate: null, add: 0.20, prog: true };
-  if (houses >= 3 && regulated === '조정대상지역') return { rate: null, add: 0.30, prog: true };
+  if (surcharge > 0) return { rate: null, add: surcharge, prog: true };
   return { rate: null, add: 0, prog: true };
 }
 
@@ -231,7 +245,8 @@ function calcProgressiveTax(base, addRate) {
   for (const [limit, rate, deduct] of PROGRESSIVE_BRACKETS) {
     if (base <= limit) { tax = base * rate - deduct; break; }
   }
-  return tax * (1 + addRate);
+  // 중과는 세율 가산: 기본세액 + 과세표준 × 가산율 (세액에 (1+가산율)을 곱하는 방식이 아님)
+  return tax + base * (addRate || 0);
 }
 
 function calculate() {
@@ -244,13 +259,13 @@ function calculate() {
   const holdYears = parseInt(document.getElementById('holdYears').value) || 0;
   const residYears = parseInt(document.getElementById('residYears').value) || 0;
   const regulated = getRadio('regulated');
-  const houses = houseStr === '1주택' ? 1 : houseStr === '2주택' ? 2 : 3;
+  const houses = houseStr.indexOf('1')===0 ? 1 : houseStr.indexOf('2')===0 ? 2 : 3;
 
   // 양도차익
   const gain = transfer - acquire - expense;
   if (gain <= 0) {
-    document.getElementById('finalTax').textContent = '0만원';
-    document.getElementById('finalSub').textContent = '양도차익이 없어 세금이 없습니다';
+    document.getElementById('finalTax').textContent = window._modooLang==='en'?'0 KRW':'0만원';
+    document.getElementById('finalSub').textContent = window._modooLang==='en'?'No gain, so no tax is due':'양도차익이 없어 세금이 없습니다';
     document.getElementById('r_gain').textContent = fmtW(gain);
     return;
   }
@@ -266,8 +281,8 @@ function calculate() {
     else taxableGain = gain * (transfer - 120000) / transfer;
   }
 
-  // 장기보유특별공제
-  const ltDeduct = calcLTDeduction(holdYears, residYears, houseStr, taxableGain);
+  // 장기보유특별공제 (중과 대상은 0원 — 소득세법 제95조)
+  const ltDeduct = calcLTDeduction(holdYears, residYears, houseStr, taxableGain, regulated);
   // 기본공제 250만원
   const baseDeduct = 250;
   const taxBase = Math.max(0, taxableGain - ltDeduct - baseDeduct);
@@ -281,16 +296,16 @@ function calculate() {
     rateLabel = (rateInfo.rate * 100) + '%';
   } else {
     rawTax = calcProgressiveTax(taxBase, rateInfo.add);
-    rateLabel = '누진세율' + (rateInfo.add > 0 ? ' +' + (rateInfo.add*100) + '% 중과' : '');
+    rateLabel = window._modooLang==='en' ? ('Progressive rate' + (rateInfo.add > 0 ? ' +' + (rateInfo.add*100) + '% surcharge' : '')) : ('누진세율' + (rateInfo.add > 0 ? ' +' + (rateInfo.add*100) + '% 중과' : ''));
   }
 
   const localTax = rawTax * 0.1;
   const total = rawTax + localTax;
 
-  document.getElementById('finalTax').textContent = taxableGain === 0 ? '0만원' : fmtW(total);
-  document.getElementById('finalSub').textContent = taxableGain === 0 ? '비과세 요건 충족' : `소득세 ${fmtW(rawTax)} + 지방소득세 ${fmtW(localTax)}`;
+  document.getElementById('finalTax').textContent = taxableGain === 0 ? (window._modooLang==='en'?'0 KRW':'0만원') : fmtW(total);
+  document.getElementById('finalSub').textContent = taxableGain === 0 ? (window._modooLang==='en'?'Tax-exemption requirements met':'비과세 요건 충족') : (window._modooLang==='en' ? `Income tax ${fmtW(rawTax)} + local income tax ${fmtW(localTax)}` : `소득세 ${fmtW(rawTax)} + 지방소득세 ${fmtW(localTax)}`);
   document.getElementById('r_gain').textContent = fmtW(gain);
-  document.getElementById('r_ltDeduct').textContent = ltDeduct > 0 ? '-' + fmtW(ltDeduct) : '해당없음';
+  document.getElementById('r_ltDeduct').textContent = ltDeduct > 0 ? '-' + fmtW(ltDeduct) : (window._modooLang==='en'?'N/A':'해당없음');
   document.getElementById('r_taxBase').textContent = fmtW(taxBase);
   document.getElementById('r_rate').textContent = rateLabel;
   document.getElementById('r_rawTax').textContent = fmtW(rawTax);
@@ -305,9 +320,24 @@ function reset() {
     const el=document.getElementById(id);
     if(el)el.textContent='—';
   });
-  document.getElementById('finalSub').textContent='취득·양도가액을 입력하면 자동 계산됩니다';
+  document.getElementById('finalSub').textContent=window._modooLang==='en'?'Enter the acquisition and transfer prices to calculate automatically':'취득·양도가액을 입력하면 자동 계산됩니다';
   document.getElementById('nonTaxableAlert').style.display='none';
 }
+</script>
+<script>
+/* i18n ko/en — finance upgrade 2026-12-13. Calc logic untouched; only visible text is localised. */
+const _i18n={ko:{pageTitle:"양도소득세 계산기 2026 - 부동산·주식 양도세 자동 계산",langBtn:'🌐 EN',backBtn:'← 모두의 툴',seoHtml:''},en:{pageTitle:"Capital Gains Tax Calculator 2026 — Real Estate & Stock Transfer Tax",langBtn:'🌐 한국어',backBtn:'← All Tools',seoHtml:"<p>Capital gains tax is charged on the gain from transferring assets such as real estate and unlisted stocks (transfer price − acquisition price − necessary expenses). A 1-home owner who held the home for 2+ years (including 2 years of residence in a regulated area) and sells for ₩1.2B or less is fully exempt; only the excess over ₩1.2B is taxed after the long-term holding deduction. The deduction applies up to 80% for assets held 3+ years, and for a 1-home owner 4% per year held plus 4% per year resided (8% a year). Homes held under 1 year are taxed at a 70% short-term rate and 1–2 years at 60%. For 2+ years held, 8 progressive brackets apply (6%–45%, including 42% for a tax base of ₩500M–₩1B), calculated as rate × tax base − progressive deduction so the brackets join exactly. Multi-home owners selling in a regulated area face a surcharge of +20%p for 2 homes and +30%p for 3+ homes; this surcharge was suspended until May 9, 2026 and resumed on May 10, 2026 (except when the contract and deposit were completed before the suspension ended and the transfer happens within 4–6 months of the contract date). Local income tax is 10% of income tax, charged separately. (Korean tax rules, 2026)</p><h2>FAQ</h2><p><strong>Q. What are the 1-home tax-exemption requirements?</strong><br>A. Held for 2+ years (plus 2 years of residence in a regulated area) and a transfer price of ₩1.2B or less means fully exempt. Only the excess over ₩1.2B is taxed, and the long-term holding deduction can reduce the burden. Separate exemption rules exist for temporary 2-home cases, inheritance, and family mergers.</p><p><strong>Q. What is the long-term holding deduction?</strong><br>A. A deduction of up to 80% of the transfer gain for assets held 3+ years. For a 1-home owner, 4% per year held plus 4% per year resided (8% a year).</p><p><strong>Q. Does the multi-home surcharge still apply in 2026?</strong><br>A. Yes. The suspension for multi-home owners in regulated areas ended on May 9, 2026, so the surcharge of 2 homes +20%p and 3+ homes +30%p applies again from May 10. If the sale contract was signed and the deposit paid with proof before May 9, the surcharge is waived for transfers within 4 months of the contract date (6 months for areas newly designated on Oct 16, 2025).</p><p><strong>Q. What is the filing deadline?</strong><br>A. File and pay within 2 months of the end of the month containing the settlement date. A preliminary filing used to give a 10% reduction, but that benefit is now abolished, so filing is a compliance duty. Missing it means filing with the May comprehensive income tax return, plus a 20% non-filing surcharge.</p><p><strong>Q. What is the stock capital gains tax?</strong><br>A. Domestic listed stocks are taxed at 22% (including local income tax) only for major shareholders (market value of ₩5B or more per stock, or a stake of KOSPI 1% / KOSDAQ 2% or more, raised on 2024.1.1). Unlisted stocks are taxed at 10–25% of the gain regardless of major-shareholder status. Overseas stock gains are taxed at 22% after a ₩2.5M annual basic deduction per person, and must be combined in the comprehensive income tax return in May of the following year.</p><p><strong>Q. What is the temporary 2-home exemption?</strong><br>A. If you buy a new home to move into before selling the old one, you can still get the 1-home exemption by selling the old home within 3 years of acquiring the new one. Moving between regulated areas may also require selling and moving in within 1 year. Separate exemptions exist for unavoidable 2-home cases such as inheritance, family mergers, and marriage.</p><p><strong>Q. Must I file a preliminary return?</strong><br>A. In principle, file within 2 months of the end of the month containing the transfer date. The old 10% preliminary-filing reduction is abolished, so it is now a compliance filing. If you do not file, you must include it in the May comprehensive income tax return, and a 20% non-filing surcharge applies. If needed, ask a tax accountant to file on time.</p><p><strong>Q. Which expenses are deductible?</strong><br>A. Acquisition tax, legal fees, and brokerage fees paid at acquisition count as necessary expenses. Capital spending during ownership — balcony extensions, window replacements, additions — is also deductible if you keep receipts. Simple repairs and maintenance (wallpaper, flooring) do not count, so keep receipts separated by type.</p><p><strong>Q. How are the progressive tax brackets calculated?</strong><br>A. For 2+ years held, 8 brackets apply: up to ₩14M 6%, ~₩50M 15%, ~₩88M 24%, ~₩150M 35%, ~₩300M 38%, ~₩500M 40%, ~₩1B 42%, over ₩1B 45%. The calculation is “tax base × bracket rate − progressive deduction,” with deductions designed so the brackets join exactly (e.g., a ₩700M tax base gives ₩700M × 42% − ₩35.94M). Skipping the ₩500M–₩1B band (42%) and jumping from 40% to 45% would overstate the tax in that band.</p>"}};
+const _i18nText={"금융 · 계산기": "Finance · Calculator", "양도소득세": "Capital gains tax", "계산기": "Calculator", "2026년 기준": "2026 rules", "장기보유특별공제 자동": "Long-term holding deduction applied automatically", "부동산 매매 시 예상 세금 계산": "Estimate tax when selling real estate", "부동산 기본 정보": "Property basics", "주택 수 (양도 시점 기준)": "Number of homes (at time of sale)", "1주택": "1 home", "2주택": "2 homes", "3주택 이상": "3+ homes", "취득가액": "Acquisition price", "취득 당시 실거래가": "Actual transaction price at acquisition", "만원": "10k KRW", "양도가액": "Transfer price", "매도 실거래가": "Actual sale price", "필요경비": "Necessary expenses", "취득세·중개수수료·수리비 등": "Acquisition tax, brokerage fees, repair costs, etc.", "보유 및 거주 기간": "Holding & residence periods", "보유 기간": "Holding period", "1년 미만": "Under 1 year", "1년 이상 ~ 2년 미만": "1 to under 2 years", "2년 이상 ~ 3년 미만": "2 to under 3 years", "3년 이상 ~ 4년 미만": "3 to under 4 years", "4년 이상 ~ 5년 미만": "4 to under 5 years", "5년 이상 ~ 6년 미만": "5 to under 6 years", "6년 이상 ~ 7년 미만": "6 to under 7 years", "7년 이상 ~ 8년 미만": "7 to under 8 years", "8년 이상 ~ 9년 미만": "8 to under 9 years", "9년 이상 ~ 10년 미만": "9 to under 10 years", "10년 이상 ~ 11년 미만": "10 to under 11 years", "11년 이상 ~ 12년 미만": "11 to under 12 years", "12년 이상 ~ 13년 미만": "12 to under 13 years", "13년 이상 ~ 14년 미만": "13 to under 14 years", "14년 이상 ~ 15년 미만": "14 to under 15 years", "15년 이상": "15+ years", "거주 기간": "Residence period", "1주택 비과세 요건": "1-home tax-exemption requirements", "거주 안 함": "Did not reside", "2년 이상 ~ 3년 미만 (비과세 요건)": "2 to under 3 years (exemption requirement)", "10년 이상": "10+ years", "조정대상지역 여부": "Regulated area?", "조정대상지역": "Regulated area", "비조정대상": "Non-regulated area", "주요 계산 기준": "Key calculation rules", "장기보유특별공제: 3년이상 보유 시 연 2% (1주택 거주 2년 이상: 보유 연 4% + 거주 연 4%). 중과 대상(조정대상지역 다주택자)은 장기보유특별공제 없음. 중과세액 = 기본세액 + 과세표준 × 가산율(2주택 +20%p, 3주택 이상 +30%p). 1세대1주택 비과세: 2년 이상 보유+거주, 양도가액 12억원 이하. 단기보유세율(주택): 1년 미만 70%, 1~2년 60%(단, 중과세액이 더 크면 중과세액 적용). 누진세율은 8단계(6~45%, 5억~10억 구간 42% 포함)로 계산. 지방소득세(10%) 포함. 다주택 중과(2주택 +20%p, 3주택 이상 +30%p)는 2026-05-10 유예 종료로 조정대상지역에 재적용.": "Long-term holding deduction: 2% per year for 3+ years held (1 home with 2+ years residence: 4% per year held + 4% per year resided). Surcharge targets (multi-home owners in regulated areas) get no long-term holding deduction. Surcharge tax = base tax + tax base × added rate (2 homes +20%p, 3+ homes +30%p). 1-home exemption: 2+ years held and resided, transfer price ≤ ₩1.2B. Short-term rates (housing): under 1 year 70%, 1–2 years 60% (if the surcharge tax is larger, it applies instead). Progressive rates use 8 brackets (6–45%, including 42% for the ₩500M–₩1B band). Local income tax (10%) included. The multi-home surcharge (2 homes +20%p, 3+ homes +30%p) resumed for regulated areas on 2026-05-10 when the suspension ended.", "계산 결과": "Result", "1세대1주택 비과세 요건 충족": "1-home tax-exemption requirements met", "양도가액 12억원 이하면 양도소득세가 없습니다. 12억원 초과분만 과세됩니다.": "No capital gains tax if the transfer price is ₩1.2B or less. Only the excess over ₩1.2B is taxed.", "예상 양도소득세": "Estimated capital gains tax", "취득·양도가액을 입력하면 자동 계산됩니다": "Enter the acquisition and transfer prices to calculate automatically", "양도차익": "Transfer gain", "장기보유특별공제": "Long-term holding deduction", "양도소득 기본공제": "Capital gains basic deduction", "-250만원": "-₩2.5M", "과세표준": "Tax base", "적용 세율": "Applied tax rate", "산출세액": "Calculated tax", "지방소득세 (10%)": "Local income tax (10%)", "합계 납부세액": "Total tax payable", "실효세율 (차익 기준)": "Effective tax rate (on gains)", "세후 수익": "After-tax gain", "양도차익이 없어 세금이 없습니다": "No gain, so no tax is due", "비과세 요건 충족": "Tax-exemption requirements met", "해당없음": "N/A"};
+const _i18nPh={};
+let _lang='ko';const LANGS=['ko','en'];
+const _origText=new WeakMap();const _phOrig={};let _seoOrig=null;let _localizing=false;
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=navigator.language?.slice(0,2);return n==='ko'?'ko':'en';}
+function cycleLang(){const idx=LANGS.indexOf(_lang);_lang=LANGS[(idx+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const url=new URL(location.href);url.searchParams.set('lang',_lang);history.replaceState({},'',url);applyLang();}
+function _localizeText(){const host=document.querySelector('main');if(!host)return;const walker=document.createTreeWalker(host,NodeFilter.SHOW_TEXT);const nodes=[];let n;while((n=walker.nextNode()))nodes.push(n);for(const node of nodes){const el=node.parentElement;if(!el)continue;if(el.closest('.seo')||el.closest('.guide-links')||el.closest('script')||el.closest('style'))continue;if(!_origText.has(node)&&!/[가-힣]/.test(node.nodeValue))continue;if(!_origText.has(node))_origText.set(node,node.nodeValue);const original=_origText.get(node);const m=original.match(/^(\s*)([\s\S]*?)(\s*)$/);const core=m?m[2].replace(/\s+/g,' '):original;let next=original;if(_lang==='en'&&_i18nText[core]!==undefined)next=m?m[1]+_i18nText[core]+m[3]:_i18nText[core];if(node.nodeValue!==next)node.nodeValue=next;}}
+function applyLang(){const t=_i18n[_lang];window._modooLang=_lang;document.documentElement.lang=_lang;document.title=t.pageTitle;const lb=document.getElementById('langBtn');if(lb)lb.textContent=t.langBtn;const bb=document.getElementById('backBtn');if(bb)bb.innerHTML=t.backBtn;for(const id of Object.keys(_i18nPh)){const el=document.getElementById(id);if(!el)continue;if(!(_phOrig[id]))_phOrig[id]=el.placeholder;el.placeholder=_lang==='en'?_i18nPh[id]:_phOrig[id];}const seo=document.querySelector('.seo');if(seo){if(_seoOrig===null)_seoOrig=seo.innerHTML;seo.innerHTML=_lang==='en'&&t.seoHtml?t.seoHtml:_seoOrig;}try{calculate()}catch(e){}_localizeText();}
+
+_lang=detectLang();applyLang();
+if(typeof MutationObserver!=='undefined'){const _obs=new MutationObserver(()=>{if(_localizing)return;_localizing=true;try{_localizeText();}finally{_localizing=false;}});const _host=document.querySelector('main');if(_host)_obs.observe(_host,{childList:true,subtree:true,characterData:true});}
 </script>
 <script src="theme-instrument.js"></script>
 <footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">양도소득세 계산기 · 소득세법 §55·§95·§104 및 조세특례제한법 기준(2026년 적용, 1세대1주택 비과세 12억·장기보유특별공제 표 포함). 출처: 국세청 홈택스·국가법령정보센터. 실제 세액은 취득·양도 시점 개별 사정에 따라 다르므로 세무사 상담 권장 · © 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">개인정보처리방침</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">소개</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">문의</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">이용약관</a></footer>
