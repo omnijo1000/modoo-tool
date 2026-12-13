@@ -167,13 +167,18 @@ function setCat(cat, btn) {
   convert();
 }
 
+const unitDisplay = { '평(坪)': { ko: '평(坪)', en: 'Pyeong' } };
+function dispUnit(u, l) {
+  return (unitDisplay[u] && unitDisplay[u][l]) ? unitDisplay[u][l] : u;
+}
+
 function populateUnits() {
   const c = categories[curCat];
   const lang = (typeof _lang !== 'undefined' && _lang) ? _lang : 'en';
   const f = document.getElementById('fromUnit');
   const t = document.getElementById('toUnit');
-  f.innerHTML = c.units.map((u,i)=>`<option value="${i}">${u}</option>`).join('');
-  t.innerHTML = c.units.map((u,i)=>`<option value="${i}" ${i===1?'selected':''}>${u}</option>`).join('');
+  f.innerHTML = c.units.map((u,i)=>`<option value="${i}">${dispUnit(u, lang)}</option>`).join('');
+  t.innerHTML = c.units.map((u,i)=>`<option value="${i}" ${i===1?'selected':''}>${dispUnit(u, lang)}</option>`).join('');
   // quick refs (localized)
   const refs = (refsI18n[lang] && refsI18n[lang][curCat]) ? refsI18n[lang][curCat] : c.refs;
   document.getElementById('quickRefs').innerHTML = refs.map(r=>`<div class="qr-item">${r}</div>`).join('');
@@ -206,7 +211,8 @@ function convert() {
   }
   const disp = Math.abs(result) >= 0.001 ? result.toPrecision(6).replace(/\.?0+$/,'') : result.toExponential(4);
   document.getElementById('resultVal').textContent = disp;
-  document.getElementById('resultUnit').textContent = c.units[fi] + ' → ' + c.units[ti];
+  const dispLang = (typeof _lang !== 'undefined' && _lang) ? _lang : 'en';
+  document.getElementById('resultUnit').textContent = dispUnit(c.units[fi], dispLang) + ' → ' + dispUnit(c.units[ti], dispLang);
 }
 
 function swap() {

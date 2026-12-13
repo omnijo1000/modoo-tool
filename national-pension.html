@@ -35,7 +35,8 @@
 <header>
   <div class="dot"></div>
   <span class="header-label">MODOO HUB</span>
-  <a href="index.html" class="back-link">← 모두의 툴</a>
+  <a href="index.html" class="back-link" id="backBtn">← 모두의 툴</a>
+  <div class="header-actions"><button type="button" class="lang-toggle" onclick="cycleLang()" id="langBtn">🌐 EN</button></div>
 </header>
 <main>
   <div class="eyebrow">조기·정상·연기수령 비교</div>
@@ -109,7 +110,7 @@
 <footer>© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">개인정보처리방침</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">소개</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">문의</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">이용약관</a></footer>
 </main>
 <script>
-function fmt(n){return Math.round(n).toLocaleString('ko-KR')+'원';}
+function fmt(n){return Math.round(n).toLocaleString(window._modooLang==='en'?'en-US':'ko-KR')+(window._modooLang==='en'?' KRW':'원');}
 // 두 연금 시나리오의 누적 수령액이 같아지는 나이를 월 단위로 시뮬레이션해 찾음
 function findBreakeven(pensionA, startAgeA, pensionB, startAgeB, maxAge){
   const start=Math.min(startAgeA,startAgeB);
@@ -148,17 +149,32 @@ function calc(){
   const breakEarly=findBreakeven(early5,60,normalPension,65,100);
   const breakLate=findBreakeven(normalPension,65,late5,70,100);
 
-  document.getElementById('rPension').textContent=fmt(normalPension)+'/월';
-  document.getElementById('tEarly5').textContent=fmt(early5)+'/월';
-  document.getElementById('tEarly3').textContent=fmt(early3)+'/월';
-  document.getElementById('tNormal').textContent=fmt(normalPension)+'/월';
-  document.getElementById('tLate3').textContent=fmt(late3)+'/월';
-  document.getElementById('tLate5').textContent=fmt(late5)+'/월';
-  document.getElementById('dBreakEarly').textContent=breakEarly?`만 ${breakEarly.toFixed(1)}세`:'해당없음';
-  document.getElementById('dBreakLate').textContent=breakLate?`만 ${breakLate.toFixed(1)}세`:'100세 이내 없음';
+  document.getElementById('rPension').textContent=fmt(normalPension)+(window._modooLang==='en'?'/mo':'/월');
+  document.getElementById('tEarly5').textContent=fmt(early5)+(window._modooLang==='en'?'/mo':'/월');
+  document.getElementById('tEarly3').textContent=fmt(early3)+(window._modooLang==='en'?'/mo':'/월');
+  document.getElementById('tNormal').textContent=fmt(normalPension)+(window._modooLang==='en'?'/mo':'/월');
+  document.getElementById('tLate3').textContent=fmt(late3)+(window._modooLang==='en'?'/mo':'/월');
+  document.getElementById('tLate5').textContent=fmt(late5)+(window._modooLang==='en'?'/mo':'/월');
+  document.getElementById('dBreakEarly').textContent=breakEarly?(window._modooLang==='en'?`Age ${breakEarly.toFixed(1)}`:`만 ${breakEarly.toFixed(1)}세`):(window._modooLang==='en'?'N/A':'해당없음');
+  document.getElementById('dBreakLate').textContent=breakLate?(window._modooLang==='en'?`Age ${breakLate.toFixed(1)}`:`만 ${breakLate.toFixed(1)}세`):(window._modooLang==='en'?'None before age 100':'100세 이내 없음');
   document.getElementById('resultArea').style.display='block';
   document.getElementById('resultArea').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+</script>
+<script>
+/* i18n ko/en — finance upgrade 2026-12-13. Calc logic untouched; only visible text is localised. */
+const _i18n={ko:{pageTitle:"국민연금 조기수령 vs 연기수령 계산기 - 손익분기 나이 자동 계산",langBtn:'🌐 EN',backBtn:'← 모두의 툴',seoHtml:''},en:{pageTitle:"National Pension Early vs Deferred Receipt Calculator — Breakeven Age",langBtn:'🌐 한국어',backBtn:'← All Tools',seoHtml:"<h2>National Pension: early vs normal vs deferred receipt</h2><p>The National Pension can be received up to 5 years early (early receipt) or up to 5 years late (deferred receipt) relative to the normal pension age (age 65 for those born in 1969 or later). Each year early reduces the pension by 6%, so 5 years early means up to 30% less; each year deferred raises it by 7.2%, so 5 years deferred means up to 36% more. Which is better depends not on the monthly amount alone but on whether you are likely to live past the <strong>breakeven age</strong> (the age at which the cumulative amounts of two scenarios become equal). If you need income before the breakeven age, early receipt may be better; if you have other income and expect a long life, normal or deferred receipt is often better.</p><h2>2026 National Pension rates and standard monthly income</h2><p>The 2026 National Pension premium rate is 9.5% in total (employee and employer each 4.75%). The standard monthly income has a cap of ₩6.59M and a floor of ₩410K from July 2026, so even if your income exceeds ₩6.59M, premiums are calculated on ₩6.59M. Your expected pension depends on your contribution period and average income; check the exact amount with the National Pension Service “My Pension” service.</p><h2>FAQ</h2><p><strong>Q. What is early receipt of the National Pension?</strong><br>A. Receiving it up to 5 years before the normal pension age (65). Each year early cuts the pension by 6%, so 5 years early means up to 30% less.</p><p><strong>Q. What is deferred receipt?</strong><br>A. Receiving it up to 5 years after the normal pension age. Each year late raises the pension by 7.2%, so 5 years deferred means up to 36% more.</p><p><strong>Q. When is the breakeven age for early vs normal receipt?</strong><br>A. Early receipt starts sooner but pays less; normal receipt starts later but pays more. Past the breakeven age — where the two cumulative amounts become equal — normal receipt is better in total. This calculator computes the breakeven age from your income and contribution period.</p><p><strong>Q. Who benefits from early receipt?</strong><br>A. People who need living expenses now with no other income, or who judge their life expectancy to be short. With other income, raising the monthly amount through normal or deferred receipt is usually better.</p><p><strong>Q. At what age is the National Pension paid?</strong><br>A. Those born in 1969 or later receive it from age 65. Early receipt (up to 5 years early) cuts it 6% per year; deferral (up to 5 years) raises it 7.2% per year.</p><p><strong>Q. What is the National Pension premium rate?</strong><br>A. 9.5% in 2026, with the employee and employer each paying 4.75%.</p><p><strong>Q. Should I also join a private pension?</strong><br>A. The National Pension (public) alone may not be enough for retirement income, so many people add a private pension or retirement pension (IRP) for extra income. Compare the tax benefits and expected returns before choosing.</p>"}};
+const _i18nText={"조기·정상·연기수령 비교": "Early, normal & deferred receipt compared", "국민연금 조기수령": "National Pension early receipt", "vs 연기수령": "vs deferred receipt", "월급과 납입 기간으로 예상 월 연금액을 계산하고, 조기수령(최대 5년 앞당김)·정상수령·연기수령(최대 5년 늦춤)의 수령액 차이와 손익분기 나이를 비교합니다.": "Enter your monthly pay and contribution years to estimate your monthly pension, and compare early receipt (up to 5 years early), normal receipt, and deferred receipt (up to 5 years late) — amounts and breakeven ages.", "기본 정보 입력": "Basic information", "월 소득 (세전)": "Monthly income (pre-tax)", "원": "KRW", "현재 나이": "Current age", "세": "yrs", "예상 납입 기간": "Expected contribution period", "년": "yrs", "2026년 국민연금 요율:": "2026 National Pension rates:", "근로자": "Employee", "+ 사업주 4.75% = 총 9.5%": "+ employer 4.75% = 9.5% total", "기준소득월액 상한:": "Standard monthly income cap:", "659만원": "₩6.59M", "/ 하한:": "/ floor:", "41만원": "₩410K", "(2026년 7월 기준)": "(as of July 2026)", "계산하기": "Calculate", "정상수령(만 65세) 예상 월 연금": "Normal receipt (age 65) — estimated monthly pension", "0원/월": "0 KRW/mo", "아래는 조기수령·연기수령 시 변동되는 월 수령액입니다": "Monthly amounts for early and deferred receipt:", "조기수령 5년 (만 60세, -30%)": "Early by 5 years (age 60, -30%)", "조기수령 3년 (만 62세, -18%)": "Early by 3 years (age 62, -18%)", "정상수령 (만 65세)": "Normal receipt (age 65)", "연기수령 3년 (만 68세, +21.6%)": "Deferred by 3 years (age 68, +21.6%)", "연기수령 5년 (만 70세, +36%)": "Deferred by 5 years (age 70, +36%)", "조기(5년) vs 정상 손익분기": "Breakeven: early (5 yrs) vs normal", "정상 vs 연기(5년) 손익분기": "Breakeven: normal vs deferred (5 yrs)", "※ 예상 수령액은 국민연금 기초연금 공식(A값+B값)을 단순화한 추정치이며, 조기 1년당 -6%·연기 1년당 +7.2% 공식 요율을 적용합니다. 손익분기 나이는 두 시나리오의 누적 수령액이 같아지는 나이입니다. 실제 수령액은 국민연금공단 '내 연금 알아보기'에서 정확히 확인하세요.": "※ These estimates simplify the National Pension formula (A + B values); early receipt reduces the pension 6% per year early and deferred receipt raises it 7.2% per year late. The breakeven age is where the cumulative amounts of two scenarios become equal. Check your exact amount with the National Pension Service “My Pension” service.", "📌 2026년 고시 기준 (최종 확인: 2026.7)": "📌 Based on 2026 official notices (last checked: July 2026)", "· 출처: 고용노동부, 국민건강보험공단, 국민연금공단": "· Sources: Ministry of Employment and Labor, National Health Insurance Service, National Pension Service", "· 본 계산 결과는 참고용이며 실제 금액과 다를 수 있습니다.": "· Results are estimates and may differ from actual amounts."};
+const _i18nPh={};
+let _lang='ko';const LANGS=['ko','en'];
+const _origText=new WeakMap();const _phOrig={};let _seoOrig=null;let _localizing=false;
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=navigator.language?.slice(0,2);return n==='ko'?'ko':'en';}
+function cycleLang(){const idx=LANGS.indexOf(_lang);_lang=LANGS[(idx+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const url=new URL(location.href);url.searchParams.set('lang',_lang);history.replaceState({},'',url);applyLang();}
+function _localizeText(){const host=document.querySelector('main');if(!host)return;const walker=document.createTreeWalker(host,NodeFilter.SHOW_TEXT);const nodes=[];let n;while((n=walker.nextNode()))nodes.push(n);for(const node of nodes){const el=node.parentElement;if(!el)continue;if(el.closest('.seo')||el.closest('.guide-links')||el.closest('script')||el.closest('style'))continue;if(!_origText.has(node)&&!/[가-힣]/.test(node.nodeValue))continue;if(!_origText.has(node))_origText.set(node,node.nodeValue);const original=_origText.get(node);const m=original.match(/^(\s*)([\s\S]*?)(\s*)$/);const core=m?m[2].replace(/\s+/g,' '):original;let next=original;if(_lang==='en'&&_i18nText[core]!==undefined)next=m?m[1]+_i18nText[core]+m[3]:_i18nText[core];if(node.nodeValue!==next)node.nodeValue=next;}}
+function applyLang(){const t=_i18n[_lang];window._modooLang=_lang;document.documentElement.lang=_lang;document.title=t.pageTitle;const lb=document.getElementById('langBtn');if(lb)lb.textContent=t.langBtn;const bb=document.getElementById('backBtn');if(bb)bb.innerHTML=t.backBtn;for(const id of Object.keys(_i18nPh)){const el=document.getElementById(id);if(!el)continue;if(!(_phOrig[id]))_phOrig[id]=el.placeholder;el.placeholder=_lang==='en'?_i18nPh[id]:_phOrig[id];}const seo=document.querySelector('.seo');if(seo){if(_seoOrig===null)_seoOrig=seo.innerHTML;seo.innerHTML=_lang==='en'&&t.seoHtml?t.seoHtml:_seoOrig;}try{calc()}catch(e){}_localizeText();}
+
+_lang=detectLang();applyLang();
+if(typeof MutationObserver!=='undefined'){const _obs=new MutationObserver(()=>{if(_localizing)return;_localizing=true;try{_localizeText();}finally{_localizing=false;}});const _host=document.querySelector('main');if(_host)_obs.observe(_host,{childList:true,subtree:true,characterData:true});}
 </script>
 <script src="theme-instrument.js"></script>
 <script src="related.js"></script>
