@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080B14">
-<title>JSONPath Explained — Why This Tool Doesn't Support [0:2] Slicing</title>
+<title>JSONPath Explained — [0:2] Slicing and Multi-Selector Support</title>
 <meta name="description" content="JSONPath from basic syntax through slicing and filter expressions, plus what syntax this tool actually supports and why a slice like [0.">
 <link rel="canonical" href="https://modoohub.com/guides/jsonpath-syntax-and-slicing-support-en.html">
 <meta property="og:title" content="JSONPath Explained — Why This Tool Doesn&#x27;t Support [0:2] Slicing">
@@ -27,13 +27,13 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"JSONPath Explained — Why This Tool Doesn't Support [0:2] Slicing","description":"JSONPath from basic syntax through filter expressions, plus what this tool actually supports and why a slice is silently misread.","datePublished":"2026-08-19","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"JSONPath Explained — [0:2] Slicing and Multi-Selector Support","description":"JSONPath from basic syntax through filter expressions, plus what this tool actually supports (including [0:2] slicing, multi-index, and multi-key) and how unsupported syntax is reported as an error.","datePublished":"2026-08-19","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Does entering [0:2] produce an error?","acceptedAnswer":{"@type":"Answer","text":"No. It silently returns just the single element at index 0, with no error. If you tried a slice and got only one result, this misinterpretation is the likely cause."}},
+{"@type":"Question","name":"What happens when I enter [0:2]?","acceptedAnswer":{"@type":"Answer","text":"Slicing actually works: the elements at indices 0 and 1 are returned. Negative indices and steps (including [::-1] reverse order) are supported, and a step of 0 shows an error."}},
 {"@type":"Question","name":"Do filter expressions support string comparison?","acceptedAnswer":{"@type":"Answer","text":"The regex parser captures the val part of @.key op val as (.+) as-is and then compares, so you can put in either a number or a string. Quoted string values do work — the code JSON-parses the value or strips the surrounding quotes — but combining conditions with logical operators (&&, ||) isn't supported."}},
-{"@type":"Question","name":"Does it fully comply with the RFC 9535 standard?","acceptedAnswer":{"@type":"Answer","text":"No. This tool is a lightweight custom parser and doesn't support advanced features RFC 9535 defines, such as slicing, multi-selectors, and function extensions. It supports only basic child/recursive/wildcard/index/filter."}},
+{"@type":"Question","name":"Does it fully comply with the RFC 9535 standard?","acceptedAnswer":{"@type":"Answer","text":"No. This tool is a lightweight custom parser: it supports child/recursive/wildcard/index/slicing/multi-index and multi-key/filter, but not advanced RFC 9535 features such as function extensions. Unsupported syntax is shown as an error rather than silently misread."}},
 {"@type":"Question","name":"Are JSONPath and JMESPath the same thing?","acceptedAnswer":{"@type":"Answer","text":"No. JSONPath follows XPath-style path notation and is widely used but was standardized late; JMESPath is a stricter-spec query language adopted by the AWS CLI. The syntaxes are not compatible with each other."}}
 ]}
 </script>
@@ -83,7 +83,7 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
 </header>
 <a href="#main" class="skip-link">Skip to content</a>
 <main id="main" tabindex="-1">
-  <h1>JSONPath Explained — Why This Tool Doesn't Support [0:2] Slicing</h1>
+  <h1>JSONPath Explained — [0:2] Slicing and Multi-Selector Support</h1>
   <p class="meta">Guide · Last verified Dec 14, 2026</p>
 
   <p>JSONPath is a query language for JSON, the equivalent of XML's XPath. First proposed by Stefan Goessner in 2007, it long lived as a "loose standard" implemented slightly differently across languages, and was only formally standardized as RFC 9535 in 2024. Because of that looseness, supported scope varies by implementation. This guide covers the full standard syntax while pinning down exactly how far this tool goes, based on its actual source code.</p>
@@ -100,30 +100,27 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
   <p>These five are effectively the minimum common denominator supported by every JSONPath implementation.</p>
 
   <h2>2. What syntax this tool actually supports (source-checked)</h2>
-  <p>This tool uses its own parser that walks the path string character by character to build tokens. Looking at the actual logic, it supports: <code>$</code> (root), <code>.</code> (child), <code>..</code> (recursive descent, detecting two consecutive dots to make a <code>recursive</code> token), <code>*</code> (wildcard), <code>[n]</code> (integer index, negatives supported), and filter expressions of the form <code>[?(@.key op val)]</code> (supporting <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code>, parsed with the regex <code>/\?\(@\.(\w+)\s*(==|!=|&gt;|&gt;=|&lt;|&lt;=)\s*(.+)\)/</code>). Even this much lets common queries like <code>$.store.books[*].title</code>, <code>$..price</code>, and <code>[?(@.price &gt; 10)]</code> work fine.</p>
+  <p>This tool uses its own parser that walks the path string character by character to build tokens. Looking at the actual logic, it supports: <code>$</code> (root), <code>.</code> (child), <code>..</code> (recursive descent, detecting two consecutive dots to make a <code>recursive</code> token), <code>*</code> (wildcard), <code>[n]</code> (integer index, negatives supported), <code>[start:end:step]</code> slicing, <code>[0,2,4]</code> multi-index, <code>['key']</code>/<code>['a','b']</code> quoted-key/multi-key, and filter expressions of the form <code>[?(@.key op val)]</code> (supporting <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code>, parsed with the regex <code>/\?\(@\.(\w+)\s*(==|!=|&gt;|&gt;=|&lt;|&lt;=)\s*(.+)\)/</code>). Even this much lets common queries like <code>$.store.books[*].title</code>, <code>$..price</code>, and <code>[?(@.price &gt; 10)]</code> work fine.</p>
 
-  <h2>3. Slicing ([0:2]) — not simply unsupported, but silently misread</h2>
-  <p>Some standard JSONPath implementations (Python's jsonpath-ng, JS's jsonpath-plus, etc.) support <code>[start:end]</code> or <code>[start:end:step]</code> range slicing borrowed from Python slice syntax. Looking at this tool's bracket-handling logic, if the bracket contents are neither <code>*</code> nor starting with <code>?(</code>, it tries to treat them as an integer index with <code>parseInt(inner)</code>.</p>
-  <div class="box">
-    <strong>What actually happens</strong>: <code>parseInt("0:2")</code> in JavaScript stops parsing the moment it hits the colon and returns <code>0</code>. <code>isNaN(0)</code> is false, so this code silently misreads <code>[0:2]</code> not as a "slice range" but as plain <strong>index 0</strong> and returns just the first element. No error, not an empty result — a result different from what the user intended, with no warning. That's the crux of this bug.
-  </div>
-  <p>So the tool's FAQ statement "slicing is not supported" is accurate, but the actual behavior isn't simply "doesn't work" — it's "misread as something else and produces a plausible value," which requires special care. A user trying to pull several items with <code>[0:2]</code> who doesn't check the result count can be fooled into thinking slicing worked despite getting just one element.</p>
+  <h2>3. Slicing ([0:2]) — now actually works</h2>
+  <p>RFC 9535 and some implementations (Python's jsonpath-ng, JS jsonpath-plus, and others) support range slicing borrowed from Python slice syntax: <code>[start:end]</code> or <code>[start:end:step]</code>. This tool now checks whether the bracket contents are a slice first, so <code>[0:2]</code> returns elements at indices 0 and 1, and <code>[1:3]</code> returns indices 1 and 2. Negative indices (e.g. <code>[-2:]</code>, counting from the end) and negative steps (<code>[::-1]</code> for reverse order) are handled too, and a step of 0 shows an error.</p>
+  <p>In an older version, <code>parseInt("0:2")</code> stopped at the colon and returned 0, so a slice was silently misread as the single index 0. The current version parses slices explicitly, so that misreading no longer happens.</p>
 
-  <h2>4. Other advanced syntax not supported in this tool</h2>
+  <h2>4. Multi-index, multi-key, and what is still unsupported</h2>
   <ul>
-    <li><strong>Slicing</strong> <code>[start:end:step]</code> — misread as the single start index, as explained above (e.g. <code>[1:3]</code> becomes index 1).</li>
-    <li><strong>Multi-index</strong> selecting several comma-separated indexes at once like <code>[0,2,4]</code> — <code>parseInt("0,2,4")</code> stops at the comma and returns 0, so it silently returns just the first-index (0) element rather than an empty result.</li>
-    <li><strong>Quoted-key access</strong> <code>['key']</code> — not supported. <code>parseInt("'key'")</code> is NaN, so the current result passes through unchanged and can differ from what you intended. Use only the <code>.key</code> form for child access.</li>
-     <li><strong>Script expressions</strong> evaluating a JS expression like <code>[(@.length-1)]</code> — not supported.</li>
+    <li><strong>Multi-index</strong> <code>[0,2,4]</code> — selects several comma-separated indices at once.</li>
+    <li><strong>Quoted key access / multi-key</strong> <code>['key']</code>, <code>['a','b']</code> — supported. Child access works as both <code>.key</code> and <code>['key']</code>.</li>
+    <li><strong>Script expressions</strong> such as <code>[(@.length-1)]</code> — not supported, and instead of silently returning a wrong value the tool shows an "Unsupported JSONPath segment" error.</li>
+    <li><strong>Function extensions and logical-operator combinations</strong> — RFC 9535 function extensions and <code>&amp;&amp;</code>/<code>||</code> combinations inside filters are not supported.</li>
   </ul>
 
   <h2>5. Practical guide: how to use this tool safely</h2>
-  <p>The syntax you can definitely trust in this tool is six things: <code>$</code>, <code>.</code> child access (the <code>['key']</code> form is not supported), <code>..</code> recursive descent, <code>*</code> wildcard, single integer index (positive/negative), and the <code>[?(@.key op val)]</code> filter. If you need slicing, multi-index, or complex expressions, it's safer to use a full library like <code>jsonpath-plus</code> (JS) in real code instead of this tool. In particular, never enter a bracket expression containing a colon (<code>:</code>) into this tool — if you need it, split the query into individual indexes and look them up multiple times.</p>
+  <p>Syntax you can rely on in this tool: <code>$</code>, <code>.key</code>/<code>['key']</code> child access, <code>..</code> recursive descent, <code>*</code> wildcard, single and multi integer indices (positive and negative), <code>[start:end:step]</code> slicing, multi-key, and <code>[?(@.key op val)]</code> filters. Unsupported syntax produces an error message instead of a silently wrong result, so if you see an error, narrow the expression to this range and query again. For advanced features such as function extensions, a full library like jsonpath-plus (JS) in real code is the safer choice.</p>
 
   <h2>Frequently Asked Questions</h2>
-  <details class="faq-item"><summary>Q. Does entering [0:2] produce an error?</summary><p>A. No. It silently returns just the single element at index 0, with no error. If you tried a slice and got only one result, this misinterpretation is the likely cause.</p></details>
+  <details class="faq-item"><summary>Q. What happens when I enter [0:2]?</summary><p>A. Slicing actually works: the elements at indices 0 and 1 are returned. Negative indices and steps (including [::-1] reverse order) are supported, and a step of 0 shows an error.</p></details>
   <details class="faq-item"><summary>Q. Do filter expressions support string comparison?</summary><p>A. The regex parser captures the val part of @.key op val as (.+) as-is and then compares, so you can put in either a number or a string. Quoted string values do work — the code JSON-parses the value or strips the surrounding quotes — but combining conditions with logical operators (&&, ||) isn't supported.</p></details>
-  <details class="faq-item"><summary>Q. Does it fully comply with the RFC 9535 standard?</summary><p>A. No. This tool is a lightweight custom parser and doesn't support advanced features RFC 9535 defines, such as slicing, multi-selectors, and function extensions. It supports only basic child/recursive/wildcard/index/filter.</p></details>
+  <details class="faq-item"><summary>Q. Does it fully comply with the RFC 9535 standard?</summary><p>A. No. This tool is a lightweight custom parser: it supports child/recursive/wildcard/index/slicing/multi-index and multi-key/filter, but not advanced RFC 9535 features such as function extensions. Unsupported syntax is shown as an error rather than silently misread.</p></details>
   <details class="faq-item"><summary>Q. Are JSONPath and JMESPath the same thing?</summary><p>A. No. JSONPath follows XPath-style path notation and is widely used but was standardized late; JMESPath is a stricter-spec query language adopted by the AWS CLI. The syntaxes are not compatible with each other.</p></details>
 
   <div class="tool-links">

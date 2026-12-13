@@ -22,10 +22,20 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITEMAP = os.path.join(ROOT, "sitemap.xml")
 
 
+def _ref():
+    """배포 기준 ref. 로컬 HEAD 가 오래됐을 수 있어 origin/main 을 우선한다."""
+    r = subprocess.run(["git", "rev-parse", "--verify", "-q", "origin/main"],
+                       cwd=ROOT, capture_output=True, text=True)
+    return "origin/main" if r.returncode == 0 else "HEAD"
+
+
 def commit_dates():
-    """{path: 마지막 커밋 날짜} — git log 를 한 번만 돌린다(최신 커밋이 먼저 나온다)."""
-    out = subprocess.run(["git", "log", "--pretty=format:\x01%cs", "--name-only"],
-                         cwd=ROOT, capture_output=True, text=True)
+    """{path: 마지막 커밋 날짜(KST)} — git log 를 한 번만 돌린다(최신 커밋이 먼저 나온다)."""
+    env = dict(os.environ, TZ="Asia/Seoul")
+    out = subprocess.run(["git", "log", _ref(),
+                          "--pretty=format:\x01%cd", "--date=format-local:%Y-%m-%d",
+                          "--name-only"],
+                         cwd=ROOT, capture_output=True, text=True, env=env)
     dates = {}
     if out.returncode != 0:
         return dates
@@ -39,13 +49,10 @@ def commit_dates():
 
 
 def dirty_paths():
-    out = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
+    """배포 기준 ref 대비 작업 트리에서 바뀐 파일 (아직 푸시 안 된 변경)."""
+    out = subprocess.run(["git", "diff", "--name-only", _ref()], cwd=ROOT,
                          capture_output=True, text=True)
-    dirty = set()
-    for line in out.stdout.splitlines():
-        if len(line) > 3:
-            dirty.add(line[3:].strip().strip('"'))
-    return dirty
+    return {line.strip() for line in out.stdout.splitlines() if line.strip()}
 
 
 def file_for_loc(loc):
@@ -59,7 +66,7 @@ def main():
     ap.add_argument("--strict", action="store_true", help="드리프트가 있으면 exit 1")
     args = ap.parse_args()
 
-    today = datetime.date.today().isoformat()
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date().isoformat()  # KST
     dates = commit_dates()
     dirty = dirty_paths()
     text = open(SITEMAP, encoding="utf-8").read()

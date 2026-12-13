@@ -75,7 +75,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   <p>UUID를 볼 때 대부분은 32자리 16진수 덩어리를 통째로 "고유한 무작위 문자열"로만 인식합니다. 하지만 <code>550e8400-e29b-<strong>4</strong>1d4-<strong>a</strong>716-446655440000</code>처럼 하이픈으로 나뉜 세 번째 그룹의 첫 글자와 네 번째 그룹의 첫 글자는 무작위가 아닙니다. 이 두 자리는 RFC 9562(2024년 RFC 4122를 대체) 표준이 의도적으로 예약해 둔 메타데이터 비트이고, 이 글자만 읽어도 그 UUID가 몇 번 버전으로 만들어졌는지, 표준을 따르는 값인지 즉시 판별할 수 있습니다.</p>
 
   <h2>1. 세 번째 그룹 첫 글자: 버전 번호</h2>
-  <p>UUID는 8-4-4-4-12 형식으로 하이픈이 4개 들어간 32자리 16진수입니다. 이 중 세 번째 그룹의 첫 글자는 항상 UUID 버전을 나타내도록 설계되어 있습니다. 값은 RFC 9562 기준으로 1부터 8까지이며, 각각 생성 방식이 다릅니다. 다만 이 사이트의 UUID 변환기는 1~5만 인식하고 6·7·8은 "Unknown"으로 표시하는데, 이는 UUID가 아니라 도구의 한계입니다.</p>
+  <p>UUID는 8-4-4-4-12 형식으로 하이픈이 4개 들어간 32자리 16진수입니다. 이 중 세 번째 그룹의 첫 글자는 항상 UUID 버전을 나타내도록 설계되어 있습니다. 값은 RFC 9562 기준으로 1부터 8까지이며, 각각 생성 방식이 다릅니다. 이 사이트의 UUID 변환기도 1~8을 모두 인식해 6·7·8을 실제 버전으로 표시합니다.</p>
   <table>
     <tr><th>버전</th><th>생성 방식</th></tr>
     <tr><td>v1</td><td>타임스탬프 + MAC 주소 기반</td></tr>
@@ -83,7 +83,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
     <tr><td>v4</td><td>완전 무작위(가장 흔히 쓰임)</td></tr>
     <tr><td>v5</td><td>네임스페이스 + 이름의 SHA-1 해시</td></tr><tr><td>v6</td><td>v1 타임스탬프 재배열(정렬 가능)</td></tr><tr><td>v7</td><td>유닉스 밀리초 타임스탬프 + 랜덤(정렬 가능)</td></tr><tr><td>v8</td><td>커스텀/실험용 레이아웃</td></tr>
   </table>
-  <p>즉 UUID 문자열에서 15번째 문자(하이픈 포함 인덱스 기준)만 떼어 봐도 "이건 v4구나" 하고 바로 알 수 있습니다. 실제로 <a href="../uuid-converter.html">UUID 변환기</a>의 분석 로직도 정확히 이 원리로 동작합니다 — 입력값의 15번째 문자가 1~5 범위인지 확인해서 버전을 표시하고, 유효한 v6·v7·v8을 포함해 범위를 벗어나면 "Unknown"이라고 표시합니다.</p>
+  <p>즉 UUID 문자열에서 15번째 문자(하이픈 포함 인덱스 기준)만 떼어 봐도 "이건 v4구나" 하고 바로 알 수 있습니다. 실제로 <a href="../uuid-converter.html">UUID 변환기</a>의 분석 로직도 정확히 이 원리로 동작합니다 — 입력값의 15번째 문자가 1~8 범위인지 확인해서 버전을 표시하고, 범위를 벗어난 값만 "Unknown"이라고 표시합니다.</p>
 
   <h2>2. 네 번째 그룹 첫 글자: variant(변형) 비트</h2>
   <p>버전보다 훨씬 덜 알려진 것이 네 번째 그룹의 첫 글자, 즉 <strong>variant 비트</strong>입니다. 이 자리는 하나의 16진수 문자(4비트)지만, 그중에서도 상위 2~3비트만 의미를 가지는 구조입니다. RFC 9562가 정의하는 표준 variant는 이진수로 <code>10xx</code> 패턴(맨 앞 두 비트가 1, 0)을 요구하며, 이 패턴에 해당하는 16진수 문자는 8, 9, a, b 네 가지뿐입니다.</p>
@@ -98,9 +98,9 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
     <tr><th>UUID</th><th>버전 (3번째 그룹 첫 글자)</th><th>Variant (4번째 그룹 첫 글자)</th><th>해석</th></tr>
     <tr><td>550e8400-e29b-41d4-a716-446655440000</td><td>4 → v4</td><td>a → RFC 9562</td><td>표준 랜덤 UUID</td></tr>
     <tr><td>a0eebc99-9c0b-31ef-a736-479503200000</td><td>3 → v3</td><td>a → RFC 9562</td><td>MD5 네임스페이스 기반</td></tr>
-    <tr><td>ffffffff-ffff-7fff-ffff-ffffffffffff</td><td>7 → Unknown</td><td>f → 예약</td><td>표준을 안 따르는 값(v7 등 신버전이거나 손상값)</td></tr>
+    <tr><td>ffffffff-ffff-7fff-ffff-ffffffffffff</td><td>7 → v7</td><td>f → 예약</td><td>버전은 v7이지만 variant가 예약값이라 표준 레이아웃이 아닌 값</td></tr>
   </table>
-  <p>세 번째 예시처럼 버전 자리가 6·7·8인 것은 유효한 RFC 9562 버전이지만, 이 도구는 구 v1~v5 범위만 다뤄 Unknown으로 표시합니다. 다만 세 번째 예시는 variant 문자가 8·9·a·b가 아닌 f(예약)라서 유효한 v7 UUID도 아닙니다. 버전란이 Unknown으로 뜬다면 데이터 손상을 의심하기 전에 최신 버전 UUID인지부터 확인하세요.</p>
+  <p>세 번째 예시처럼 버전 자리가 6·7·8인 것은 유효한 RFC 9562 버전이지만, 이 도구도 v6·v7·v8을 인식해 버전란에 그대로 표시합니다. 다만 세 번째 예시는 variant 문자가 8·9·a·b가 아닌 f(예약)라서 유효한 v7 UUID는 아닙니다. 버전란이 Unknown으로 뜬다면 버전 자리가 1~8 밖인 값인지부터 확인하세요.</p>
 
   <h2>4. 이 지식이 실제로 쓸모 있는 순간</h2>
   <ul>
@@ -113,7 +113,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   <h2>자주 묻는 질문</h2>
   <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. 왜 하필 세 번째, 네 번째 그룹에 정보를 숨겨뒀나요?</summary><p style="margin-top:8px;">UUID 형식 설계 당시(RFC 4122, 현재는 RFC 9562) UUID의 128비트 중 일부를 버전·variant 식별에 할당하기로 정했고, 8-4-4-4-12 그룹 구분에서 세 번째 그룹의 시작과 네 번째 그룹의 시작이 그 비트 위치에 해당했기 때문입니다. 나머지 비트는 실제 데이터(타임스탬프, 랜덤값, 해시 등)에 쓰입니다.</p></details>
   <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. variant가 8/9/a/b가 아니면 그 UUID는 무효인가요?</summary><p style="margin-top:8px;">형식(8-4-4-4-12 16진수)만 맞으면 여전히 "유효한 형식의 UUID 문자열"입니다. 다만 RFC 9562 표준 레이아웃을 따르는 값은 아니라는 뜻이므로, 표준 라이브러리로 생성됐다고 가정하고 파싱하는 코드에서는 예상과 다르게 동작할 수 있습니다.</p></details>
-  <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. UUID v7은 이 도구에서 어떻게 표시되나요?</summary><p style="margin-top:8px;">v7은 버전 자리가 "7"이라 1~5 범위 판별 로직에서 걸러지지 않고 Unknown으로 표시됩니다. 정렬 가능한 시간 기반 UUID(v7)를 다루려면 별도로 버전 7 규격을 지원하는 도구가 필요합니다.</p></details>
+  <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. UUID v7은 이 도구에서 어떻게 표시되나요?</summary><p style="margin-top:8px;">v7은 버전 자리가 "7"이라 1~8 범위 판별 로직에 걸려 v7로 표시됩니다.</p></details>
   <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. NIL UUID의 variant가 "—"로 표시되는 이유는?</summary><p style="margin-top:8px;">NIL UUID는 128비트가 전부 0이라 네 번째 그룹 첫 글자도 0입니다. 0은 일반 규칙상 NCS로 분류되지만, RFC 9562는 NIL을 아예 별도의 특수값으로 정의하고 있어 일반 variant 규칙을 적용하는 것이 부정확하므로 이 도구는 "—"로 구분해 표시합니다.</p></details>
 
   <div class="tool-links">
