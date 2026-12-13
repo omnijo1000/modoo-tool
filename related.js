@@ -1101,16 +1101,36 @@
     });
   }
 
+  // 탭 제목(<title>): 본문 i18n은 되는데 document.title을 안 바꾸는 페이지는
+  // EN 모드에서도 탭에 한글이 남는다. T 레지스트리의 영문 도구명을 쓴다.
+  // 제목을 직접 바꾸는 페이지는 이미 영문 제목이라 아래 가드에 걸리지 않는다.
+  var _titleOrig = null;
+  var _titleChanged = false;
+  function localizeTitle() {
+    var toolI = T[page];
+    if (!toolI || !toolI.en || /[\uAC00-\uD7A3]/.test(toolI.en)) return;
+    if (_titleOrig === null && /[\uAC00-\uD7A3]/.test(document.title)) _titleOrig = document.title;
+    if (getLang() !== 'en') {
+      if (_titleChanged && _titleOrig !== null) { document.title = _titleOrig; _titleChanged = false; }
+      return;
+    }
+    if (!/[\uAC00-\uD7A3]/.test(document.title)) return;
+    var enTitle = toolI.en + ' | MODOO HUB';
+    if (document.title !== enTitle) { document.title = enTitle; _titleChanged = true; }
+  }
+
   function renderAll() {
     renderBreadcrumbSchema();
     renderHeaderChip();
     renderPrivacyLink();
     renderRelatedSection();
     localizeFooter();
+    localizeTitle();
   }
 
   renderBreadcrumbSchema();
   localizeFooter();
+  localizeTitle();
   document.addEventListener('DOMContentLoaded', renderAll);
 
   // 페이지 자체 언어 토글은 새로고침 없이 document.documentElement.lang만 바꾸므로,
