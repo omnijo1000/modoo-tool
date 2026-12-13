@@ -119,7 +119,7 @@ const LANGS=['ko','en'];
 let _lang='ko';
 let _type='hook';
 const _i18n={
-  ko:{h1Accent:'유튜브 제목 생성기',sub:'주제와 영상 유형을 입력하면 조회수를 높이는 유튜브 제목 10개를 즉시 생성합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',
+  ko:{phTopic:'예: 주식 투자 기초',phChannel:'예: 주식 초보자',h1Accent:'유튜브 제목 생성기',sub:'주제와 영상 유형을 입력하면 조회수를 높이는 유튜브 제목 10개를 즉시 생성합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',
     lblTopic:'영상 주제 / 키워드',lblChannel:'채널/시청자 유형',lblType:'제목 유형',btnGen:'제목 생성',copyBtn:'복사',copied:'✓',
     types:[{id:'hook',label:'후크/충격'},{id:'howto',label:'방법/튜토리얼'},{id:'list',label:'숫자/목록'},{id:'story',label:'스토리'},{id:'challenge',label:'챌린지/도전'}],
     templates:{
@@ -140,7 +140,7 @@ const _i18n={
 <details class="faq-item"><summary>어떤 제목 패턴이 실제로 클릭률이 높나요?</summary><p>숫자 포함형("7가지 방법", "10분 만에")은 콘텐츠 범위를 구체적으로 예고해 신뢰도를 높이는 경향이 있습니다. 대괄호 활용형("[충격]", "[실화]", "(feat. OOO)")은 검색 결과에서 시각적으로 튀어 스캔 중 시선을 끄는 데 유리합니다. 의문형("왜 아무도 이걸 안 알려줄까?")은 호기심 격차(curiosity gap)를 만들어 클릭을 유도하지만, 과도하면 클릭베이트로 인식되어 이탈률이 올라갈 수 있으므로 실제 답을 주는 콘텐츠와 짝지어야 합니다.</p></details>
 <details class="faq-item"><summary>썸네일 문구와 제목이 겹치지 않게 하려면?</summary><p>제목과 썸네일 문구가 똑같은 문장이면 정보 중복으로 클릭 유인이 약해집니다. 역할을 나누는 것이 효과적입니다: 제목은 검색 키워드와 전체 맥락(SEO 중심), 썸네일은 짧고 강렬한 감정 트리거 한 단어(충격, 실화, 후회 등)로 분리하세요. 썸네일 문구는 <a href="ai-thumbnail-title-generator.html">썸네일 문구 템플릿 생성기</a>로 별도 생성해 제목과 겹치지 않는지 비교하는 것을 권장합니다.</p></details>`
   },
-  en:{h1Accent:'YouTube Title Generator',sub:'Enter topic and video type to instantly generate 10 high-CTR YouTube titles',backLink:'← All Tools',langBtn:'🌐 한국어',
+  en:{phTopic:'e.g. Stock investing basics',phChannel:'e.g. Stock market beginners',h1Accent:'YouTube Title Generator',sub:'Enter topic and video type to instantly generate 10 high-CTR YouTube titles',backLink:'← All Tools',langBtn:'🌐 한국어',
     lblTopic:'Video Topic / Keyword',lblChannel:'Channel / Audience Type',lblType:'Title Type',btnGen:'Generate Titles',copyBtn:'Copy',copied:'✓',
     types:[{id:'hook',label:'Hook/Shock'},{id:'howto',label:'How-To'},{id:'list',label:'Number/List'},{id:'story',label:'Story'},{id:'challenge',label:'Challenge'}],
     templates:{
@@ -210,14 +210,16 @@ function applyLang(){
   const t=_i18n[_lang];document.documentElement.lang=_lang;
   ['h1Accent','subEl','backLink','langBtn','lblTopic','lblChannel','lblType','btnGen'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id==='subEl'?'sub':id]||el.textContent;});
   document.getElementById('typeChips').innerHTML=t.types.map(tp=>`<span class="chip${_type===tp.id?' active':''}" onclick="setType('${tp.id}')">${tp.label}</span>`).join('');
-  document.getElementById('seoDiv').innerHTML=t.seoHtml;
+    var _el=document.getElementById('topic');if(_el&&t.phTopic!==undefined)_el.placeholder=t.phTopic;
+  var _el=document.getElementById('channel');if(_el&&t.phChannel!==undefined)_el.placeholder=t.phChannel;
+document.getElementById('seoDiv').innerHTML=t.seoHtml;
 }
 function setType(id){_type=id;document.querySelectorAll('.chip').forEach((c,i)=>c.classList.toggle('active',_i18n[_lang].types[i].id===id));}
 function charClass(n){return n<=70?'char-ok':n<=80?'char-warn':'char-bad';}
 function generate(){
   const t=_i18n[_lang];
-  const topic=document.getElementById('topic').value.trim()||'주제';
-  const channel=document.getElementById('channel').value.trim()||'시청자';
+  const topic=document.getElementById('topic').value.trim()||(_lang==='en'?'Topic':'주제');
+  const channel=document.getElementById('channel').value.trim()||(_lang==='en'?'Viewers':'시청자');
   const all=[];
   const order=[_type,...Object.keys(t.templates).filter(k=>k!==_type)];
   order.forEach(k=>{t.templates[k](topic,channel).forEach(s=>{if(!all.includes(s))all.push(s);});});

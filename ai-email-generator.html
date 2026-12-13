@@ -127,7 +127,7 @@ let _type='meeting';
 let _genSubject='';
 let _genBody='';
 const _i18n={
-  ko:{h1Accent:'이메일 생성기',sub:'상황에 맞는 전문적인 비즈니스 이메일을 자동으로 작성합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',pageTitle:'이메일 템플릿 생성기 | MODOO HUB',
+  ko:{phSender:'예: 김철수 / 마케팅 팀장',phRecipient:'예: 이영희 / 구매 담당자',phContext:'예: 다음 주 화요일 오후 2시 제품 데모 미팅 요청. 저희 솔루션이 귀사의 마케팅 자동화에 도움이 될 것으로 확신합니다.',h1Accent:'이메일 생성기',sub:'상황에 맞는 전문적인 비즈니스 이메일을 자동으로 작성합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',pageTitle:'이메일 템플릿 생성기 | MODOO HUB',
     lblSender:'발신자 이름 / 직책',lblRecipient:'수신자 이름 / 직책',lblTone:'이메일 톤',lblLang:'언어',lblContext:'핵심 내용 / 맥락',
     btnGen:'이메일 생성',btnClear:'초기화',btnCopy:'전체 복사',btnCopySubj:'제목 복사',copied:'✓ 복사됨',
     tones:{formal:'공식적',professional:'전문적',friendly:'친근한',urgent:'긴급'},
@@ -147,7 +147,7 @@ const _i18n={
 <details class="faq-item"><summary>이메일 제목은 어떻게 정해지나요?</summary><p>선택한 유형별로 미리 정해둔 고정 제목 문구가 그대로 사용됩니다. 같은 유형을 선택하면 핵심 내용이나 발신자를 바꿔도 제목 문구 자체는 항상 동일하므로, 구체적인 제목이 필요하다면 생성 후 직접 수정해야 합니다.</p></details>
 <details class="faq-item"><summary>생성된 이메일을 그대로 보내도 될까요?</summary><p>인사말과 마무리는 정해진 문장이고 본문은 사용자가 입력한 텍스트 그대로이므로, 발송 전에 받는 사람 이름이 placeholder로 남아있지 않은지, 핵심 내용이 실제 상황에 맞게 구체적으로 작성됐는지 다시 확인한 뒤 사용하는 것을 권장합니다.</p></details>`
   },
-  en:{h1Accent:'Email Generator',sub:'Auto-generate professional business emails for any situation',backLink:'← All Tools',langBtn:'🌐 한국어',pageTitle:'Email Template Generator | MODOO HUB',
+  en:{phSender:'e.g. John Smith / Marketing Manager',phRecipient:'e.g. Jane Lee / Procurement Manager',phContext:'e.g. Requesting a product demo meeting next Tuesday at 2 PM. I am confident our solution will help your marketing automation.',h1Accent:'Email Generator',sub:'Auto-generate professional business emails for any situation',backLink:'← All Tools',langBtn:'🌐 한국어',pageTitle:'Email Template Generator | MODOO HUB',
     lblSender:'Your Name / Title',lblRecipient:'Recipient Name / Title',lblTone:'Email Tone',lblLang:'Language',lblContext:'Key Content / Context',
     btnGen:'Generate Email',btnClear:'Reset',btnCopy:'Copy All',btnCopySubj:'Copy Subject',copied:'✓ Copied',
     tones:{formal:'Formal',professional:'Professional',friendly:'Friendly',urgent:'Urgent'},
@@ -220,19 +220,22 @@ function applyLang(){
   document.getElementById('typeGrid').innerHTML=t.types.map(tp=>
     `<button type="button" class="type-btn${_type===tp.id?' active':''}" onclick="setType('${tp.id}')">${tp.icon}<br>${tp.label}</button>`
   ).join('');
-  document.getElementById('seoDiv').innerHTML=t.seoHtml;
+    var _el=document.getElementById('sender');if(_el&&t.phSender!==undefined)_el.placeholder=t.phSender;
+  var _el=document.getElementById('recipient');if(_el&&t.phRecipient!==undefined)_el.placeholder=t.phRecipient;
+  var _el=document.getElementById('context');if(_el&&t.phContext!==undefined)_el.placeholder=t.phContext;
+document.getElementById('seoDiv').innerHTML=t.seoHtml;
 }
 function setType(id){_type=id;const t=_i18n[_lang];document.querySelectorAll('.type-btn').forEach((b,i)=>b.classList.toggle('active',t.types[i].id===id));}
 function generateEmail(){
   const t=_i18n[_lang];
-  const sender=document.getElementById('sender').value.trim()||'[발신자]';
-  const recipient=document.getElementById('recipient').value.trim()||'[수신자]';
+  const sender=document.getElementById('sender').value.trim()||(_lang==='en'?'[Sender]':'[발신자]');
+  const recipient=document.getElementById('recipient').value.trim()||(_lang==='en'?'[Recipient]':'[수신자]');
   const tone=document.getElementById('tone').value;
   const context=document.getElementById('context').value.trim();
-  const subj=t.defaultSubj[_type]||'이메일';
+  const subj=t.defaultSubj[_type]||(_lang==='en'?'Email':'이메일');
   const greeting=t.greetings[tone]||t.greetings.professional;
   const closing=t.closings[tone]||t.closings.professional;
-  const body=context||'[핵심 내용을 입력해 주세요]';
+  const body=context||(_lang==='en'?'[Please enter the key content]':'[핵심 내용을 입력해 주세요]');
   _genSubject=subj;
   _genBody=`${greeting}\n\n${body}\n\n${closing}\n${sender}`;
   document.getElementById('emailSubj').textContent=subj;

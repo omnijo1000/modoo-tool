@@ -70,7 +70,7 @@ textarea.ta:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
         <button class="btn-sec" id="clearBtn" onclick="clearAll()">Clear</button>
       </span>
     </div>
-    <label class="vh" for="outputArea">결과 Copy Clear</label><textarea class="ta" id="outputArea" readonly></textarea>
+    <label class="vh" for="outputArea" id="lblOutputVh">결과 Copy Clear</label><textarea class="ta" id="outputArea" readonly></textarea>
   </div>
   <div class="seo" id="seoDiv"><p style="font-size:13px;margin-bottom:16px;"><a href="guides/emoji-remover-digit-false-positive.html" style="color:var(--accent);">📖 숫자도 기술적으로는 이모지다? — Intl.Segmenter와 이모지 오탐 문제 가이드 보기</a></p><h2>이모지 제거기란?</h2><p>이 도구는 문자열을 단순히 한 글자(코드 포인트)씩 자르지 않고, Intl.Segmenter API로 사람이 실제로 인식하는 하나의 '글자 단위'(grapheme cluster)로 나눈 뒤, 각 단위가 유니코드 Emoji 속성을 가지고 있는지 정규식으로 검사해 제거합니다. 이 방식이 중요한 이유는 👨‍👩‍👧 같은 가족 이모지가 실제로는 남성, 여성, 여자아이 이모지 3개와 그 사이를 잇는 보이지 않는 ZWJ(Zero Width Joiner) 문자가 결합된 복합 문자열이기 때문입니다. 단순 코드 포인트 단위로 처리하면 이런 결합 이모지가 반쪽만 지워지거나 깨진 조각이 남는데, grapheme 단위 처리는 이런 결합 이모지 전체를 하나의 덩어리로 인식해 통째로 제거합니다. 크롤링한 SNS 데이터를 정제하거나, 이모지가 섞인 리뷰·댓글을 데이터베이스에 저장하기 전에 순수 텍스트만 추출할 때 활용됩니다.</p>
 <h2 class="seo-sub">자주 묻는 질문</h2>
@@ -87,7 +87,7 @@ textarea.ta:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
 const LANGS=['ko','en'];
 let _lang='ko';
 const _i18n={
-  ko:{pageTitle:'이모지 제거기 - 텍스트에서 이모지 삭제 | MODOO HUB',h1b:'제거기',sub:'텍스트에서 이모지를 한 번에 삭제·정리',backLink:'← 모두의 툴',langBtn:'🌐 EN',inputLabel:'텍스트 입력',lblSpace:'연속 공백 정리',lblTrim:'앞뒤 공백 제거',lblRemoved:'제거된 이모지',lblBefore:'변환 전',lblAfter:'변환 후',outputLabel:'결과',placeholder:'이모지가 포함된 텍스트를 입력하세요 🎉🚀❤️...',copied:'✓ 복사됨',
+  ko:{pageTitle:'이모지 제거기 - 텍스트에서 이모지 삭제 | MODOO HUB',h1b:'제거기',sub:'텍스트에서 이모지를 한 번에 삭제·정리',backLink:'← 모두의 툴',langBtn:'🌐 EN',inputLabel:'텍스트 입력',lblSpace:'연속 공백 정리',lblTrim:'앞뒤 공백 제거',lblRemoved:'제거된 이모지',lblBefore:'변환 전',lblAfter:'변환 후',outputLabel:'결과',outputVhLabel:'결과 Copy Clear',placeholder:'이모지가 포함된 텍스트를 입력하세요 🎉🚀❤️...',copied:'✓ 복사됨',
     seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/emoji-remover-digit-false-positive.html" style="color:var(--accent);">📖 숫자도 기술적으로는 이모지다? — Intl.Segmenter와 이모지 오탐 문제 가이드 보기</a></p><h2>이모지 제거기란?</h2><p>이 도구는 문자열을 단순히 한 글자(코드 포인트)씩 자르지 않고, Intl.Segmenter API로 사람이 실제로 인식하는 하나의 '글자 단위'(grapheme cluster)로 나눈 뒤, 각 단위가 유니코드 Emoji 속성을 가지고 있는지 정규식으로 검사해 제거합니다. 이 방식이 중요한 이유는 👨‍👩‍👧 같은 가족 이모지가 실제로는 남성, 여성, 여자아이 이모지 3개와 그 사이를 잇는 보이지 않는 ZWJ(Zero Width Joiner) 문자가 결합된 복합 문자열이기 때문입니다. 단순 코드 포인트 단위로 처리하면 이런 결합 이모지가 반쪽만 지워지거나 깨진 조각이 남는데, grapheme 단위 처리는 이런 결합 이모지 전체를 하나의 덩어리로 인식해 통째로 제거합니다. 크롤링한 SNS 데이터를 정제하거나, 이모지가 섞인 리뷰·댓글을 데이터베이스에 저장하기 전에 순수 텍스트만 추출할 때 활용됩니다.</p>
 <h2 class="seo-sub">자주 묻는 질문</h2>
 <details class="faq-item"><summary>이모지 제거 후 공백이 남나요?</summary><p>이모지를 제거하면 그 자리가 빈 문자열이 되므로 앞뒤 단어 사이에 공백이 겹쳐 남을 수 있습니다. '연속 공백 정리' 옵션을 켜면 정규식으로 2개 이상 연속된 공백을 하나로 합쳐 이 문제를 정리합니다.</p></details>
@@ -99,7 +99,7 @@ const _i18n={
 <details class="faq-item"><summary>원본 텍스트가 변경되나요?</summary><p>아니요. 입력창의 원본 텍스트는 전혀 수정되지 않고 그대로 남아 있으며, 이모지가 제거된 결과만 별도의 출력창에 새로 표시됩니다.</p></details>
 <details class="faq-item"><summary>ZWJ 복합 이모지도 제거되나요?</summary><p>네. 👨‍👩‍👧 같은 ZWJ로 결합된 복합 이모지는 여러 개의 유니코드 코드 포인트로 이루어져 있지만, Intl.Segmenter가 이를 사람이 보는 것과 동일하게 하나의 grapheme cluster로 인식하기 때문에 부분적으로 남지 않고 전체가 한 번에 제거됩니다.</p></details>`
   },
-  en:{pageTitle:'Emoji Remover - Delete Emoji from Text | MODOO HUB',h1b:'Remover',sub:'Remove all emoji from text in one click',backLink:'← All Tools',langBtn:'🌐 한국어',inputLabel:'Input Text',lblSpace:'Clean extra spaces',lblTrim:'Trim leading/trailing spaces',lblRemoved:'Removed emoji',lblBefore:'Before',lblAfter:'After',outputLabel:'Result',placeholder:'Enter text with emoji 🎉🚀❤️...',copied:'✓ Copied',
+  en:{pageTitle:'Emoji Remover - Delete Emoji from Text | MODOO HUB',h1b:'Remover',sub:'Remove all emoji from text in one click',backLink:'← All Tools',langBtn:'🌐 한국어',inputLabel:'Input Text',lblSpace:'Clean extra spaces',lblTrim:'Trim leading/trailing spaces',lblRemoved:'Removed emoji',lblBefore:'Before',lblAfter:'After',outputLabel:'Result',outputVhLabel:'Result',placeholder:'Enter text with emoji 🎉🚀❤️...',copied:'✓ Copied',
     seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/emoji-remover-digit-false-positive-en.html" style="color:var(--accent);">📖 Read the guide: Are Digits Technically Emoji? →</a></p><h2>Emoji Remover</h2><p>This tool doesn't slice the string one code point at a time — it uses the Intl.Segmenter API to split text into grapheme clusters (the units a human actually perceives as one "character"), then tests each cluster against the Unicode Emoji property to decide whether to remove it. This matters because a family emoji like 👨‍👩‍👧 is actually three separate emoji (man, woman, girl) joined by invisible Zero Width Joiner characters into one combined string. Processing code point by code point would strip only part of a compound emoji and leave broken fragments behind, but grapheme-based processing recognizes the whole combined sequence as one unit and removes it entirely. It's used for cleaning scraped social media data, or extracting plain text from emoji-laden reviews and comments before storing them in a database.</p>
 <h2 class="seo-sub">FAQ</h2>
 <details class="faq-item"><summary>Are spaces left after removing emoji?</summary><p>Removing an emoji leaves an empty string in its place, which can leave overlapping spaces between the words on either side. Turning on "Clean extra spaces" uses a regex to collapse any run of two or more spaces into one.</p></details>
@@ -145,7 +145,8 @@ function applyLang(){
   document.getElementById('inputLabel').textContent=t.inputLabel;document.getElementById('lblSpace').textContent=t.lblSpace;
   document.getElementById('lblTrim').textContent=t.lblTrim;document.getElementById('lblRemoved').textContent=t.lblRemoved;
   document.getElementById('lblBefore').textContent=t.lblBefore;document.getElementById('lblAfter').textContent=t.lblAfter;
-  document.getElementById('outputLabel').textContent=t.outputLabel;document.getElementById('inputArea').placeholder=t.placeholder;
+  document.getElementById('outputLabel').textContent=t.outputLabel;
+  var _ov=document.getElementById('lblOutputVh');if(_ov&&t.outputVhLabel!==undefined)_ov.textContent=t.outputVhLabel;document.getElementById('inputArea').placeholder=t.placeholder;
   document.getElementById('seoDiv').innerHTML=t.seoHtml;remove();
 }
 _lang=detectLang();applyLang();

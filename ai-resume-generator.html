@@ -112,7 +112,7 @@ const LANGS=['ko','en'];
 let _lang='ko';
 let _outText='';
 const _i18n={
-  ko:{h1Accent:'이력서 생성기',sub:'경력, 기술, 성과를 입력하면 전문 이력서 초안을 즉시 생성합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',
+  ko:{phName:'홍길동',phTarget:'예: 시니어 프론트엔드 개발자',phSkills:'예: React, TypeScript, Node.js, AWS',phHistory:'예: ABC테크 / 프론트엔드 개발자 / 2021-현재\n- 사용자 페이지 로딩 속도 40% 개선\n- 팀 5명 리딩, 애자일 개발 주도',phEdu:'예: 한국대학교 컴퓨터공학과 학사 졸업',expOpts:['신입 (0년)','1-2년','3-5년','6-10년','10년 이상'],h1Accent:'이력서 생성기',sub:'경력, 기술, 성과를 입력하면 전문 이력서 초안을 즉시 생성합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',
     lblName:'이름',lblTarget:'목표 직무 / 포지션',lblExp:'총 경력 (년)',lblSkills:'핵심 기술 스택 (쉼표 구분)',lblHistory:'주요 경력사항',lblEdu:'학력',lblLang2:'이력서 언어',
     btnGen:'이력서 생성',btnCopy:'복사',copied:'✓ 복사됨',placeholder:'이력서가 여기에 표시됩니다.',
     expLevels:{'0':'신입 / Entry Level','1':'Junior (1-2년)','3':'Mid-Level (3-5년)','6':'Senior (6-10년)','11':'Expert (10년+)'},
@@ -128,7 +128,7 @@ const _i18n={
 <details class="faq-item"><summary>이 도구가 입력한 문장을 다듬거나 재구성해주나요?</summary><p>프로필 요약의 고정 문장 한 줄을 제외하면, 나머지는 모두 사용자가 입력한 텍스트를 섹션 제목 아래 그대로 옮겨 붙이는 것뿐입니다. 문장 표현을 다듬거나 어색한 부분을 고쳐주는 기능은 없습니다.</p></details>
 <details class="faq-item"><summary>생성된 이력서를 그대로 제출해도 될까요?</summary><p>대부분의 내용이 입력한 텍스트 그대로이므로 오탈자나 표현은 직접 다시 확인해야 하며, 특히 비한국어 화면에서 생성했다면 프로필 요약 문장에 한국어가 섞여 있지 않은지 반드시 확인한 뒤 다시 작성해서 사용하는 것을 권장합니다.</p></details>`
   },
-  en:{h1Accent:'Resume Generator',sub:'Enter experience, skills, and achievements to instantly generate a professional resume',backLink:'← All Tools',langBtn:'🌐 한국어',
+  en:{phName:'John Smith',phTarget:'e.g. Senior Frontend Developer',phSkills:'e.g. React, TypeScript, Node.js, AWS',phHistory:'e.g. ABC Tech / Frontend Developer / 2021–Present\n- Improved user page load speed by 40%\n- Led a 5-person team using agile development',phEdu:'e.g. B.S. in Computer Science, Korea University',expOpts:['New grad (0 yrs)','1-2 years','3-5 years','6-10 years','10+ years'],h1Accent:'Resume Generator',sub:'Enter experience, skills, and achievements to instantly generate a professional resume',backLink:'← All Tools',langBtn:'🌐 한국어',
     lblName:'Full Name',lblTarget:'Target Role / Position',lblExp:'Years of Experience',lblSkills:'Key Skills (comma separated)',lblHistory:'Work Experience',lblEdu:'Education',lblLang2:'Resume Language',
     btnGen:'Generate Resume',btnCopy:'Copy',copied:'✓ Copied',placeholder:'Your resume will appear here.',
     expLevels:{'0':'Entry Level','1':'Junior (1-2 yrs)','3':'Mid-Level (3-5 yrs)','6':'Senior (6-10 yrs)','11':'Expert (10+ yrs)'},
@@ -182,13 +182,19 @@ function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length
 function applyLang(){
   const t=_i18n[_lang];document.documentElement.lang=_lang;document.title=t.h1Accent+' | MODOO HUB';
   ['h1Accent','subEl','backLink','langBtn','lblName','lblTarget','lblExp','lblSkills','lblHistory','lblEdu','lblLang2','btnGen','btnCopy'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id==='subEl'?'sub':id]||el.textContent;});
-  document.getElementById('seoDiv').innerHTML=t.seoHtml;
+    var _el=document.getElementById('name');if(_el&&t.phName!==undefined)_el.placeholder=t.phName;
+  var _el=document.getElementById('target');if(_el&&t.phTarget!==undefined)_el.placeholder=t.phTarget;
+  var _el=document.getElementById('skills');if(_el&&t.phSkills!==undefined)_el.placeholder=t.phSkills;
+  var _el=document.getElementById('history');if(_el&&t.phHistory!==undefined)_el.placeholder=t.phHistory;
+  var _el=document.getElementById('edu');if(_el&&t.phEdu!==undefined)_el.placeholder=t.phEdu;
+  var _sel=document.getElementById('exp');if(_sel&&t.expOpts)[..._sel.options].forEach((o,i)=>{if(t.expOpts[i]!==undefined)o.textContent=t.expOpts[i];});
+document.getElementById('seoDiv').innerHTML=t.seoHtml;
 }
 function generateResume(){
   const t=_i18n[_lang];
   const sec=t.sec;
-  const name=document.getElementById('name').value.trim()||'[이름]';
-  const targetRole=document.getElementById('target').value.trim()||'[직무]';
+  const name=document.getElementById('name').value.trim()||(_lang==='en'?'[Name]':'[이름]');
+  const targetRole=document.getElementById('target').value.trim()||(_lang==='en'?'[Role]':'[직무]');
   const expKey=document.getElementById('exp').value;
   const expLabel=t.expLevels[expKey];
   const skills=document.getElementById('skills').value.trim();
