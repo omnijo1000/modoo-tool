@@ -85,7 +85,7 @@
 const LANGS=['ko','en'];
 let _lang='ko',_buf=null,_origOrder=[],_order=[];
 const _i18n={
-  ko:{h1b:'페이지 순서 변경',sub:'PDF 페이지를 드래그하여 순서를 변경합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',pageTitle:'PDF 페이지 순서 변경 | MODOO HUB',dropTxt:'PDF 파일을 드래그하거나 클릭하여 선택',hintTxt:'드래그하여 순서를 변경하세요 · × 버튼으로 페이지 삭제',saveBtn:'💾 저장 후 다운로드',resetBtn:'↩ 초기화',msgOk:'✅ 완료! 다운로드가 시작됩니다.',msgErr:'❌ 오류가 발생했습니다.',
+  ko:{h1b:'페이지 순서 변경',sub:'PDF 페이지를 드래그하여 순서를 변경합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',pageTitle:'PDF 페이지 순서 변경 | MODOO HUB',dropTxt:'PDF 파일을 드래그하거나 클릭하여 선택',hintTxt:'드래그하여 순서를 변경하세요 · × 버튼으로 페이지 삭제',saveBtn:'💾 저장 후 다운로드',resetBtn:'↩ 초기화',msgOk:'✅ 완료! 다운로드가 시작됩니다.',msgErr:'❌ 오류가 발생했습니다.',msgLoadErr:'PDF 로드 오류',origLabel:'원본',
     seoHtml:`<h2>PDF 페이지 순서 변경</h2><p>PDF의 페이지 순서는 파일 내부의 페이지 트리(Page Tree) 배열 순서로 결정됩니다. 이 도구는 pdf-lib로 원본 PDF의 각 페이지를 개별 객체로 복사한 뒤, 사용자가 지정한 순서대로 새 PDF 문서를 재조립합니다. 스캔한 문서의 페이지가 뒤섞였거나, 계약서에서 특정 조항 페이지를 삭제해야 하거나, 여러 보고서를 합친 뒤 순서를 정리할 때 유용합니다. 페이지를 드래그해 위치를 바꾸거나 × 버튼으로 삭제한 뒤 저장하면, 텍스트·이미지 등 페이지 내용은 그대로 유지된 채 순서와 구성만 바뀐 새 PDF가 만들어집니다.</p>
 <h2 class="seo-sub">자주 묻는 질문</h2>
 <details class="faq-item"><summary>특정 페이지를 삭제할 수 있나요?</summary><p>네, 각 페이지 카드의 × 버튼을 클릭하면 해당 페이지가 목록에서 제거됩니다. 저장 버튼을 누르기 전까지는 실제 파일이 바뀌지 않으므로 여러 번 삭제·복구를 시도해봐도 안전합니다.</p></details>
@@ -97,7 +97,7 @@ const _i18n={
 <details class="faq-item"><summary>암호화된 PDF도 처리할 수 있나요?</summary><p>아니요. 열람 암호가 걸린 PDF는 pdf-lib가 파일을 열 수 없어 처리되지 않습니다. PDF 암호 해제 도구로 먼저 잠금을 풀어야 합니다.</p></details>
 <details class="faq-item"><summary>처리 속도는 어떤가요?</summary><p>페이지 개수와 각 페이지에 포함된 이미지 용량에 좌우됩니다. 텍스트 위주의 수십 페이지 문서는 1~2초 안에 끝나지만, 고해상도 이미지가 많은 PDF는 저장 시 수 초가 걸릴 수 있습니다.</p></details>`
   },
-  en:{h1b:'Reorder Pages',sub:'Drag and drop to reorder PDF pages',backLink:'← All Tools',langBtn:'🌐 한국어',pageTitle:'PDF Reorder Pages | MODOO HUB',dropTxt:'Drop PDF here or click to select',hintTxt:'Drag to reorder · × to delete a page',saveBtn:'💾 Save & Download',resetBtn:'↩ Reset',msgOk:'✅ Done! Download starting.',msgErr:'❌ Error occurred.',
+  en:{h1b:'Reorder Pages',sub:'Drag and drop to reorder PDF pages',backLink:'← All Tools',langBtn:'🌐 한국어',pageTitle:'PDF Reorder Pages | MODOO HUB',dropTxt:'Drop PDF here or click to select',hintTxt:'Drag to reorder · × to delete a page',saveBtn:'💾 Save & Download',resetBtn:'↩ Reset',msgOk:'✅ Done! Download starting.',msgErr:'❌ Error occurred.',msgLoadErr:'Failed to load PDF',origLabel:'Original',
     seoHtml:`<h2>PDF Page Reorder</h2><p>A PDF's page order is determined by the arrangement of its internal page tree. This tool uses pdf-lib to copy each page of the original PDF as an individual object, then reassembles a new PDF in whatever order you specify. It's useful when a scanned document's pages got shuffled, when you need to remove a specific clause page from a contract, or when you've merged several reports and need to clean up the order. Drag pages to reposition them or click × to delete one, then save — the text, images, and other content of each page stay untouched; only the order and composition change.</p>
 <h2 class="seo-sub">FAQ</h2>
 <details class="faq-item"><summary>Can I delete specific pages?</summary><p>Yes — click the × button on any page card to remove it from the list. Nothing changes in the actual file until you click Save, so it's safe to experiment with deleting and restoring pages.</p></details>
@@ -112,10 +112,15 @@ const _i18n={
 };
 function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
 function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+let _lastMsg='';let _lastErr='';
 function applyLang(){
   const t=_i18n[_lang];document.documentElement.lang=_lang;document.title=t.pageTitle;
   ['h1b','subEl','backLink','langBtn','dropTxt','hintTxt','saveBtn','resetBtn'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id==='subEl'?'sub':id]||el.textContent;});
   document.getElementById('seoDiv').innerHTML=t.seoHtml;
+  if(_order.length)renderCards();
+  const _me=document.getElementById('msgEl');
+  if(_me&&_lastMsg==='ok')_me.textContent=t.msgOk;
+  else if(_me&&_lastMsg==='err')_me.textContent=t.msgErr+(_lastErr?' '+_lastErr:'');
 }
 function ev(e,cls){e.preventDefault();document.getElementById('dropZone').className='drop-zone'+(cls==='drag'?' dragover':'');}
 function drop(e){e.preventDefault();document.getElementById('dropZone').className='drop-zone';const f=e.dataTransfer.files[0];if(f)loadFile(f);}
@@ -132,14 +137,14 @@ function loadFile(f){
       _origOrder=[...Array(n).keys()];_order=[..._origOrder];
       renderCards();
       document.getElementById('editorBox').style.display='block';
-    }catch(e){(window.toast||alert)('PDF 로드 오류');}
+    }catch(e){(window.toast||alert)(_i18n[_lang].msgLoadErr);}
   };fr.readAsArrayBuffer(f);
 }
 function renderCards(){
   const grid=document.getElementById('pagesGrid');grid.innerHTML='';
   _order.forEach((origIdx,pos)=>{
     const card=document.createElement('div');card.className='page-card';card.draggable=true;card.dataset.pos=pos;
-    card.innerHTML=`<span class="page-num">${pos+1}</span><span class="orig-num">원본 ${origIdx+1}</span><button class="del-btn" onclick="delPage(${pos})">×</button>`;
+    card.innerHTML=`<span class="page-num">${pos+1}</span><span class="orig-num">${_i18n[_lang].origLabel} ${origIdx+1}</span><button class="del-btn" onclick="delPage(${pos})">×</button>`;
     card.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',pos);card.classList.add('dragging');});
     card.addEventListener('dragend',()=>card.classList.remove('dragging'));
     card.addEventListener('dragover',e=>{e.preventDefault();card.classList.add('drag-over');});
@@ -169,8 +174,8 @@ async function savePdf(){
     const blob=new Blob([bytes],{type:'application/pdf'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);
     a.download=(_fname||'doc').replace('.pdf','')+'_reordered.pdf';a.click();
-    msgEl.className='msg ok';msgEl.textContent=t.msgOk;
-  }catch(e){msgEl.className='msg err';msgEl.textContent=t.msgErr+' '+e.message;}
+    msgEl.className='msg ok';msgEl.textContent=_i18n[_lang].msgOk;_lastMsg='ok';_lastErr='';
+  }catch(e){msgEl.className='msg err';msgEl.textContent=_i18n[_lang].msgErr+' '+e.message;_lastMsg='err';_lastErr=e.message;}
   btn.disabled=false;
 }
 _lang=detectLang();applyLang();

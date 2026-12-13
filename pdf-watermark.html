@@ -140,9 +140,14 @@ const _i18n={
 };
 function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
 function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+let _lastMsg='';let _lastErr='';
 function applyLang(){
   const t=_i18n[_lang];document.documentElement.lang=_lang;document.title=t.pageTitle;
   ['h1b','subEl','backLink','langBtn','dropTxt','lblWmText','lblColor','lblPos','warnKo','wmBtn'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id==='subEl'?'sub':id]||el.textContent;});
+  ['lblFontSize','lblOpacity','lblAngle'].forEach(id=>{const el=document.getElementById(id);if(el&&el.firstChild)el.firstChild.textContent=t[id];});
+  const _me=document.getElementById('msgEl');
+  if(_me&&_lastMsg==='ok')_me.textContent=t.msgOk;
+  else if(_me&&_lastMsg==='err')_me.textContent=t.msgErr+(_lastErr?' '+_lastErr:'');
   const sel=document.getElementById('position');const curVal=sel.value;
   sel.innerHTML='';
   const vals=['center','top-left','top-right','bottom-left','bottom-right'];
@@ -198,8 +203,8 @@ async function addWatermark(){
     const blob=new Blob([bytes],{type:'application/pdf'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);
     a.download=(_fname||'doc').replace('.pdf','')+'_watermarked.pdf';a.click();
-    msgEl.className='msg ok';msgEl.textContent=t.msgOk;
-  }catch(e){msgEl.className='msg err';msgEl.textContent=t.msgErr+' '+e.message;}
+    msgEl.className='msg ok';msgEl.textContent=t.msgOk;_lastMsg='ok';_lastErr='';
+  }catch(e){msgEl.className='msg err';msgEl.textContent=t.msgErr+' '+e.message;_lastMsg='err';_lastErr=e.message;}
   btn.disabled=false;
 }
 _lang=detectLang();applyLang();

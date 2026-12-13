@@ -144,6 +144,7 @@ const COUNTRY_FLAGS = {
 };
 
 let currentIp = '';
+let _lastData = null, _lastErrorKind = '';
 let ipHistory = JSON.parse(localStorage.getItem('ip_history') || '[]');
 
 function getFlag(code) { return COUNTRY_FLAGS[code] || '🌐'; }
@@ -200,6 +201,7 @@ async function fetchIpData(ip) {
 }
 
 function renderResult(data) {
+  _lastData = data; _lastErrorKind = '';
   currentIp = data.query;
   document.getElementById('displayIp').textContent = data.query;
   document.getElementById('flagEmoji').textContent = getFlag(data.countryCode);
@@ -242,18 +244,18 @@ async function lookup() {
   if (!raw) { lookupMyIp(); return; }
   if (!isValidIp(raw)) {
     const t = _i18n[currentLang] || _i18n.ko;
-    showError(t.errInvalid); return;
+    _lastErrorKind = 'invalid'; showError(t.errInvalid); return;
   }
   hideError(); showLoading(true);
   try {
     const data = await fetchIpData(raw);
     showLoading(false);
-    if (data.status === 'fail') { showError(data.message || 'Lookup failed'); return; }
+    if (data.status === 'fail') { _lastErrorKind = 'api'; showError(data.message || 'Lookup failed'); return; }
     renderResult(data);
   } catch(e) {
     showLoading(false);
     const t = _i18n[currentLang] || _i18n.ko;
-    showError(t.errNetwork);
+    _lastErrorKind = 'network'; showError(t.errNetwork);
   }
 }
 
@@ -263,13 +265,13 @@ async function lookupMyIp() {
   try {
     const data = await fetchIpData('');
     showLoading(false);
-    if (data.status === 'fail') { showError(data.message || 'Lookup failed'); return; }
+    if (data.status === 'fail') { _lastErrorKind = 'api'; showError(data.message || 'Lookup failed'); return; }
     document.getElementById('ipInput').value = data.query;
     renderResult(data);
   } catch(e) {
     showLoading(false);
     const t = _i18n[currentLang] || _i18n.ko;
-    showError(t.errNetwork);
+    _lastErrorKind = 'network'; showError(t.errNetwork);
   }
 }
 
@@ -365,6 +367,10 @@ function applyLang(l){
   const inp=document.getElementById('ipInput');
   if(inp)inp.placeholder=t.placeholder;
   document.getElementById('seoArea').innerHTML=t.seoHtml;
+  var _ed=document.getElementById('errorDiv');
+  if(_ed&&!_ed.classList.contains('hidden')&&_lastErrorKind==='invalid')_ed.textContent=t.errInvalid;
+  else if(_ed&&!_ed.classList.contains('hidden')&&_lastErrorKind==='network')_ed.textContent=t.errNetwork;
+  if(_lastData&&!document.getElementById('resultCard').classList.contains('hidden'))renderResult(_lastData);
 }
 function toggleLang(){
   const order=['ko','en'];

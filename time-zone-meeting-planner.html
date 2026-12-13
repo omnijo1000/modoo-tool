@@ -137,13 +137,17 @@ const _i18n={
 };
 
 let currentLang='ko';
+// Default participant names are the tool's own defaults (not user input):
+// translate them so the timeline rows don't stay Korean in EN mode.
+const DEFAULT_CITY_NAME={ko:{'Seoul':'서울','New York':'뉴욕'},en:{'서울':'Seoul','뉴욕':'New York'}};
+function displayName(p){const m=DEFAULT_CITY_NAME[currentLang];return (m&&m[p.name])||p.name;}
 let participants=[
   {name:'서울',zone:0},
   {name:'뉴욕',zone:8},
 ];
 
 function detectLang(){const p=new URLSearchParams(location.search).get('lang');if(p&&_i18n[p])return p;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=navigator.language||'';if(n.startsWith('zh'))return'en';if(n.startsWith('ja'))return'en';if(n.startsWith('ko'))return'ko';return'en';}
-function applyLang(l){const t=_i18n[l]||_i18n.ko;document.title=t.pageTitle;document.documentElement.lang=l;document.querySelectorAll('[data-i18n]').forEach(el=>{const v=t[el.dataset.i18n];if(v!==undefined)el.innerHTML=v;});document.getElementById('seoContent').innerHTML=t.seoHtml||'';renderParticipants();}
+function applyLang(l){const t=_i18n[l]||_i18n.ko;document.title=t.pageTitle;document.documentElement.lang=l;document.querySelectorAll('[data-i18n]').forEach(el=>{const v=t[el.dataset.i18n];if(v!==undefined)el.innerHTML=v;});document.getElementById('seoContent').innerHTML=t.seoHtml||'';renderParticipants();if(document.getElementById('resultCard')&&document.getElementById('resultCard').style.display!=='none')plan();}
 function toggleLang(){const order=['ko','en'];const next=order[(order.indexOf(currentLang)+1)%order.length];currentLang=next;localStorage.setItem('modoo_lang',next);const url=new URL(location.href);url.searchParams.set('lang',next);history.replaceState(null,'',url);applyLang(next);}
 currentLang=detectLang();
 document.addEventListener('DOMContentLoaded',()=>applyLang(currentLang));
@@ -161,7 +165,7 @@ function renderParticipants(){
     const row=document.createElement('div');
     row.className='participant-row';
     const nameInput=document.createElement('input');
-    nameInput.type='text';nameInput.value=p.name;nameInput.placeholder=t.namePlaceholder;nameInput.setAttribute('aria-label',(t.namePlaceholder||'Participant name')+' '+(i+1));
+    nameInput.type='text';nameInput.value=displayName(p);nameInput.placeholder=t.namePlaceholder;nameInput.setAttribute('aria-label',(t.namePlaceholder||'Participant name')+' '+(i+1));
     nameInput.oninput=e=>updateName(i,e.target.value);
     const zoneSelect=document.createElement('select');
     zoneSelect.setAttribute('aria-label',(t.zoneAria||'Time zone')+' '+(i+1));
@@ -223,7 +227,7 @@ function plan(){
     nameEl.className='tl-name';
     const zLabel=ZONES[p.zone].label;
     const zCity=zLabel.slice(0,zLabel.indexOf(' ('));
-    nameEl.textContent=(p.name||zCity)+' ('+zLabel.split('(')[1].replace(')','') + ')';
+    nameEl.textContent=(displayName(p)||zCity)+' ('+zLabel.split('(')[1].replace(')','') + ')';
     const blocks=document.createElement('div');
     blocks.className='tl-blocks';
     for(let utc=0;utc<24;utc++){

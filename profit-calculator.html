@@ -159,9 +159,20 @@ function applyLang(){
 }
 function initDefaults(){
   const d=DEFAULTS[_lang];
-  revFields=[{label:d.rev,val:''},{label:'',val:''}];
-  cogsFields=[{label:d.cogs,val:''}];
-  opexFields=[{label:d.opex1,val:''},{label:d.opex2,val:''}];
+  const od=DEFAULTS[_lang==='ko'?'en':'ko'];
+  function norm(fields,keys){
+    const out=fields.map((f,i)=>{
+      const k=keys[i];
+      let label=f.label;
+      if(k&&(label===''||label===od[k]))label=d[k];
+      return {label:label,val:f.val};
+    });
+    for(let i=out.length;i<keys.length;i++)out.push({label:keys[i]?d[keys[i]]:'',val:''});
+    return out;
+  }
+  revFields=norm(revFields,['rev','']);
+  cogsFields=norm(cogsFields,['cogs']);
+  opexFields=norm(opexFields,['opex1','opex2']);
   renderAll();
 }
 function renderGroup(fields,containerId,prefix){

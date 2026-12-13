@@ -81,7 +81,7 @@ html[lang="en"] .guide-links-en{display:block;}
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
 <script>
 const LANGS=['ko','en'];
-let _lang='ko';
+let _lang='ko',_metaDoc=null,_metaFile=null,_metaVer='';
 const _i18n={
   ko:{h1b:'메타데이터 뷰어',sub:'PDF 파일의 메타데이터를 확인합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',pageTitle:'PDF 메타데이터 뷰어 | MODOO HUB',dropTxt:'PDF 파일을 드래그하거나 클릭하여 선택',lblMeta:'메타데이터',empty:'(비어있음)',
     keys:{title:'제목',author:'저자',subject:'주제',keywords:'키워드',creator:'작성 프로그램',producer:'변환 프로그램',creationDate:'생성일',modificationDate:'수정일',pageCount:'페이지 수',fileSize:'파일 크기',pdfVersion:'PDF 버전'},
@@ -121,40 +121,47 @@ function applyLang(){
   const t=_i18n[_lang];document.documentElement.lang=_lang;document.title=t.pageTitle;
   ['h1b','subEl','backLink','langBtn','dropTxt','lblMeta'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id==='subEl'?'sub':id]||el.textContent;});
   document.getElementById('seoDiv').innerHTML=t.seoHtml;
+  if(_metaDoc)renderMeta();
 }
 function ev(e,cls){e.preventDefault();document.getElementById('dropZone').className='drop-zone'+' '+cls;}
 function drop(e){e.preventDefault();document.getElementById('dropZone').className='drop-zone';const f=e.dataTransfer.files[0];if(f)loadFile(f);}
 async function loadFile(f){
   if(!f||!f.name.endsWith('.pdf'))return;
-  const t=_i18n[_lang];
   const buf=await f.arrayBuffer();
   try{
     const {PDFDocument}=PDFLib;
     const pdfDoc=await PDFDocument.load(buf);
-    const rows=[
-      [t.keys.title,pdfDoc.getTitle()],
-      [t.keys.author,pdfDoc.getAuthor()],
-      [t.keys.subject,pdfDoc.getSubject()],
-      [t.keys.keywords,pdfDoc.getKeywords()],
-      [t.keys.creator,pdfDoc.getCreator()],
-      [t.keys.producer,pdfDoc.getProducer()],
-      [t.keys.creationDate,fmt(pdfDoc.getCreationDate())],
-      [t.keys.modificationDate,fmt(pdfDoc.getModificationDate())],
-      [t.keys.pageCount,pdfDoc.getPageCount()+''],
-      [t.keys.fileSize,fmtBytes(f.size)],
-      [t.keys.pdfVersion,pdfDoc.getPdfHeader()],
-    ];
-    const tbl=document.getElementById('metaTable');tbl.innerHTML='';
-    rows.forEach(([k,v])=>{
-      const tr=document.createElement('tr');
-      tr.innerHTML=`<td class="key">${escH(k)}</td><td class="val${!v?' empty':''}">${v?escH(v):t.empty}</td>`;
-      tbl.appendChild(tr);
-    });
+    _metaDoc=pdfDoc;_metaFile=f;_metaVer=pdfVer(buf);
+    renderMeta();
     document.getElementById('metaBox').style.display='block';
   }catch(e){(window.toast||alert)('Error: '+e.message);}
 }
+function renderMeta(){
+  if(!_metaDoc||!_metaFile)return;
+  const t=_i18n[_lang],pdfDoc=_metaDoc,f=_metaFile;
+  const rows=[
+    [t.keys.title,pdfDoc.getTitle()],
+    [t.keys.author,pdfDoc.getAuthor()],
+    [t.keys.subject,pdfDoc.getSubject()],
+    [t.keys.keywords,pdfDoc.getKeywords()],
+    [t.keys.creator,pdfDoc.getCreator()],
+    [t.keys.producer,pdfDoc.getProducer()],
+    [t.keys.creationDate,fmt(pdfDoc.getCreationDate())],
+    [t.keys.modificationDate,fmt(pdfDoc.getModificationDate())],
+    [t.keys.pageCount,pdfDoc.getPageCount()+''],
+    [t.keys.fileSize,fmtBytes(f.size)],
+    [t.keys.pdfVersion,_metaVer],
+  ];
+  const tbl=document.getElementById('metaTable');tbl.innerHTML='';
+  rows.forEach(([k,v])=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="key">${escH(k)}</td><td class="val${!v?' empty':''}">${v?escH(v):t.empty}</td>`;
+    tbl.appendChild(tr);
+  });
+}
+function pdfVer(buf){try{const h=new TextDecoder().decode(new Uint8Array(buf.slice(0,10)));const m=h.match(/%PDF-(\d+\.\d+)/);return m?m[1]:'';}catch(e){return '';}}
 function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
-function fmt(d){if(!d)return'';try{return d instanceof Date?d.toLocaleString():String(d);}catch(e){return String(d);}}
+function fmt(d){if(!d)return'';try{return d instanceof Date?d.toLocaleString(_lang==='ko'?'ko-KR':'en-US'):String(d);}catch(e){return String(d);}}
 function fmtBytes(b){return b>1048576?(b/1048576).toFixed(1)+' MB':Math.round(b/1024)+' KB';}
 _lang=detectLang();applyLang();
 </script>
