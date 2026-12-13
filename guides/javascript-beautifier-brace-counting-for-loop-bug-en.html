@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"Why a Brace-Counting JS Formatter Breaks for Loops","description":"Why lightweight JS formatters use character-by-character brace counting instead of an AST parser, and why that approach breaks for(;;) headers and regex literals — analyzed at the code level.","datePublished":"2026-08-25","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"Why a Brace-Counting JS Formatter Breaks for Loops","description":"Why lightweight JS formatters use character-by-character brace counting instead of an AST parser, and why that approach breaks for(;;) headers and regex literals — analyzed at the code level.","datePublished":"2026-08-25","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -71,7 +71,7 @@ code{background:var(--surface2);padding:1px 5px;border-radius:4px;font-family:'D
 <a href="#main" class="skip-link">Skip to content</a>
 <main id="main" tabindex="-1">
   <h1>Why a Brace-Counting JS Formatter Breaks for Loops</h1>
-  <p class="meta">Guide · Last verified Aug 25, 2026</p>
+  <p class="meta">Guide · Last verified Dec 14, 2026</p>
 
   <p>Most free JS formatters that run instantly in the browser don't actually "understand" code. A real tool like Prettier parses code into a syntax tree (AST) and re-emits from that tree, but a lightweight formatter just scans characters one at a time and decides where to break lines based on a handful of symbols. Here's why that difference exists and where it causes problems, verified against the actual code.</p>
 
@@ -95,7 +95,7 @@ code{background:var(--surface2);padding:1px 5px;border-radius:4px;font-family:'D
   <p>This isn't syntactically wrong (JS allows a line break after a semicolon), but it breaks the readability convention that a for-loop header should stay on one line. The more complex the header — say, a function call mixed into the condition — the worse the readability cost gets.</p>
 
   <h2>4. Another trap: regex literals</h2>
-  <p>An even more dangerous case is regular expressions. <code>inStr()</code> is only designed to recognize quotes (<code>'</code>, <code>"</code>, backtick), so a slash-delimited regex literal like <code>/\{[0-9]+\}/</code> gets no protection at all. In that case, the <code>{</code> and <code>}</code> inside the regex are mistaken for a code block's opening/closing braces, and the depth counter increments or decrements incorrectly — which can cascade into misindented output for all the real code that follows. This asymmetry — strings are safe, regexes are not — is the tool's biggest limitation.</p>
+  <p>An even more dangerous case is regular expressions. <code>inStr()</code> is only designed to recognize quotes (<code>'</code>, <code>"</code>, backtick), so a slash-delimited regex literal like <code>/\{[0-9]+\}/</code> gets no protection at all. In that case, the <code>{</code> and <code>}</code> inside the regex are mistaken for a code block's opening/closing braces, and the depth counter increments or decrements incorrectly — and because newlines are inserted at those braces, the regex literal itself gets split across lines, which can make the output syntactically invalid. This asymmetry — strings are safe, regexes are not — is the tool's biggest limitation.</p>
 
   <h2>5. So when is it safe to use, and when is it risky?</h2>
   <p>For quickly skimming short, simple function- or object-heavy code, this approach is plenty practical. But when cleaning up algorithm-heavy code full of for loops, or validation logic mixed with regular expressions, don't trust the result blindly — check it by eye. If you're reversing minification, the <a href="../json-minifier.html?lang=en">JSON Minifier</a> and <a href="../css-beautifier.html?lang=en">CSS Beautifier</a> use a similar character-counting structure, so the same caution applies there. If you want to validate a regex pattern itself ahead of time, we'd recommend testing it separately with the <a href="../regex-generator.html?lang=en">Regex Generator</a>.</p>

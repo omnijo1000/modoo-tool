@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"이미지 대표색, 평균값이 아니라 클러스터링을 쓰는 이유","description":"이미지 대표 색상을 단순 평균이 아니라 K-means 클러스터링으로 뽑아야 하는 이유를 픽셀 데이터 예시로 설명합니다. 빨강+파랑이 보라색으로 뭉개지는 평균의 함정과 실제 도구 코드 검증.","datePublished":"2026-08-20","dateModified":"2026-08-20","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"이미지 대표색, 평균값이 아니라 클러스터링을 쓰는 이유","description":"이미지 대표 색상을 단순 평균이 아니라 K-means 클러스터링으로 뽑아야 하는 이유를 픽셀 데이터 예시로 설명합니다. 빨강+파랑이 보라색으로 뭉개지는 평균의 함정과 실제 도구 코드 검증.","datePublished":"2026-08-20","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -70,12 +70,12 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
   <h1>이미지 대표색, 평균값이 아니라 클러스터링을 쓰는 이유</h1>
-  <p class="meta">가이드 · 2026-08-20 최종 확인</p>
+  <p class="meta">가이드 · 2026-12-14 최종 확인</p>
 
   <p>이미지에서 "대표 색상"을 뽑는다고 하면 가장 먼저 떠오르는 방법은 모든 픽셀의 RGB 값을 더해서 평균 내는 것입니다. 구현도 가장 간단합니다. 하지만 이 방식은 실제로 이미지에 존재하지 않는 색을 대표색으로 뽑아버리는 근본적인 결함이 있습니다. 모두의 툴의 <a href="../image-color-extractor.html">이미지 색상 추출기</a>는 이 문제를 피하기 위해 단순 평균이 아니라 K-means와 유사한 클러스터링(군집화) 알고리즘을 실제로 코드에서 사용하고 있으며, 이 가이드는 그 이유와 구현 방식을 검증한 내용입니다.</p>
 
   <h2>1. 단순 평균의 함정: 없는 색이 만들어진다</h2>
-  <p>이미지의 절반이 순수한 빨강(255,0,0), 나머지 절반이 순수한 파랑(0,0,255)이라고 가정하면, 모든 픽셀 RGB를 산술 평균한 값은 (127,127,127) 근처, 즉 회색에 가까운 보라색이 됩니다. 그런데 이 이미지에는 애초에 보라색 픽셀이 단 하나도 없습니다. 대비되는 두 색이 절반씩 섞인 이미지일수록 평균값은 실제 이미지 어디에도 존재하지 않는 색을 대표색으로 만들어내며, 색상 수를 하나만 뽑는 방식(단순 평균)은 이 문제를 구조적으로 피할 수 없습니다.</p>
+  <p>이미지의 절반이 순수한 빨강(255,0,0), 나머지 절반이 순수한 파랑(0,0,255)이라고 가정하면, 모든 픽셀 RGB를 산술 평균한 값은 (128,0,128) 근처, 즉 보라색이 됩니다. 그런데 이 이미지에는 애초에 보라색 픽셀이 단 하나도 없습니다. 대비되는 두 색이 절반씩 섞인 이미지일수록 평균값은 실제 이미지 어디에도 존재하지 않는 색을 대표색으로 만들어내며, 색상 수를 하나만 뽑는 방식(단순 평균)은 이 문제를 구조적으로 피할 수 없습니다.</p>
 
   <h2>2. 클러스터링은 왜 이 문제를 피하는가</h2>
   <p>클러스터링은 픽셀 전체를 하나로 뭉치지 않고, 비슷한 색끼리 여러 그룹(군집)으로 나눈 뒤 각 군집의 중심값을 대표색으로 삼습니다. 앞의 빨강+파랑 예시라면 빨강 픽셀들이 하나의 군집, 파랑 픽셀들이 또 다른 군집으로 분리되어, 팔레트에는 실제 이미지에 존재하는 빨강과 파랑이 각각 그대로 나타납니다. 존재하지 않는 색이 섞여 나올 여지 자체가 없는 구조입니다.</p>
@@ -91,7 +91,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   </div>
   <table>
     <tr><th>방식</th><th>대표색 결과</th><th>실제 이미지와 일치?</th></tr>
-    <tr><td>단순 평균 (전체 픽셀 산술평균)</td><td>회색빛 보라 (127,127,127)</td><td>불일치 — 이미지에 없는 색</td></tr>
+    <tr><td>단순 평균 (전체 픽셀 산술평균)</td><td>보라 (128,0,128)</td><td>불일치 — 이미지에 없는 색</td></tr>
     <tr><td>K-means 클러스터링 (2개 군집)</td><td>빨강(255,0,0) 50%, 파랑(0,0,255) 50%</td><td>일치 — 실제 존재하는 색 그대로</td></tr>
   </table>
 

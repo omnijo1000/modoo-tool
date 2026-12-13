@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"JSONPath 완전정리 — 이 도구가 [0:2] 슬라이싱을 지원하지 않는 이유","description":"JSONPath 기본 문법부터 슬라이싱·필터 표현식까지 정리하고, 이 도구가 실제로 지원하는 문법과 [0:2] 같은 슬라이스가 왜 조용히 index 0으로 오해석되는지 설명합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"JSONPath 완전정리 — 이 도구가 [0:2] 슬라이싱을 지원하지 않는 이유","description":"JSONPath 기본 문법부터 슬라이싱·필터 표현식까지 정리하고, 이 도구가 실제로 지원하는 문법과 [0:2] 같은 슬라이스가 왜 조용히 index 0으로 오해석되는지 설명합니다.","datePublished":"2026-08-19","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -74,7 +74,7 @@ details p{margin-top:8px;margin-bottom:0;}
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
   <h1>JSONPath 완전정리 — 이 도구가 [0:2] 슬라이싱을 지원하지 않는 이유</h1>
-  <p class="meta">가이드 · 2026-08-19 최종 확인</p>
+  <p class="meta">가이드 · 2026-12-14 최종 확인</p>
 
   <p>JSONPath는 XML의 XPath에 해당하는 JSON용 쿼리 언어입니다. 2007년 Stefan Goessner가 처음 제안한 뒤 오랫동안 "느슨한 표준"으로 여러 언어에서 조금씩 다르게 구현되다가, 2024년에야 RFC 9535로 정식 표준화됐습니다. 이 느슨함 때문에 구현체마다 지원 범위가 제각각인데, 이 가이드는 표준 문법 전체를 정리하면서 이 도구가 정확히 어디까지 지원하는지 실제 소스 코드를 기준으로 밝힙니다.</p>
 
@@ -101,17 +101,18 @@ details p{margin-top:8px;margin-bottom:0;}
 
   <h2>4. 이 도구에서 지원 안 되는 나머지 고급 문법</h2>
   <ul>
-    <li><strong>슬라이싱</strong> <code>[start:end:step]</code> — 위에서 설명한 대로 index 0으로 오해석됨.</li>
-    <li><strong>다중 인덱스</strong> <code>[0,2,4]</code> 같은 콤마로 구분된 여러 인덱스 동시 선택 — 파서가 콤마를 숫자 파싱 실패로 처리해 빈 결과를 반환합니다.</li>
-    <li><strong>스크립트 표현식</strong> <code>[(@.length-1)]</code> 같은 JS 표현식 평가 — 지원하지 않습니다.</li>
+    <li><strong>슬라이싱</strong> <code>[start:end:step]</code> — 위에서 설명한 대로 시작 인덱스 하나로 오해석됨(예: <code>[1:3]</code>은 인덱스 1).</li>
+    <li><strong>다중 인덱스</strong> <code>[0,2,4]</code> 같은 콤마로 구분된 여러 인덱스 동시 선택 — <code>parseInt("0,2,4")</code>가 콤마 앞에서 멈춰 0을 반환하므로, 빈 결과가 아니라 첫 번째 인덱스(0) 요소 하나만 조용히 반환합니다.</li>
+    <li><strong>따옴표 키 접근</strong> <code>['key']</code> — 지원하지 않습니다. <code>parseInt("'key'")</code>가 NaN이라 현재 결과가 그대로 유지되어, 의도와 다른 값이 나올 수 있습니다. 자식 접근은 <code>.key</code> 형태만 쓰세요.</li>
+     <li><strong>스크립트 표현식</strong> <code>[(@.length-1)]</code> 같은 JS 표현식 평가 — 지원하지 않습니다.</li>
   </ul>
 
   <h2>5. 실무 가이드: 이 도구로 안전하게 쓰는 법</h2>
-  <p>이 도구에서 확실히 신뢰할 수 있는 문법은 <code>$</code>, <code>.</code>/<code>[]</code> 자식 접근, <code>..</code> 재귀 하강, <code>*</code> 와일드카드, 단일 정수 인덱스(양수·음수), <code>[?(@.key op val)]</code> 필터 여섯 가지입니다. 슬라이싱이나 다중 인덱스, 복잡한 표현식이 필요하다면 이 도구 대신 실제 코드에서 <code>jsonpath-plus</code>(JS) 같은 완전한 라이브러리를 쓰는 것이 안전합니다. 특히 콜론(<code>:</code>)이 들어간 대괄호 표현식은 이 도구에 절대 입력하지 말고, 필요하면 인덱스를 하나씩 나눠서 여러 번 조회하세요.</p>
+  <p>이 도구에서 확실히 신뢰할 수 있는 문법은 <code>$</code>, <code>.</code> 자식 접근(<code>['key']</code> 형태는 미지원), <code>..</code> 재귀 하강, <code>*</code> 와일드카드, 단일 정수 인덱스(양수·음수), <code>[?(@.key op val)]</code> 필터 여섯 가지입니다. 슬라이싱이나 다중 인덱스, 복잡한 표현식이 필요하다면 이 도구 대신 실제 코드에서 <code>jsonpath-plus</code>(JS) 같은 완전한 라이브러리를 쓰는 것이 안전합니다. 특히 콜론(<code>:</code>)이 들어간 대괄호 표현식은 이 도구에 절대 입력하지 말고, 필요하면 인덱스를 하나씩 나눠서 여러 번 조회하세요.</p>
 
   <h2>자주 묻는 질문</h2>
   <details><summary>Q. [0:2]를 입력하면 에러가 뜨나요?</summary><p>A. 아니요. 에러 없이 조용히 인덱스 0번 요소 하나만 반환합니다. 슬라이싱을 시도했는데 결과가 1개만 나온다면 이 오해석 때문일 가능성이 높습니다.</p></details>
-  <details><summary>Q. 필터 표현식에서 문자열 비교도 되나요?</summary><p>A. 정규식 파서가 <code>@.key op val</code>에서 val 부분을 <code>(.+)</code>로 그대로 캡처한 뒤 비교하므로, 숫자든 문자열이든 값 자체는 넣을 수 있습니다. 다만 따옴표 처리나 논리 연산자(&&, ||) 결합은 지원하지 않습니다.</p></details>
+  <details><summary>Q. 필터 표현식에서 문자열 비교도 되나요?</summary><p>A. 정규식 파서가 <code>@.key op val</code>에서 val 부분을 <code>(.+)</code>로 그대로 캡처한 뒤 비교하므로, 숫자든 문자열이든 값 자체는 넣을 수 있습니다. 따옴표로 감싼 문자열 값은 코드가 JSON 파싱 또는 양끝 따옴표 제거로 처리하므로 비교할 수 있지만, 논리 연산자(&&, ||) 결합은 지원하지 않습니다.</p></details>
   <details><summary>Q. RFC 9535 표준을 완전히 준수하나요?</summary><p>A. 아닙니다. 이 도구는 자체 구현한 경량 파서로, RFC 9535가 정의하는 슬라이싱·다중 선택자·함수 확장 등 고급 기능은 지원하지 않습니다. 기본적인 자식/재귀/와일드카드/인덱스/필터만 지원합니다.</p></details>
   <details><summary>Q. JSONPath와 JMESPath는 같은 건가요?</summary><p>A. 다릅니다. JSONPath는 XPath 스타일 경로 표기를 따르고 폭넓게 쓰이지만 표준화가 늦었고, JMESPath는 AWS CLI가 채택한 더 엄격한 스펙의 쿼리 언어입니다. 문법 자체가 서로 호환되지 않습니다.</p></details>
 

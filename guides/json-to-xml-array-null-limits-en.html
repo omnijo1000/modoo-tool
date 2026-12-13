@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"The Real Limits of JSON→XML Conversion — Where Arrays, Nulls, and Types Break","description":"Why arrays, null, and numeric types don't survive a JSON-to-XML round trip intact — a look at the structural gaps in XML and how converters paper over them.","datePublished":"2026-08-19","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"The Real Limits of JSON→XML Conversion — Where Arrays, Nulls, and Types Break","description":"Why arrays, null, and numeric types don't survive a JSON-to-XML round trip intact — a look at the structural gaps in XML and how converters paper over them.","datePublished":"2026-08-19","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -74,7 +74,7 @@ details p{margin-top:8px;margin-bottom:0;}
 <a href="#main" class="skip-link">Skip to content</a>
 <main id="main" tabindex="-1">
   <h1>The Real Limits of JSON→XML Conversion — Where Arrays, Nulls, and Types Break</h1>
-  <p class="meta">Guide · Last verified Aug 19, 2026</p>
+  <p class="meta">Guide · Last verified Dec 14, 2026</p>
 
   <p>JSON and XML both represent data as a tree, so it's tempting to assume you can move freely between them. In practice, converting one to the other runs into several spots where it's genuinely unclear how to represent the data. Arrays, null, numeric/boolean types, and the concept of attributes are all things JSON has clear rules for but XML has no standard syntax for — so every JSON→XML converter has to invent its own convention. This guide walks through exactly what those conventions are, and why converting XML back to JSON never fully restores the original information.</p>
 
@@ -84,7 +84,7 @@ details p{margin-top:8px;margin-bottom:0;}
   <h2>2. Null: the self-closing empty tag convention</h2>
   <p>JSON's <code>null</code> is a distinct type meaning "explicitly no value." XML has no standard type for this, so converters typically use one of two conventions. One is a <strong>self-closing empty tag</strong> like <code>&lt;email/&gt;</code>, ended with a closing slash; the other, more sophisticated, is XML Schema's <code>xsi:nil="true"</code> attribute. Most simple browser-based converters go with the former. The catch is that the same <code>&lt;email/&gt;</code> gives you no way to tell, from the XML alone, whether it meant "this was null" or "this was an empty string (<code>""</code>)." In JSON, <code>null</code> and <code>""</code> are clearly distinct values, but once they've been through XML and back, both collapse into the same empty tag, and there's no way to recover which one it originally was.</p>
   <div class="box">
-    <strong>Example</strong>: Both <code>{"email": null}</code> and <code>{"email": ""}</code> convert to <code>&lt;email/&gt;</code>. Looking at the XML alone, you can never tell whether the original JSON had null or an empty string.
+    <strong>Example</strong>: <code>{"email": null}</code> converts to <code>&lt;email/&gt;</code> and <code>{"email": ""}</code> to <code>&lt;email&gt;&lt;/email&gt;</code> — but to an XML parser both are the same empty element, so you can never tell whether the original JSON had null or an empty string.
   </div>
 
   <h2>3. Numbers and booleans: everything flattens to text</h2>
