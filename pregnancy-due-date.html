@@ -112,7 +112,7 @@ html[lang="ko"] .guide-links{display:block;}
         <div class="gauge-zone" style="left:67.5%; width:32.5%; background:var(--warn);"></div>
         <div class="gauge-marker" id="rGaugeMarker" style="left:0%"></div>
       </div>
-      <div class="gauge-ticks"><span>0주</span><span>13주</span><span>27주</span><span>40주</span></div>
+      <div class="gauge-ticks"><span data-i18n="tick0">0주</span><span data-i18n="tick13">13주</span><span data-i18n="tick27">27주</span><span data-i18n="tick40">40주</span></div>
     </div>
 
     <div class="cal-grid" style="grid-template-columns:1fr 1fr 1fr; margin-top:16px;">
@@ -146,6 +146,7 @@ const _i18n = {
     dows:['일','월','화','수','목','금','토'],
     trim1:'1분기', trim2:'2분기', trim3:'3분기',
     weekUnit:'주',dayUnit:'일',
+    tick0:'0주',tick13:'13주',tick27:'27주',tick40:'40주',
     milestones:[
       {w:4,label:'임신 확인 가능 (혈액 HCG)'},
       {w:6,label:'심장 박동 초음파 확인'},
@@ -178,6 +179,7 @@ const _i18n = {
     dows:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
     trim1:'1st Trimester', trim2:'2nd Trimester', trim3:'3rd Trimester',
     weekUnit:'wks', dayUnit:'d',
+    tick0:'0 wks',tick13:'13 wks',tick27:'27 wks',tick40:'40 wks',
     milestones:[
       {w:4,label:'Pregnancy detectable (HCG blood test)'},
       {w:6,label:'Heartbeat visible on ultrasound'},
@@ -200,10 +202,10 @@ let _lang='ko', _mode=0, _ivfDays=5;
 const LANGS=['ko','en'];
 function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=navigator.language?.slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
 function cycleLang(){const idx=LANGS.indexOf(_lang);_lang=LANGS[(idx+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const url=new URL(location.href);url.searchParams.set('lang',_lang);history.replaceState({},'',url);applyLang();}
-function applyLang(){const t=_i18n[_lang];document.documentElement.lang=_lang;document.getElementById('langBtn').textContent=t.langBtn;document.getElementById('backBtn').innerHTML=t.backBtn;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(t[k]!==undefined)el.innerHTML=t[k];});}
+function applyLang(){const t=_i18n[_lang];document.documentElement.lang=_lang;document.getElementById('langBtn').textContent=t.langBtn;document.getElementById('backBtn').innerHTML=t.backBtn;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(t[k]!==undefined)el.innerHTML=t[k];});if(document.getElementById('result').style.display==='block')calc();}
 function setMode(m){_mode=m;[0,1,2].forEach(i=>{document.getElementById('sec'+i).style.display=i===m?'':'none';document.getElementById('mBtn'+i).classList.toggle('on',i===m);});document.getElementById('result').style.display='none';}
 function setIvf(d){_ivfDays=d;document.getElementById('ivf3').classList.toggle('on',d===3);document.getElementById('ivf5').classList.toggle('on',d===5);}
-function fmtDate(d){return d.getFullYear()+'.'+(d.getMonth()+1).toString().padStart(2,'0')+'.'+d.getDate().toString().padStart(2,'0');}
+function fmtDate(d){if(_lang==='en')return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});return d.getFullYear()+'.'+(d.getMonth()+1).toString().padStart(2,'0')+'.'+d.getDate().toString().padStart(2,'0');}
 function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
 function parseLocalDate(str){const[y,m,d]=str.split('-').map(Number);return new Date(y,m-1,d);}
 function toLocalDateStr(d){const y=d.getFullYear();const m=String(d.getMonth()+1).padStart(2,'0');const dd=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${dd}`;}
