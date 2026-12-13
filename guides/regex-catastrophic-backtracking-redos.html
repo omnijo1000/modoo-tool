@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"정규식 그리디 vs 레이지 매칭과 ReDoS(재앙적 백트래킹) 완전정리","description":"정규식의 +, * 정량자가 왜 기본적으로 그리디하게 동작하는지, 중첩된 정량자가 왜 지수적으로 느려지는 재앙적 백트래킹(ReDoS)을 유발하는지를 실제 예시와 함께 정리합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"정규식 그리디 vs 레이지 매칭과 ReDoS(재앙적 백트래킹) 완전정리","description":"정규식의 +, * 정량자가 왜 기본적으로 그리디하게 동작하는지, 중첩된 정량자가 왜 지수적으로 느려지는 재앙적 백트래킹(ReDoS)을 유발하는지를 실제 예시와 함께 정리합니다.","datePublished":"2026-08-19","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -86,7 +86,7 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
   <h1>정규식 그리디 vs 레이지 매칭과 ReDoS(재앙적 백트래킹) 완전정리</h1>
-  <p class="meta">가이드 · 2026-08-19 최종 확인</p>
+  <p class="meta">가이드 · 2026-12-14 최종 확인</p>
 
   <p>정규식에서 <code>+</code>, <code>*</code> 같은 정량자를 쓰다 보면 어느 순간 브라우저 탭이나 서버 프로세스가 그대로 멈춰버리는 경험을 할 수 있습니다. 특히 사용자 입력을 검증하는 정규식에서 이런 일이 벌어지면 단순한 버그를 넘어 서비스 거부(DoS) 공격의 통로가 됩니다. 이 가이드에서는 그 원인이 되는 그리디·레이지 매칭의 동작 방식과, 중첩된 정량자가 왜 지수적으로 느려지는 "재앙적 백트래킹(catastrophic backtracking)"을 일으키는지를 실제 예시로 풀어봅니다.</p>
 
@@ -97,7 +97,7 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
   <p>문제는 정량자 하나가 아니라 <strong>정량자 안에 또 정량자가 들어간 구조</strong>, 즉 <code>(a+)+</code>나 <code>(a|aa)+</code> 같은 패턴입니다. 이런 패턴은 같은 문자열 구간을 서로 다른 방식으로 여러 번 나눠 담아도 결과가 똑같아지는 경우가 생깁니다. <code>(a+)+</code>로 <code>aaaa</code>를 매칭한다고 하면, 안쪽 그룹이 <code>aaaa</code> 전체를 한 번에 담을 수도 있고, <code>aaa</code>+<code>a</code>로 나눠 두 번 돌 수도 있고, <code>aa</code>+<code>aa</code>, <code>a</code>+<code>a</code>+<code>a</code>+<code>a</code> 등 문자를 그룹으로 쪼개는 모든 조합이 다 유효합니다. n개의 a를 나누는 조합의 수는 대략 2의 (n-1)제곱에 비례해서 늘어납니다. 매칭이 성공하는 입력이라면 엔진이 조합 하나를 찾자마자 멈추므로 큰 문제가 없지만, 문자열 끝에 <code>!</code> 하나처럼 절대 매칭될 수 없는 문자를 붙여 놓으면 이야기가 달라집니다. 엔진은 성공할 조합이 하나도 없다는 걸 확인하기 위해 가능한 모든 나눔 방식을 백트래킹으로 전부 시도해야 하고, 이게 바로 "재앙적 백트래킹"입니다.</p>
 
   <div class="box">
-    <strong>실제 예시</strong>: 정규식 <code>/(a+)+$/</code>에 <code>a</code>를 50개 이어 붙이고 매칭이 절대 불가능하도록 마지막에 느낌표를 하나 붙인 문자열, 즉<br><code>"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!"</code>를 넣어 테스트해 보면, 짧은 자리수(10~15개)에서는 순식간에 "매칭 없음"이 뜨지만 <code>a</code>의 개수가 30개, 40개, 50개로 늘어날 때마다 처리 시간이 눈에 띄게 배로 늘어나는 것을 체감할 수 있습니다. <code>$</code>는 문자열 끝에서만 매칭되는데 끝에 <code>!</code>가 있어 애초에 성공할 수 없는 패턴이므로, 엔진은 <code>a+</code>를 나누는 모든 조합을 다 시도해 본 뒤에야 실패를 확정합니다. a가 50개면 대략 2의 49제곱에 가까운 경로를 확인해야 해서, 실제 서버라면 이 요청 하나가 CPU 코어 하나를 사실상 영구적으로 붙잡아 둡니다.
+    <strong>실제 예시</strong>: 정규식 <code>/(a+)+$/</code>에 <code>a</code>를 50개 이어 붙이고 매칭이 절대 불가능하도록 마지막에 느낌표를 하나 붙인 문자열, 즉<br><code>"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!"</code>를 넣어 테스트해 보면, 짧은 자리수(10~15개)에서는 순식간에 "매칭 없음"이 뜨지만 <code>a</code>의 개수가 30개, 40개, 50개로 늘어날 때마다 처리 시간이 눈에 띄게 배로 늘어나는 것을 체감할 수 있습니다. <code>$</code>는 문자열 끝에서만 매칭되는데 끝에 <code>!</code>가 있어 애초에 성공할 수 없는 패턴이므로, 엔진은 <code>a+</code>를 나누는 모든 조합을 다 시도해 본 뒤에야 실패를 확정합니다. a가 50개면 대략 2의 49제곱에 가까운 경로를 확인해야 해서, 실제 서버라면 이 요청 하나가 CPU 코어 하나를 사실상 영구적으로 붙잡아 둡니다.
   </div>
 
   <h2>3. 실무에서 이걸 피하는 방법</h2>

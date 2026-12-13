@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"SQL Minifier Truncates Queries When -- Appears Inside a String","description":"If a string literal in a SQL minifier happens to contain --, the query gets silently cut off. We reproduce the processing-order bug at the code level and analyze why it happens.","datePublished":"2026-08-24","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"SQL Minifier Truncates Queries When -- Appears Inside a String","description":"If a string literal in a SQL minifier happens to contain --, the query gets silently cut off. We reproduce the processing-order bug at the code level and analyze why it happens.","datePublished":"2026-08-24","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -71,7 +71,7 @@ code{background:var(--surface2);padding:2px 5px;border-radius:4px;font-family:'D
 <a href="#main" class="skip-link">Skip to content</a>
 <main id="main" tabindex="-1">
   <h1>SQL Minifier Truncates Queries When -- Appears Inside a String</h1>
-  <p class="meta">Guide · Last verified Aug 24, 2026</p>
+  <p class="meta">Guide · Last verified Dec 14, 2026</p>
 
   <p>A tool that compresses SQL into one line looks like a simple job: strip whitespace, line breaks, and comments to shrink the size. But when the "strip comments" step reaches inside a string literal, the result isn't just quietly wrong — the query itself can break. This article reads the actual source of the <a href="../sql-minifier.html?lang=en">SQL Minifier</a>, verifies the bug reproduces, and breaks down the cause.</p>
 
@@ -97,7 +97,7 @@ const strings=[]; sql=sql.replace(/'[^']*'/g, m =&gt; { strings.push(m); return 
   <p>The first case is serious. Everything after <code>--</code> (<code>B' AND x=1</code>) is treated as a "single-line comment" and stripped, leaving SQL with a syntax error from an unclosed quote. The second case is more dangerous — it looks syntactically fine, but the string value you meant to store (<code>a/*b*/c</code>) has been silently changed to <code>a c</code>, so it runs, but the data is corrupted. Neither case raises a separate error message, so unless you compare the output by eye, it's easy to miss.</p>
 
   <h2>4. Why this design happened</h2>
-  <p>This ordering isn't really a "design mistake" so much as a trap that's almost unavoidable when you implement minification with regex substitutions instead of actually tokenizing the SQL. Done correctly, you'd have to <strong>identify and protect string literals first</strong>, then strip comments only from what's left. This tool does follow that order for whitespace collapsing and uppercasing (which is why those two features are safe), but the comment-removal step alone is placed ahead of string protection — so safety varies feature by feature within the same file. A tool that actually parses the syntax, like the <a href="../sql-validator.html?lang=en">SQL Validator</a>, wouldn't have this problem in the first place.</p>
+  <p>This ordering isn't really a "design mistake" so much as a trap that's almost unavoidable when you implement minification with regex substitutions instead of actually tokenizing the SQL. Done correctly, you'd have to <strong>identify and protect string literals first</strong>, then strip comments only from what's left. This tool does follow that order for whitespace collapsing and uppercasing (which is why those two features are safe), but the comment-removal step alone is placed ahead of string protection — so safety varies feature by feature within the same file. A tool that actually parses the syntax with a real SQL parser wouldn't have this problem in the first place.</p>
 
   <h2>5. How to use it safely in practice</h2>
   <ul>

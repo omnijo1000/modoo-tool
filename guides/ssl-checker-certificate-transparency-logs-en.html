@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"Why Your SSL Checker Never Actually Connects to the Server — How Certificate Transparency Logs Work","description":"Why a browser-based SSL checker queries the crt.sh Certificate Transparency log instead of performing a real TLS handshake, and what that approach can and can't tell you.","datePublished":"2026-08-19","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"Why Your SSL Checker Never Actually Connects to the Server — How Certificate Transparency Logs Work","description":"Why a browser-based SSL checker queries the crt.sh Certificate Transparency log instead of performing a real TLS handshake, and what that approach can and can't tell you.","datePublished":"2026-08-19","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -74,7 +74,7 @@ details p{margin-top:8px;margin-bottom:0;}
 <a href="#main" class="skip-link">Skip to content</a>
 <main id="main" tabindex="-1">
   <h1>Why Your SSL Checker Never Actually Connects to the Server — How Certificate Transparency Logs Work</h1>
-  <p class="meta">Guide · Last verified Aug 19, 2026</p>
+  <p class="meta">Guide · Last verified Dec 14, 2026</p>
 
   <p>If you've ever used a browser-based tool to check "when does this domain's SSL certificate expire?", you may have wondered: can browser JavaScript really connect to an arbitrary third-party server and inspect its certificate? The answer is no. This guide explains how browser-based SSL checkers actually work, and the fundamental limitation baked into that approach.</p>
 
@@ -82,10 +82,10 @@ details p{margin-top:8px;margin-bottom:0;}
   <p>Run <code>openssl s_client -connect example.com:443</code> or <code>curl -vI https://example.com</code> from a server terminal, and you'll perform a real TLS handshake with the target server and pull its certificate on the spot. But JavaScript running in a browser has no low-level TCP socket API to do this at all. That's not a bug — it's a deliberate security design. If a web page could open raw sockets to arbitrary servers on arbitrary ports, it would open the door to serious abuse (internal network scanning, protocol smuggling, and more). So any "SSL checker" tool that runs in the browser has to get certificate data some other way.</p>
 
   <h2>2. The alternative: querying Certificate Transparency (CT) logs</h2>
-  <p><strong>Certificate Transparency (CT)</strong>, a scheme Google began pushing around 2013, requires every certificate issued by a public Certificate Authority (CA) to be submitted to a public, verifiable, append-only log. Today, essentially every major browser refuses to trust a certificate that isn't registered in a CT log, which makes the requirement effectively mandatory. <code>crt.sh</code> (operated by Sectigo) indexes the entire CT log and makes it searchable. Enter a domain name, and you can pull up every certificate ever issued for that domain — without ever connecting to the target server itself.</p>
+  <p><strong>Certificate Transparency (CT)</strong>, a scheme Google began pushing around 2013, requires every certificate issued by a public Certificate Authority (CA) to be submitted to a public, verifiable, append-only log. Major browsers such as Chrome and Safari refuse to trust a public certificate without CT log proof (SCTs), which makes the requirement effectively mandatory. <code>crt.sh</code> (operated by Sectigo) indexes CT logs and makes them searchable. Enter a domain name, and you can pull up every certificate ever issued for that domain — without ever connecting to the target server itself.</p>
 
   <h2>3. What this tool actually does</h2>
-  <p>Looking at the source code, the SSL checker calls crt.sh's JSON API in the form <code>fetch('https://crt.sh/?q=DOMAIN&output=json')</code>. Instead of performing a live handshake with the server, it pulls the most recent certificate record from the CT log — expiry date, issuer, and list of SAN domains. Worth noting: the date strings crt.sh returns carry no timezone suffix, but they're actually UTC, so the tool explicitly converts them to UTC rather than letting the browser misinterpret them as local time.</p>
+  <p>Looking at the source code, the SSL checker calls crt.sh's JSON API in the form <code>fetch('https://crt.sh/?q=DOMAIN&output=json')</code>. Instead of performing a live handshake with the server, it picks the certificate with the latest expiry (not_after) from the CT log for the expiry date and issuer, and collects the SAN domain list from the top five certificates by expiry. Worth noting: the date strings crt.sh returns carry no timezone suffix, but they're actually UTC, so the tool explicitly converts them to UTC rather than letting the browser misinterpret them as local time.</p>
   <div class="box">
     <strong>In short</strong>: a CT log lookup answers "what certificates has this domain ever had issued?" A live handshake answers "what certificate is the server actually presenting right now?" These are fundamentally different questions.
   </div>

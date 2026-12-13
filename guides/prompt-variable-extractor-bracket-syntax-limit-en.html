@@ -20,7 +20,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"{{variable}} vs [variable] — Prompt Variable Syntax","description":"Why a prompt variable extractor recognizes curly-brace variables but not square-bracket ones, from its regex structure.","datePublished":"2026-08-21","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"{{variable}} vs [variable] — Prompt Variable Syntax","description":"Why a prompt variable extractor recognizes curly-brace variables but not square-bracket ones, from its regex structure.","datePublished":"2026-08-21","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -77,19 +77,19 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
 <a href="#main" class="skip-link">Skip to content</a>
 <main id="main" tabindex="-1">
   <h1>{{variable}} vs [variable] — Prompt Variable Syntax</h1>
-  <p class="meta">Guide · Last verified Aug 21, 2026</p>
+  <p class="meta">Guide · Last verified Dec 14, 2026</p>
 
   <p>Grab prompt templates from all over and you learn that variable notation is different in every tool. Some use <code>{{variable}}</code>, some <code>{variable}</code>, and some docs mark it <code>[variable]</code>. Feed a square-bracket template into the <a href="../prompt-variable-extractor.html?lang=en">prompt variable extractor</a> and nothing gets extracted — and that's not a bug, it's intended design. The reason square brackets were left out of the supported syntax is explained below through the actual regex structure.</p>
 
   <h2>1. Why variable syntax differs by tool</h2>
-  <p>Prompt variable notation has never had a standard. Each ecosystem just brought over its own language's string-substitution syntax. <code>{{variable}}</code> (double curly braces) is the standard in LangChain's PromptTemplate, Jinja2, and Handlebars.js; <code>{variable}</code> (single curly brace) is common in Python's <code>str.format()</code> and f-string family; <code>$variable</code> is used in Python's <code>string.Template</code> and shell script pipelines; percent constructs like <code>{% for %}</code> are used in advanced Jinja2 templates needing loops and conditionals. So "which syntax you use" is also a trace of which framework the prompt passed through.</p>
+  <p>Prompt variable notation has never had a standard. Each ecosystem just brought over its own language's string-substitution syntax. <code>{{variable}}</code> (double curly braces) is the standard in Jinja2, Handlebars.js, and Mustache; <code>{variable}</code> (single curly brace) is common in Python's <code>str.format()</code> and f-string family and is LangChain PromptTemplate's default (template_format='f-string'; LangChain also offers jinja2/mustache formats); <code>$variable</code> is used in Python's <code>string.Template</code> and shell script pipelines; percent constructs like <code>{% for %}</code> are used in advanced Jinja2 templates needing loops and conditionals. So "which syntax you use" is also a trace of which framework the prompt passed through.</p>
 
   <h2>2. Verifying the supported range from the actual regex</h2>
   <p>The tool's variable-finding logic is just these two regexes.</p>
   <div class="box">
     <strong>Actual code</strong><br>
-    <code>/\{\{(\w+)\}\}/g</code> — captures double curly braces<br>
-    <code>/\{(\w+)\}/g</code> — captures single curly braces
+    <code>/\{\{([\p{L}\p{N}_]+)\}\}/gu</code> — captures double curly braces<br>
+    <code>/\{([\p{L}\p{N}_]+)\}/gu</code> — captures single curly braces
   </div>
   <p>The regex itself has no pattern for handling square brackets <code>[ ]</code> at all. So "low recognition rate" is wrong — "not a target of the check in the first place" is the accurate description. Interestingly, the two regexes overlap. The string <code>{{role}}</code> matches the double-brace regex, but the single-brace regex also separately matches the inner <code>{role}</code> part. The reason results aren't duplicated is that the extracted values go into a <strong>Set (deduplicating collection)</strong>, not an array. Even when the two regexes overlap, only one "role" remains in the final result.</p>
 
@@ -112,8 +112,9 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
   <p>As the table shows, there's only 1 real variable, but recognizing square brackets adds 2 more false positives. The false-positive rate in a single prompt spikes to 66% (2 of 3), so not supporting it is the reasonable default.</p>
 
   <h2>5. How to name variables safely</h2>
-  <p>The capture group is <code>\w+</code>, and in JavaScript regex <code>\w</code> means <code>[A-Za-z0-9_]</code> — that is, <strong>only ASCII letters, digits, and underscore</strong>. Non-ASCII letters, spaces, and hyphens (<code>-</code>) aren't included. So a name with a space like <code>{{user name}}</code> breaks the regex at that point and fails to be recognized whole, and a variable name made purely of non-ASCII characters isn't extracted because <code>\w</code> doesn't match those characters. To use it safely, name variables with a combination of ASCII letters, digits, and underscore like <code>{{role}}</code>, <code>{{user_name}}</code>, or if you must use non-ASCII, add an ASCII prefix like <code>{{role1}}</code>.</p>
-  <div class="box"><strong>How to verify</strong>: run <code>[..."{{role}}".matchAll(/\{\{(\w+)\}\}/g)]</code> in the browser console and it correctly captures "role"; running it against a non-ASCII-only name returns an empty array <code>[]</code>.</div>
+  <p>The capture group is <code>[\p{L}\p{N}_]+</code> (Unicode letters, numbers, and underscore), so <strong>non-ASCII names such as Korean are extracted too</strong>. Spaces and hyphens (<code>-</code>) are not included, so a name like <code>{{user name}}</code> fails to be recognized whole. Name variables with letters, digits, and underscore only, with no spaces or hyphens (e.g. <code>{{user_name}}</code>).</p>
+  <div class="box"><strong>How to verify</strong>: run <code>[..."{{role}}".matchAll(/\{\{([\p{L}\p{N}_]+)\}\}/gu)]</code> in the browser console and it captures "role"; a Korean name is captured the same way.</div>
+
 
   <h2>Frequently Asked Questions</h2>
   <details class="faq-item"><summary>Q. What if I really have to use [variable]?</summary><p>A. The simplest way is to replace [variable] with {{variable}} or {variable} before pasting. If you're building a template from scratch, use curly-brace syntax from the start.</p></details>

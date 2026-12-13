@@ -20,7 +20,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"{{변수}}와 [변수] — 프롬프트 변수 문법 정리","description":"프롬프트 변수 추출기가 {{변수}}, {변수}는 인식하면서 [변수](대괄호)는 지원하지 않는 이유를 정규식 구조와 마크다운 링크·각주 문법 충돌 관점에서 분석합니다.","datePublished":"2026-08-21","dateModified":"2026-08-21","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"{{변수}}와 [변수] — 프롬프트 변수 문법 정리","description":"프롬프트 변수 추출기가 {{변수}}, {변수}는 인식하면서 [변수](대괄호)는 지원하지 않는 이유를 정규식 구조와 마크다운 링크·각주 문법 충돌 관점에서 분석합니다.","datePublished":"2026-08-21","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -63,19 +63,19 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
   <h1>{{변수}}와 [변수] — 프롬프트 변수 문법 정리</h1>
-  <p class="meta">가이드 · 2026-08-21 최종 확인</p>
+  <p class="meta">가이드 · 2026-12-14 최종 확인</p>
 
   <p>프롬프트 템플릿을 여기저기서 긁어 쓰다 보면 변수 표기법이 도구마다 제각각이라는 걸 알게 됩니다. 어떤 곳은 <code>{{변수}}</code>, 어떤 곳은 <code>{변수}</code>, 또 어떤 문서는 <code>[변수]</code>로 표시합니다. <a href="../prompt-variable-extractor.html">프롬프트 변수 추출기</a>에 대괄호로 쓴 템플릿을 넣으면 아무것도 추출되지 않는데, 이건 버그가 아니라 의도된 설계입니다. 대괄호가 지원 범위에서 빠진 이유를 실제 정규식 구조를 기준으로 정리합니다.</p>
 
   <h2>1. 변수 문법이 도구마다 다른 이유</h2>
-  <p>프롬프트 변수 표기법은 표준이 정해진 적이 없습니다. 각 생태계가 자기 언어의 문자열 치환 문법을 그대로 가져다 썼을 뿐입니다. <code>{{변수}}</code>(이중 중괄호)는 LangChain의 PromptTemplate, Jinja2, Handlebars.js가 표준으로 쓰고, <code>{변수}</code>(단일 중괄호)는 파이썬의 <code>str.format()</code>과 f-string 계열에서 흔합니다. <code>$변수</code>는 파이썬 <code>string.Template</code>과 셸 스크립트 파이프라인에서, <code>{% for %}</code> 같은 퍼센트 구문은 반복·조건이 필요한 Jinja2 고급 템플릿에서 사용됩니다. 즉 "어떤 문법을 쓰느냐"는 그 프롬프트가 어느 프레임워크를 거쳐 왔는지를 보여주는 흔적이기도 합니다.</p>
+  <p>프롬프트 변수 표기법은 표준이 정해진 적이 없습니다. 각 생태계가 자기 언어의 문자열 치환 문법을 그대로 가져다 썼을 뿐입니다. <code>{{변수}}</code>(이중 중괄호)는 Jinja2, Handlebars.js, Mustache가 표준으로 쓰고, <code>{변수}</code>(단일 중괄호)는 파이썬의 <code>str.format()</code>과 f-string 계열, 그리고 LangChain PromptTemplate의 기본값(template_format='f-string')에서 흔합니다(LangChain은 jinja2/mustache 형식도 선택 가능). <code>$변수</code>는 파이썬 <code>string.Template</code>과 셸 스크립트 파이프라인에서, <code>{% for %}</code> 같은 퍼센트 구문은 반복·조건이 필요한 Jinja2 고급 템플릿에서 사용됩니다. 즉 "어떤 문법을 쓰느냐"는 그 프롬프트가 어느 프레임워크를 거쳐 왔는지를 보여주는 흔적이기도 합니다.</p>
 
   <h2>2. 실제 정규식으로 확인하는 지원 범위</h2>
   <p>이 도구가 변수를 찾는 로직은 아래 두 정규식뿐입니다.</p>
   <div class="box">
     <strong>실제 코드</strong><br>
-    <code>/\{\{(\w+)\}\}/g</code> — 이중 중괄호 캡처<br>
-    <code>/\{(\w+)\}/g</code> — 단일 중괄호 캡처
+    <code>/\{\{([\p{L}\p{N}_]+)\}\}/gu</code> — 이중 중괄호 캡처<br>
+    <code>/\{([\p{L}\p{N}_]+)\}/gu</code> — 단일 중괄호 캡처
   </div>
   <p>정규식 자체에 대괄호 <code>[ ]</code>를 다루는 패턴이 아예 존재하지 않습니다. 즉 "인식률이 낮다"가 아니라 "애초에 검사 대상이 아니다"가 정확한 설명입니다. 흥미로운 점은 두 정규식이 서로 겹친다는 것입니다. <code>{{역할}}</code>이라는 문자열은 이중 중괄호 정규식에도 걸리지만, 단일 중괄호 정규식이 안쪽의 <code>{역할}</code> 부분도 별도로 매칭합니다. 결과가 중복되지 않는 이유는 추출된 값을 배열이 아니라 <strong>Set(중복 제거 집합)</strong>에 담기 때문입니다. 두 정규식이 겹쳐도 최종 결과에는 "역할" 하나만 남습니다.</p>
 
@@ -98,8 +98,9 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   <p>이 표에서 보듯, 실제 변수는 1개뿐인데 대괄호까지 인식했다면 오탐이 2건 추가로 발생합니다. 프롬프트 한 건에서 오탐률이 66%(3건 중 2건)까지 치솟는 셈이니, 지원하지 않는 쪽이 합리적인 기본값입니다.</p>
 
   <h2>5. 안전하게 변수 이름 짓는 법</h2>
-  <p>캡처 그룹이 <code>\w+</code>인데, 자바스크립트 정규식에서 <code>\w</code>는 <code>[A-Za-z0-9_]</code>, 즉 <strong>영문 알파벳·숫자·언더스코어만</strong> 의미합니다. 한글이나 공백, 하이픈(<code>-</code>)은 포함되지 않습니다. 그래서 <code>{{사용자 이름}}</code>처럼 띄어쓰기가 들어가면 정규식이 그 지점에서 끊어져 통째로 인식에 실패하고, <code>{{역할}}</code>처럼 순수 한글로만 이루어진 변수명도 <code>\w</code>가 한글 문자를 매치하지 않기 때문에 추출되지 않습니다. 실제로 <code>{{역할}}</code>에 정규식을 그대로 적용하면 매칭 결과가 0건입니다. 안전하게 쓰려면 변수명을 <code>{{role}}</code>, <code>{{user_name}}</code>처럼 영문·숫자·언더스코어 조합으로 짓거나, 한글을 꼭 써야 한다면 <code>{{role1}}</code>처럼 영문 접두사를 붙이는 방식을 권장합니다.</p>
-  <div class="box"><strong>확인 방법</strong>: 브라우저 콘솔에서 <code>[..."{{역할}}".matchAll(/\{\{(\w+)\}\}/g)]</code>을 실행하면 빈 배열 <code>[]</code>이 반환됩니다. 반면 <code>[..."{{role}}".matchAll(/\{\{(\w+)\}\}/g)]</code>은 정상적으로 "role"을 캡처합니다.</div>
+  <p>캡처 그룹은 <code>[\p{L}\p{N}_]+</code>(유니코드 문자·숫자·언더스코어)이라 <strong>한글 변수명도 추출됩니다</strong> — <code>{{역할}}</code>, <code>{{이름}}</code> 모두 정상 인식됩니다. 반면 공백과 하이픈(<code>-</code>)은 포함되지 않으므로 <code>{{사용자 이름}}</code>처럼 띄어쓰기가 들어가면 통째로 인식에 실패합니다. 안전하게 쓰려면 공백·하이픈 없이 문자·숫자·언더스코어만으로 이름을 지으세요(예: <code>{{user_name}}</code>, <code>{{사용자이름}}</code>).</p>
+  <div class="box"><strong>확인 방법</strong>: 브라우저 콘솔에서 <code>[..."{{역할}}".matchAll(/\{\{([\p{L}\p{N}_]+)\}\}/gu)]</code>을 실행하면 "역할"이 캡처됩니다.</div>
+
 
   <h2>자주 묻는 질문</h2>
   <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. [변수]를 꼭 써야 한다면 어떻게 해야 하나요?</summary><p style="margin-top:8px;">붙여넣기 전에 <code>[변수]</code>를 <code>{{변수}}</code>나 <code>{변수}</code>로 미리 바꿔두는 방법이 가장 간단합니다. 템플릿을 직접 새로 만드는 경우라면 처음부터 중괄호 문법을 쓰는 것을 권장합니다.</p></details>

@@ -21,7 +21,7 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"The Readability Score Trap: Why This Tool's SMOG Index Differs From the Standard Formula","description":"We compare the standard SMOG formula against this tool's actual code and measure exactly how inflated the result gets.","datePublished":"2026-08-25","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"The Readability Score Trap: Why This Tool's SMOG Index Differs From the Standard Formula","description":"We compare the standard SMOG formula against this tool's actual code and measure exactly how inflated the result gets.","datePublished":"2026-08-25","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -73,7 +73,7 @@ code{font-family:'DM Mono',monospace;font-size:13px;background:var(--surface2);p
 <a href="#main" class="skip-link">Skip to content</a>
 <main id="main" tabindex="-1">
   <h1>How the SMOG Index Is Calculated and How It Differs From the Standard Formula</h1>
-  <p class="meta">Guide · Last verified Aug 25, 2026</p>
+  <p class="meta">Guide · Last verified Dec 14, 2026</p>
 
   <p>A readability score arrives as a single number, which makes it tempting to treat as an absolute, trustworthy metric on its own. But indices with the same name don't always share the exact same formula across implementations — and that's especially true for a free tool that has to compute everything instantly in the browser. This guide dissects the actual code behind the <a href="../reading-level-checker.html?lang=en">Reading Level Checker</a> and lays out, with concrete numbers, which indices match the published standard formula exactly and which one doesn't — and by how much.</p>
 
@@ -81,7 +81,7 @@ code{font-family:'DM Mono',monospace;font-size:13px;background:var(--surface2);p
   <p>Flesch Reading Ease, Flesch-Kincaid (FK) Grade, Gunning Fog, and SMOG are all built from the same raw ingredients combined in different ways: total word count, total sentence count, and the number of "complex words" (words of three or more syllables). Dividing word count by sentence count gives you average sentence length, and the ratio of complex words gives a rough proxy for vocabulary difficulty. What differentiates the four indices is purely which coefficients and constants they use to combine those ingredients.</p>
 
   <h2>2. Flesch, FK, and Gunning Fog match the standard formula exactly</h2>
-  <p>Starting with the good news: the <a href="../reading-level-checker.html?lang=en">Reading Level Checker</a>'s Flesch Reading Ease, FK Grade, and Gunning Fog indices implement the academically published standard formulas down to every coefficient. Flesch Reading Ease uses <code>206.835 − 1.015 × average sentence length − 84.6 × average syllables per word</code> exactly as written in the code, and those coefficients (206.835, 1.015, 84.6) match the original published paper precisely. Checking the code against these three formulas turns up zero discrepancy.</p>
+  <p>Starting with the good news: the <a href="../reading-level-checker.html?lang=en">Reading Level Checker</a>'s Flesch Reading Ease, FK Grade, and Gunning Fog indices implement the academically published standard formulas down to every coefficient (syllable and complex-word counting, however, is a rule-based approximation, so final scores can differ from specialist tools). Flesch Reading Ease uses <code>206.835 − 1.015 × average sentence length − 84.6 × average syllables per word</code> exactly as written in the code, and those coefficients (206.835, 1.015, 84.6) match the original published paper precisely. Checking the code against these three formulas turns up zero discrepancy.</p>
 
   <h2>3. The problem: SMOG, standard formula vs. actual code</h2>
   <p>The standard formula for the SMOG (Simple Measure of Gobbledygook) index is:</p>
@@ -101,7 +101,7 @@ code{font-family:'DM Mono',monospace;font-size:13px;background:var(--surface2);p
     <tr><td>This tool's result</td><td>13.4</td><td>College level (13+ years)</td></tr>
     <tr><td>Standard formula result</td><td>7.8</td><td>Middle school level (7th–8th grade)</td></tr>
   </table>
-  <p>For the exact same text, the grade-level verdict swings by roughly the gap between a college student and a middle-schooler — so judging "this text is too hard, it's college-level" purely from the SMOG index alone can lead you to the wrong conclusion. By contrast, Flesch Reading Ease and FK Grade match the standard formula exactly on the same text with zero error, so when using this tool, it's safer to lean on those three indices over SMOG.</p>
+  <p>For the exact same text, the grade-level verdict swings by roughly the gap between a college student and a middle-schooler — so judging "this text is too hard, it's college-level" purely from the SMOG index alone can lead you to the wrong conclusion. By contrast, Flesch Reading Ease and FK Grade use the standard formulas' coefficients, so when using this tool, it's safer to lean on those three indices over SMOG.</p>
 
   <h2>5. Another pitfall in syllable counting: non-English text</h2>
   <p>Separate from the SMOG coefficient issue, the <code>countSyllables()</code> function that counts syllables works by first stripping every character that isn't a-z from the input word, then counting the number of vowel clusters left in the remaining string. Because of this, a word made up entirely of non-Latin characters — like Korean — is always counted as having zero syllables. As a result, no matter how difficult a Korean sentence actually is, the syllable-related penalty that Flesch Reading Ease relies on never kicks in, and the score comes out close to 100 ("very easy"). Since this tool was designed with English-text analysis in mind from the start, if you want to check the real difficulty of a Korean sentence, it's worth pairing it with a language-neutral metric like the <a href="../text-statistics.html?lang=en">Text Statistics tool</a> or the <a href="../word-frequency-counter.html?lang=en">Word Frequency Counter</a>.</p>

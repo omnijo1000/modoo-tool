@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"Why RSA's Public Exponent Is 65537, and the PKCS#8 vs PKCS#1 Format Trap","description":"Why RSA key generation always fixes the public exponent at 65537, and why the two PEM formats — PKCS#8 and PKCS#1 — so often cause parsing failures, explained from the structure up.","datePublished":"2026-08-21","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"Why RSA's Public Exponent Is 65537, and the PKCS#8 vs PKCS#1 Format Trap","description":"Why RSA key generation always fixes the public exponent at 65537, and why the two PEM formats — PKCS#8 and PKCS#1 — so often cause parsing failures, explained from the structure up.","datePublished":"2026-08-21","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -70,7 +70,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 <a href="#main" class="skip-link">Skip to content</a>
 <main id="main" tabindex="-1">
   <h1>Why RSA's Public Exponent Is 65537, and the PKCS#8 vs PKCS#1 Format Trap</h1>
-  <p class="meta">Guide · Last verified Aug 21, 2026</p>
+  <p class="meta">Guide · Last verified Dec 14, 2026</p>
 
   <p>Anyone who's generated an RSA key has probably noticed the number "65537" appear somewhere. Let's walk through why it's almost always that exact value, and why two similar-looking PEM headers — "BEGIN RSA PRIVATE KEY" and "BEGIN PRIVATE KEY" — end up causing parsing errors in different programs.</p>
 
@@ -91,10 +91,10 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   </table>
 
   <h2>3. Why parsing fails so often: every program expects a different format</h2>
-  <p>Some libraries are written to read only PKCS#8; some legacy tools recognize only PKCS#1. Even OpenSSL itself outputs a different default format depending on the version — the <code>genrsa</code> command traditionally outputs PKCS#1, while <code>genpkey</code> outputs PKCS#8. So the common complaint "I definitely generated an RSA key, but this other program won't read it" is, more often than not, not a flaw in the algorithm at all — it's a mismatch between the two formats' headers and structure. The <a href="../rsa-key-generator.html?lang=en">RSA Key Generator</a> uses Web Crypto API's <code>exportKey('pkcs8', ...)</code>, always exporting the private key as PKCS#8 and the public key as X.509 SPKI (SubjectPublicKeyInfo), which keeps it compatible with virtually all modern tools.</p>
+  <p>Some libraries are written to read only PKCS#8; some legacy tools recognize only PKCS#1. Even OpenSSL itself outputs a different default format depending on the version — the <code>genrsa</code> command output PKCS#1 on OpenSSL 1.x but defaults to PKCS#8 on 3.x (PKCS#1 with <code>-traditional</code>), while <code>genpkey</code> outputs PKCS#8. So the common complaint "I definitely generated an RSA key, but this other program won't read it" is, more often than not, not a flaw in the algorithm at all — it's a mismatch between the two formats' headers and structure. The <a href="../rsa-key-generator.html?lang=en">RSA Key Generator</a> uses Web Crypto API's <code>exportKey('pkcs8', ...)</code>, always exporting the private key as PKCS#8 and the public key as X.509 SPKI (SubjectPublicKeyInfo), which keeps it compatible with virtually all modern tools.</p>
 
   <h2>4. Converting between the formats</h2>
-  <p>If you receive a PKCS#1 key but need PKCS#8 for a given program, you can convert it with <code>openssl pkcs8 -topk8 -nocrypt -in pkcs1.pem -out pkcs8.pem</code>. To go the other way, from PKCS#8 back to PKCS#1, use <code>openssl rsa -in pkcs8.pem -out pkcs1.pem</code>. If you're not sure which format you have, just open the file and check the first line — "RSA PRIVATE KEY" means PKCS#1; its absence means PKCS#8.</p>
+  <p>If you receive a PKCS#1 key but need PKCS#8 for a given program, you can convert it with <code>openssl pkcs8 -topk8 -nocrypt -in pkcs1.pem -out pkcs8.pem</code>. To go the other way, from PKCS#8 back to PKCS#1, use <code>openssl rsa -in pkcs8.pem -traditional -out pkcs1.pem</code> (on OpenSSL 3.x, without <code>-traditional</code> it writes PKCS#8 again). If you're not sure which format you have, just open the file and check the first line — "RSA PRIVATE KEY" means PKCS#1; its absence means PKCS#8.</p>
 
   <h2>5. How this connects to adjacent tasks like CSRs and SSH</h2>
   <p>The exponent and format questions carry over directly into other RSA-related work. Generating a CSR before issuing an SSL certificate relies internally on the same kind of RSA key pair, and a private key produced by the <a href="../csr-generator.html?lang=en">CSR Generator</a> is just as subject to the PKCS#1/PKCS#8 format issue. SSH keys, on the other hand, use an entirely different OpenSSH-specific format, so it's safer to generate those separately with the <a href="../ssh-key-generator.html?lang=en">SSH Key Generator</a>.</p>

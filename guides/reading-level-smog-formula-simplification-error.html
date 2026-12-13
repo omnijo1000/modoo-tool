@@ -21,7 +21,7 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"가독성 점수의 함정, 이 도구의 SMOG 지수가 표준 공식과 다르게 나오는 이유","description":"SMOG 지수의 표준 공식과 브라우저용 간이 구현의 계수 차이를 실제 코드로 확인하고, 결과가 얼마나 부풀려지는지 정리합니다.","datePublished":"2026-08-25","dateModified":"2026-08-25","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"가독성 점수의 함정, 이 도구의 SMOG 지수가 표준 공식과 다르게 나오는 이유","description":"SMOG 지수의 표준 공식과 브라우저용 간이 구현의 계수 차이를 실제 코드로 확인하고, 결과가 얼마나 부풀려지는지 정리합니다.","datePublished":"2026-08-25","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -65,7 +65,7 @@ code{font-family:'DM Mono',monospace;font-size:13px;background:var(--surface2);p
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
   <h1>SMOG 지수 계산 방식과 표준 공식과의 차이</h1>
-  <p class="meta">가이드 · 2026-08-25 최종 확인</p>
+  <p class="meta">가이드 · 2026-12-14 최종 확인</p>
 
   <p>가독성 점수는 숫자 하나로 나오기 때문에 그 자체로 신뢰할 만한 절대 지표처럼 보이기 쉽습니다. 하지만 같은 이름의 지수라도 구현마다 공식이 정확히 일치하지 않을 수 있고, 브라우저에서 즉시 계산해야 하는 무료 도구는 특히 그렇습니다. 이 가이드는 <a href="../reading-level-checker.html">독해 수준 분석기</a>의 실제 코드를 뜯어보고, 어떤 지수는 표준 공식과 정확히 일치하고 어떤 지수는 왜, 얼마나 다르게 나오는지를 구체적인 숫자로 정리했습니다.</p>
 
@@ -73,7 +73,7 @@ code{font-family:'DM Mono',monospace;font-size:13px;background:var(--surface2);p
   <p>Flesch Reading Ease, Flesch-Kincaid(FK) Grade, Gunning Fog, SMOG 네 지수는 모두 같은 재료를 다르게 조합해서 만듭니다. 텍스트의 총 단어 수, 총 문장 수, 그리고 3음절 이상인 "복잡한 단어(다음절어)"의 개수가 그 재료입니다. 단어 수를 문장 수로 나누면 평균 문장 길이가 나오고, 복잡어 비율을 구하면 어휘 난이도의 근사치가 나옵니다. 네 지수의 차이는 이 재료들을 어떤 계수와 상수로 조합하느냐에 있습니다.</p>
 
   <h2>2. Flesch·FK·Gunning Fog는 표준 공식과 정확히 일치한다</h2>
-  <p>먼저 좋은 소식부터 확인하면, <a href="../reading-level-checker.html">독해 수준 분석기</a>의 Flesch Reading Ease, FK Grade, Gunning Fog 세 지수는 학계에 발표된 표준 공식을 계수 하나까지 그대로 구현하고 있습니다. Flesch Reading Ease는 <code>206.835 − 1.015 × 평균 문장 길이 − 84.6 × 평균 음절 수</code>라는 공식을 코드에서 그대로 사용하며, 이 계수(206.835, 1.015, 84.6)는 원 논문의 계수와 완전히 일치합니다. 이 세 지수는 코드 실측 결과 오차가 없는 것으로 확인됐습니다.</p>
+  <p>먼저 좋은 소식부터 확인하면, <a href="../reading-level-checker.html">독해 수준 분석기</a>의 Flesch Reading Ease, FK Grade, Gunning Fog 세 지수는 학계에 발표된 표준 공식을 계수 하나까지 그대로 구현하고 있습니다. Flesch Reading Ease는 <code>206.835 − 1.015 × 평균 문장 길이 − 84.6 × 평균 음절 수</code>라는 공식을 코드에서 그대로 사용하며, 이 계수(206.835, 1.015, 84.6)는 원 논문의 계수와 완전히 일치합니다. 다만 음절 수와 복잡어 판정은 규칙 기반 근사라, 계수가 같아도 최종 점수는 전문 도구와 달라질 수 있습니다.</p>
 
   <h2>3. 문제는 SMOG 지수: 표준 공식과 실제 코드 비교</h2>
   <p>SMOG(Simple Measure of Gobbledygook) 지수의 표준 공식은 다음과 같습니다.</p>
@@ -93,7 +93,7 @@ code{font-family:'DM Mono',monospace;font-size:13px;background:var(--surface2);p
     <tr><td>이 도구의 결과</td><td>13.4</td><td>대학교 수준(13년 이상)</td></tr>
     <tr><td>표준 공식 결과</td><td>7.8</td><td>중학교 수준(7~8년)</td></tr>
   </table>
-  <p>같은 텍스트를 두고 학년 수준 판정이 대학생과 중학생만큼 벌어지는 셈이라, SMOG 지수만 보고 "이 글은 대학 수준이라 너무 어렵다"고 판단하면 잘못된 결론에 이를 수 있습니다. 반대로 Flesch Reading Ease와 FK Grade는 같은 텍스트에서 표준 공식과 오차 없이 일치하므로, 이 도구를 쓸 때는 SMOG보다 나머지 세 지수를 우선 참고하는 것이 안전합니다.</p>
+  <p>같은 텍스트를 두고 학년 수준 판정이 대학생과 중학생만큼 벌어지는 셈이라, SMOG 지수만 보고 "이 글은 대학 수준이라 너무 어렵다"고 판단하면 잘못된 결론에 이를 수 있습니다. 반대로 Flesch Reading Ease와 FK Grade는 표준 공식의 계수를 그대로 쓰므로, 이 도구를 쓸 때는 SMOG보다 나머지 세 지수를 우선 참고하는 것이 안전합니다.</p>
 
   <h2>5. 음절 카운트의 또 다른 함정: 비영어 텍스트</h2>
   <p>SMOG 계수 문제와 별개로, 음절 수를 세는 <code>countSyllables()</code> 함수는 입력 단어에서 알파벳 a-z가 아닌 모든 문자를 먼저 제거한 뒤, 남은 문자열에서 모음 묶음의 개수를 세는 방식으로 동작합니다. 이 때문에 한글처럼 라틴 알파벳이 아닌 문자로만 이루어진 단어는 음절 수가 무조건 0으로 계산됩니다. 결과적으로 아무리 어려운 한국어 문장을 넣어도 Flesch Reading Ease의 음절 관련 감점 요소가 전혀 작동하지 않아 점수가 100에 가깝게("매우 쉬움") 나옵니다. 이 도구는 애초에 영어 텍스트 분석을 전제로 설계된 것이므로, 한국어 문장의 실제 난이도를 확인하려면 <a href="../text-statistics.html">텍스트 통계 도구</a>나 <a href="../word-frequency-counter.html">단어 빈도 계산기</a>처럼 언어 중립적인 지표를 함께 참고하는 것이 좋습니다.</p>

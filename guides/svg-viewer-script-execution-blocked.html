@@ -20,7 +20,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"SVG 미리보기의 script 처리 방식 — img+Blob 방식의 안전장치","description":"SVG는 XML이라 script 태그를 담을 수 있는데, 왜 브라우저 SVG 뷰어에서는 실행되지 않는지 img+Blob 렌더링 방식으로 설명합니다.","datePublished":"2026-08-19","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"SVG 미리보기의 script 처리 방식 — img+Blob 방식의 안전장치","description":"SVG는 XML이라 script 태그를 담을 수 있는데, 왜 브라우저 SVG 뷰어에서는 실행되지 않는지 img+Blob 렌더링 방식으로 설명합니다.","datePublished":"2026-08-19","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -67,12 +67,12 @@ details p{margin-top:8px;margin-bottom:0;}
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
   <h1>SVG 미리보기의 script 처리 방식 — img+Blob 방식의 안전장치</h1>
-  <p class="meta">가이드 · 2026-08-19 최종 확인</p>
+  <p class="meta">가이드 · 2026-12-14 최종 확인</p>
 
   <p>SVG는 이미지 포맷이면서 동시에 XML 문서입니다. 그리고 XML 문서 안에는 <code>&lt;script&gt;</code> 태그와 <code>onload</code>, <code>onclick</code> 같은 이벤트 핸들러 속성을 넣을 수 있습니다. 즉 SVG 파일 하나가 사실상 작은 웹페이지처럼 동작할 수 있다는 뜻이고, 이건 출처를 모르는 SVG를 함부로 열었을 때 실제로 악용될 수 있는 잘 알려진 XSS(크로스사이트 스크립팅) 공격 벡터입니다. 그런데 이 사이트의 SVG 뷰어를 포함한 대부분의 안전한 SVG 미리보기 도구는 스크립트가 든 SVG를 붙여넣어도 아무 일도 일어나지 않습니다. 왜 그럴까요?</p>
 
   <h2>1. SVG는 원래 스크립트를 실행할 수 있는 포맷이다</h2>
-  <p>브라우저 주소창에 SVG 파일을 직접 열거나, HTML 문서 안에 <code>&lt;object&gt;</code>·<code>&lt;iframe&gt;</code>·<code>&lt;embed&gt;</code> 태그로 SVG를 삽입하면, 그 SVG는 완전한 독립 문서(document context)로 취급됩니다. 이 경우 내부의 <code>&lt;script&gt;</code> 태그와 이벤트 핸들러가 그대로 실행됩니다. 마찬가지로 SVG 마크업 문자열을 <code>innerHTML</code>로 DOM에 직접 삽입해도 스크립트가 실행됩니다. 사용자가 붙여넣은 SVG 코드를 이런 방식으로 렌더링하는 도구는 그 자체로 XSS 공격에 노출됩니다.</p>
+  <p>브라우저 주소창에 SVG 파일을 직접 열거나, HTML 문서 안에 <code>&lt;object&gt;</code>·<code>&lt;iframe&gt;</code>·<code>&lt;embed&gt;</code> 태그로 SVG를 삽입하면, 그 SVG는 완전한 독립 문서(document context)로 취급됩니다. 이 경우 내부의 <code>&lt;script&gt;</code> 태그와 이벤트 핸들러가 그대로 실행됩니다. 마찬가지로 SVG 마크업 문자열을 <code>innerHTML</code>로 DOM에 직접 삽입하면 <code>&lt;script&gt;</code> 요소 자체는 실행되지 않지만, <code>onload</code> 같은 이벤트 핸들러 속성은 실행됩니다. 사용자가 붙여넣은 SVG 코드를 이런 방식으로 렌더링하는 도구는 그 자체로 XSS 공격에 노출됩니다.</p>
 
   <h2>2. 이 도구가 쓰는 방어 기법: img + Blob</h2>
   <p>이 사이트의 SVG 뷰어는 입력된 코드를 먼저 <code>DOMParser</code>로 파싱해 문법 오류(<code>&lt;parsererror&gt;</code>)가 있는지 검사합니다. 파싱에 성공하면, 원본 코드 문자열을 그대로 <strong><code>Blob</code></strong>(MIME 타입 <code>image/svg+xml</code>)으로 감싸고, <code>URL.createObjectURL()</code>로 만든 임시 URL을 <code>&lt;img&gt;</code> 태그의 <code>src</code>에 넣어 표시합니다. 핵심은 여기에 있습니다 — 브라우저는 <strong><code>&lt;img&gt;</code> 태그로 로드된 리소스를 "정적 이미지 컨텍스트"로 취급</strong>하도록 스펙에 정의돼 있고, 이 컨텍스트에서는 그 이미지가 SVG(XML)라 하더라도 내부의 스크립트나 이벤트 핸들러가 절대 실행되지 않습니다. 이건 우연히 그렇게 동작하는 게 아니라, 브라우저 벤더들이 의도적으로 정한 보안 경계입니다.</p>
@@ -100,7 +100,7 @@ details p{margin-top:8px;margin-bottom:0;}
   <h2>자주 묻는 질문</h2>
   <details><summary>Q. SVG 안에 스크립트 태그가 있으면 실행되나요?</summary><p>A. 이 도구에서는 실행되지 않습니다. 파싱에 성공한 코드를 Blob으로 감싸 &lt;img&gt; 태그의 src로 표시하는데, 브라우저는 이미지로 로드된 SVG의 스크립트와 이벤트 핸들러를 원천적으로 차단합니다.</p></details>
   <details><summary>Q. CSS 애니메이션이나 SMIL 애니메이션이 든 SVG도 재생되나요?</summary><p>A. 네. img 태그로 표시되는 SVG는 스크립트만 차단될 뿐, CSS 애니메이션과 SMIL(&lt;animate&gt; 등) 애니메이션은 이미지 자체의 렌더링 기능이라 정상적으로 재생됩니다.</p></details>
-  <details><summary>Q. 그럼 이 방식이면 100% 안전한가요?</summary><p>A. 스크립트 실행이라는 관점에서는 안전합니다. 다만 img+Blob 방식이 XSS는 막아주지만, 외부 리소스를 참조하는 SVG(&lt;image xlink:href="외부URL"&gt; 등)의 경우 그 리소스 요청 자체는 발생할 수 있어, 극도로 민감한 서비스라면 별도의 콘텐츠 검증이 추가로 필요할 수 있습니다.</p></details>
+  <details><summary>Q. 그럼 이 방식이면 100% 안전한가요?</summary><p>A. 스크립트 실행이라는 관점에서는 안전합니다. 이미지 컨텍스트에서는 외부 리소스(이미지·스타일시트 등)도 로드되지 않으므로, 외부 URL을 참조하는 SVG(&lt;image xlink:href="외부URL"&gt; 등)라도 그 요청이 발생하지 않습니다. 다만 극도로 민감한 서비스라면 별도의 콘텐츠 검증이 추가로 필요할 수 있습니다.</p></details>
   <details><summary>Q. innerHTML로 SVG를 넣는 도구는 다 위험한가요?</summary><p>A. 사용자가 직접 입력한 SVG를 검증·정화(sanitize) 없이 innerHTML로 그대로 삽입하는 도구라면 위험합니다. 다만 서비스가 자체 생성한(사용자 입력이 섞이지 않은) SVG를 삽입하는 경우라면 위험이 없습니다 — 위험은 "신뢰할 수 없는 입력"을 그대로 실행 가능한 컨텍스트에 넣을 때 발생합니다.</p></details>
 
   <div class="tool-links">

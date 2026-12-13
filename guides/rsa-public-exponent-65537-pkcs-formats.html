@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"RSA 공개지수 65537의 의미와 PKCS#8 vs PKCS#1 포맷 함정","description":"RSA 키 생성 시 공개지수를 왜 항상 65537로 고정하는지, PKCS#8과 PKCS#1 두 PEM 포맷이 왜 자주 파싱 실패를 일으키는지 구조부터 설명합니다.","datePublished":"2026-08-21","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"RSA 공개지수 65537의 의미와 PKCS#8 vs PKCS#1 포맷 함정","description":"RSA 키 생성 시 공개지수를 왜 항상 65537로 고정하는지, PKCS#8과 PKCS#1 두 PEM 포맷이 왜 자주 파싱 실패를 일으키는지 구조부터 설명합니다.","datePublished":"2026-08-21","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -70,7 +70,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
   <h1>RSA 공개지수 65537의 의미와 PKCS#8 vs PKCS#1 포맷 함정</h1>
-  <p class="meta">가이드 · 2026-08-21 최종 확인</p>
+  <p class="meta">가이드 · 2026-12-14 최종 확인</p>
 
   <p>RSA 키를 생성해본 사람은 대부분 "65537"이라는 숫자를 한 번쯤 봤을 겁니다. 왜 항상 이 값인지, 그리고 "BEGIN RSA PRIVATE KEY"와 "BEGIN PRIVATE KEY"라는 비슷하게 생긴 두 헤더가 왜 서로 다른 프로그램에서 파싱 오류를 일으키는지, 원리를 짚고 넘어갑니다.</p>
 
@@ -91,10 +91,10 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   </table>
 
   <h2>3. 왜 파싱이 자주 실패하나: 프로그램마다 기대하는 포맷이 다름</h2>
-  <p>어떤 라이브러리는 PKCS#8만 읽도록 작성되어 있고, 어떤 레거시 도구는 PKCS#1만 인식합니다. OpenSSL 자체도 버전에 따라 기본 출력 포맷이 다릅니다. genrsa 명령은 전통적으로 PKCS#1을, genpkey 명령은 PKCS#8을 출력합니다. 그래서 "분명히 RSA 키를 만들었는데 다른 프로그램에서 못 읽는다"는 문제는 대부분 알고리즘 자체의 오류가 아니라 두 포맷 사이의 헤더·구조 불일치 때문입니다. <a href="../rsa-key-generator.html">RSA 키 생성기</a>는 Web Crypto API의 exportKey('pkcs8', ...)를 사용해 개인 키를 항상 PKCS#8로, 공개키는 X.509 SPKI(SubjectPublicKeyInfo)로 내보내므로 최신 도구 대부분과 호환됩니다.</p>
+  <p>어떤 라이브러리는 PKCS#8만 읽도록 작성되어 있고, 어떤 레거시 도구는 PKCS#1만 인식합니다. OpenSSL 자체도 버전에 따라 기본 출력 포맷이 다릅니다. genrsa 명령은 OpenSSL 1.x에서는 PKCS#1을 출력했지만 3.x에서는 기본값이 PKCS#8로 바뀌었고(-traditional 옵션 시 PKCS#1), genpkey 명령은 PKCS#8을 출력합니다. 그래서 "분명히 RSA 키를 만들었는데 다른 프로그램에서 못 읽는다"는 문제는 대부분 알고리즘 자체의 오류가 아니라 두 포맷 사이의 헤더·구조 불일치 때문입니다. <a href="../rsa-key-generator.html">RSA 키 생성기</a>는 Web Crypto API의 exportKey('pkcs8', ...)를 사용해 개인 키를 항상 PKCS#8로, 공개키는 X.509 SPKI(SubjectPublicKeyInfo)로 내보내므로 최신 도구 대부분과 호환됩니다.</p>
 
   <h2>4. 포맷을 서로 변환해야 할 때</h2>
-  <p>PKCS#1로 받은 키를 PKCS#8이 필요한 프로그램에 넣어야 한다면 <code>openssl pkcs8 -topk8 -nocrypt -in pkcs1.pem -out pkcs8.pem</code> 명령으로 변환할 수 있습니다. 반대로 PKCS#8을 PKCS#1로 되돌리려면 <code>openssl rsa -in pkcs8.pem -out pkcs1.pem</code>을 사용합니다. 어느 포맷인지 헷갈릴 때는 파일을 열어 헤더 한 줄만 확인하면 됩니다 — "RSA PRIVATE KEY"가 붙어 있으면 PKCS#1, 없으면 PKCS#8입니다.</p>
+  <p>PKCS#1로 받은 키를 PKCS#8이 필요한 프로그램에 넣어야 한다면 <code>openssl pkcs8 -topk8 -nocrypt -in pkcs1.pem -out pkcs8.pem</code> 명령으로 변환할 수 있습니다. 반대로 PKCS#8을 PKCS#1로 되돌리려면 <code>openssl rsa -in pkcs8.pem -traditional -out pkcs1.pem</code>을 사용합니다(OpenSSL 3.x에서는 -traditional이 없으면 PKCS#8로 다시 출력됩니다). 어느 포맷인지 헷갈릴 때는 파일을 열어 헤더 한 줄만 확인하면 됩니다 — "RSA PRIVATE KEY"가 붙어 있으면 PKCS#1, 없으면 PKCS#8입니다.</p>
 
   <h2>5. CSR·SSH 등 인접 작업에서의 연결점</h2>
   <p>공개지수와 포맷 문제는 RSA 키를 다루는 다른 작업에도 그대로 이어집니다. SSL 인증서를 발급하기 전 CSR을 만들 때도 내부적으로 같은 RSA 키 쌍이 쓰이며, <a href="../csr-generator.html">CSR 생성기</a>에서 만든 개인 키 역시 결국 PKCS#1/PKCS#8 포맷 이슈에서 자유롭지 않습니다. SSH 접속용 키는 또 다른 OpenSSH 전용 포맷을 쓰므로 <a href="../ssh-key-generator.html">SSH 키 생성기</a>로 별도 생성하는 것이 안전합니다.</p>

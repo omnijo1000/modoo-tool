@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"SSL 체커는 실제로 서버에 접속하지 않는다 — Certificate Transparency 로그의 원리","description":"브라우저 기반 SSL 체커가 왜 실제 TLS 핸드셰이크 대신 crt.sh 인증서 투명성 로그를 조회하는지, 그 원리와 한계를 설명합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"SSL 체커는 실제로 서버에 접속하지 않는다 — Certificate Transparency 로그의 원리","description":"브라우저 기반 SSL 체커가 왜 실제 TLS 핸드셰이크 대신 crt.sh 인증서 투명성 로그를 조회하는지, 그 원리와 한계를 설명합니다.","datePublished":"2026-08-19","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -74,7 +74,7 @@ details p{margin-top:8px;margin-bottom:0;}
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
   <h1>SSL 체커는 실제로 서버에 접속하지 않는다 — Certificate Transparency 로그의 원리</h1>
-  <p class="meta">가이드 · 2026-08-19 최종 확인</p>
+  <p class="meta">가이드 · 2026-12-14 최종 확인</p>
 
   <p>"이 도메인 SSL 인증서 언제 만료돼?"를 브라우저에서 바로 확인해주는 도구를 쓰다 보면 한 가지 궁금증이 생깁니다. 브라우저 자바스크립트가 임의의 제3자 서버에 직접 접속해서 인증서를 확인하는 게 정말 가능한가요? 답은 "아니오"입니다. 이 가이드는 브라우저 기반 SSL 체커가 실제로 어떻게 동작하는지, 그리고 그 방식이 갖는 근본적인 한계를 설명합니다.</p>
 
@@ -82,10 +82,10 @@ details p{margin-top:8px;margin-bottom:0;}
   <p>서버 터미널에서 <code>openssl s_client -connect example.com:443</code>나 <code>curl -vI https://example.com</code>을 실행하면 실제로 대상 서버와 TLS 핸드셰이크를 주고받아 인증서를 즉석에서 받아올 수 있습니다. 하지만 브라우저에서 실행되는 자바스크립트에는 이런 저수준 TCP 소켓 API가 애초에 존재하지 않습니다. 이는 버그가 아니라 의도된 보안 설계입니다 — 웹페이지가 임의의 포트로 임의의 서버에 raw 소켓을 열 수 있다면 심각한 보안 문제(내부망 스캐닝, 프로토콜 스머글링 등)로 이어지기 때문입니다. 그래서 브라우저에서 동작하는 "SSL 체커" 류의 도구는 다른 방식으로 인증서 정보를 가져와야 합니다.</p>
 
   <h2>2. 대안: Certificate Transparency(CT) 로그 조회</h2>
-  <p>구글이 2013년경부터 주도해 확산시킨 <strong>Certificate Transparency(인증서 투명성)</strong> 제도는, 공인 인증기관(CA)이 발급하는 모든 인증서를 공개적이고 검증 가능한 append-only 로그에 반드시 제출하도록 요구합니다. 현재는 사실상 모든 주요 브라우저가 CT 로그에 등록되지 않은 인증서를 신뢰하지 않기 때문에, 사실상 강제 조항이나 다름없습니다. <code>crt.sh</code>(Sectigo가 운영)는 이 CT 로그 전체를 색인화해서 검색 가능한 형태로 제공하는 공개 서비스입니다. 도메인 이름만 넣으면 그 도메인에 발급된 모든 인증서 이력을 대상 서버에 단 한 번도 접속하지 않고 조회할 수 있습니다.</p>
+  <p>구글이 2013년경부터 주도해 확산시킨 <strong>Certificate Transparency(인증서 투명성)</strong> 제도는, 공인 인증기관(CA)이 발급하는 모든 인증서를 공개적이고 검증 가능한 append-only 로그에 반드시 제출하도록 요구합니다. Chrome·Safari 등 주요 브라우저가 CT 로그 등록 증거(SCT)가 없는 공개 인증서를 신뢰하지 않기 때문에, 사실상 강제 조항이나 다름없습니다. <code>crt.sh</code>(Sectigo가 운영)는 CT 로그들을 색인화해서 검색 가능한 형태로 제공하는 공개 서비스입니다. 도메인 이름만 넣으면 그 도메인에 발급된 모든 인증서 이력을 대상 서버에 단 한 번도 접속하지 않고 조회할 수 있습니다.</p>
 
   <h2>3. 이 도구가 실제로 하는 일</h2>
-  <p>실제로 소스 코드를 확인해보면, SSL 체커는 <code>fetch('https://crt.sh/?q=도메인&output=json')</code> 형태로 crt.sh의 JSON API를 호출합니다. 서버에 직접 접속해 실시간 핸드셰이크를 수행하는 대신, 이미 발급 이력이 기록된 CT 로그에서 가장 최근 인증서 정보(만료일·발급자·SAN 도메인 목록)를 가져와 보여주는 방식입니다. 참고로 crt.sh가 반환하는 날짜 문자열은 타임존 표기가 없지만 실제로는 UTC 기준이라, 도구는 이를 브라우저 로컬 시간대로 잘못 해석하지 않도록 명시적으로 UTC 변환 처리를 거칩니다.</p>
+  <p>실제로 소스 코드를 확인해보면, SSL 체커는 <code>fetch('https://crt.sh/?q=도메인&output=json')</code> 형태로 crt.sh의 JSON API를 호출합니다. 서버에 직접 접속해 실시간 핸드셰이크를 수행하는 대신, 이미 발급 이력이 기록된 CT 로그에서 만료일(not_after)이 가장 늦은 인증서를 골라 만료일·발급자를 보여주고, SAN 도메인 목록은 만료일 기준 상위 5개 인증서에서 모아 보여주는 방식입니다. 참고로 crt.sh가 반환하는 날짜 문자열은 타임존 표기가 없지만 실제로는 UTC 기준이라, 도구는 이를 브라우저 로컬 시간대로 잘못 해석하지 않도록 명시적으로 UTC 변환 처리를 거칩니다.</p>
   <div class="box">
     <strong>정리</strong>: CT 로그 조회 = "이 도메인에 어떤 인증서가 발급된 적 있는가"를 확인하는 방식. 실시간 핸드셰이크 = "지금 이 순간 서버가 실제로 무슨 인증서를 제시하고 있는가"를 확인하는 방식. 둘은 답하는 질문 자체가 다릅니다.
   </div>

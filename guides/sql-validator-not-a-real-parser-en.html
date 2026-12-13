@@ -21,7 +21,7 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"How the SQL Validator Works — and Its Limits","description":"We opened the source of a browser-based SQL validator to see what it actually checks. It only checks matching parentheses, matching quotes, and keyword presence — a shallow check proven with a live test.","datePublished":"2026-08-25","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"How the SQL Validator Works — and Its Limits","description":"We opened the source of a browser-based SQL validator to see what it actually checks. It only checks matching parentheses, matching quotes, and keyword presence — a shallow check proven with a live test.","datePublished":"2026-08-25","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -67,18 +67,18 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 <a href="#main" class="skip-link">Skip to content</a>
 <main id="main" tabindex="-1">
   <h1>How the SQL Validator Works — and Its Limits</h1>
-  <p class="meta">Guide · Last verified Aug 25, 2026</p>
+  <p class="meta">Guide · Last verified Dec 14, 2026</p>
 
   <p>A tool called "SQL validator" sounds like it should verify a query with something close to the rigor of an actual database engine parsing SQL. But most lightweight, browser-based SQL validators don't understand SQL grammar at all. This guide opens the real code to see exactly what is and isn't checked, why that limitation exists, and why the tool is still useful anyway.</p>
 
   <h2>1. The key difference from a real SQL parser</h2>
-  <p>A real SQL parser — inside a database engine, or a library like sqlparse — reads tokens in order and builds an abstract syntax tree (AST). In doing so, it also verifies <strong>grammar rules and clause ordering</strong>: whether a FROM clause correctly follows SELECT, whether WHERE comes before GROUP BY, and so on. If the order is wrong, the tree can't be built and the error surfaces immediately.</p>
+  <p>A real SQL parser — such as the one inside a database engine — reads tokens in order and builds an abstract syntax tree (AST). In doing so, it also verifies <strong>grammar rules and clause ordering</strong>: whether a FROM clause correctly follows SELECT, whether WHERE comes before GROUP BY, and so on. If the order is wrong, the tree can't be built and the error surfaces immediately.</p>
   <p>A lightweight validator that runs instantly in the browser, by contrast, never builds a tree. Since it sends nothing to a server and has to produce a result using only regexes and character-by-character scanning, it typically substitutes three much cheaper checks instead of tracking clause order with a state machine.</p>
 
   <h2>2. What the code actually checks</h2>
   <p>Reading the <code>validate()</code> function of the <a href="../sql-validator.html?lang=en">SQL Validator</a> directly shows it does exactly three things.</p>
   <ul>
-    <li><strong>Matching parentheses</strong>: walks the string character by character, incrementing a counter on an opening parenthesis and decrementing on a closing one. If the counter isn't zero at the end, it's an error.</li>
+    <li><strong>Matching parentheses</strong>: walks the string character by character, incrementing a counter on an opening parenthesis and decrementing on a closing one. A closing parenthesis that drives the counter negative, or a non-zero counter at the end, is an error.</li>
     <li><strong>Matching quotes</strong>: tracks, as state, whether a string started with a single or double quote was closed by the same character without an escape.</li>
     <li><strong>Keyword presence</strong>: strips out the contents of string literals with a regex, then checks whether at least one of SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, WITH, CALL, or EXEC appears anywhere as a whole word.</li>
   </ul>
