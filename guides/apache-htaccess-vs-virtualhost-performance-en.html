@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":".htaccess vs VirtualHost: Why the Performance Gap Is Real","description":"Why .htaccess and VirtualHost/httpd.conf configs perform differently, explained from how Apache actually handles a request internally.","datePublished":"2026-08-21","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":".htaccess vs VirtualHost: Why the Performance Gap Is Real","description":"Why .htaccess and VirtualHost/httpd.conf configs perform differently, explained from how Apache actually handles a request internally.","datePublished":"2026-08-21","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -75,12 +75,12 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
 <a href="#main" class="skip-link">Skip to content</a>
 <main id="main" tabindex="-1">
   <h1>.htaccess vs VirtualHost: Why the Performance Gap Is Real</h1>
-  <p class="meta">Guide · Last verified Aug 21, 2026</p>
+  <p class="meta">Guide · Last verified Dec 14, 2026</p>
 
   <p>Anyone who has worked with Apache has probably heard the advice "use VirtualHost instead of .htaccess for performance" at some point. But ask them to explain why, and most people only get as far as "I just heard it's better." This guide breaks down what actually happens on disk when Apache handles a single request, so it's clear why the performance gap between the two isn't a theory — it's a measurable number.</p>
 
   <h2>1. .htaccess lookups happen on every single request</h2>
-  <p>When a request comes into a directory where AllowOverride is enabled, Apache checks — <strong>on every single request</strong>, before it even processes that request — whether a .htaccess file exists, walking up from that directory all the way to the DocumentRoot. For example, for a request to <code>/var/www/html/blog/2026/post</code>, Apache asks the filesystem whether a .htaccess file exists in each of the four directories — post, 2026, blog, html — and if one is found, opens and parses it. None of this is cached; it repeats on the very next request. At hundreds of requests per second, this disk I/O and parsing cost multiplies right along with it.</p>
+  <p>When a request comes into a directory where AllowOverride is enabled, Apache checks — <strong>on every single request</strong>, before it even processes that request — whether a .htaccess file exists, walking up through every parent directory (including above the DocumentRoot). For example, for a request to <code>/var/www/html/blog/2026/post</code>, Apache asks the filesystem whether a .htaccess file exists in each of the four directories — post, 2026, blog, html — and if one is found, opens and parses it. None of this is cached; it repeats on the very next request. At hundreds of requests per second, this disk I/O and parsing cost multiplies right along with it.</p>
 
   <h2>2. Why VirtualHost/httpd.conf is different</h2>
   <p>By contrast, settings written in a VirtualHost block inside httpd.conf or sites-available/ are read <strong>exactly once, when the Apache process starts</strong>, and kept in memory in already-parsed form. Every request after that just references the config already sitting in memory — it never touches disk again. So the same RewriteRule or Header directive ends up with a completely different cost structure depending on whether it lives in .htaccess ("disk I/O per request") or VirtualHost ("one I/O at startup"). This difference is easy to feel firsthand by generating a VirtualHost block with the <a href="../apache-config-generator.html?lang=en">Apache Config Generator</a> — the output this tool produces is itself a VirtualHost config, not a .htaccess file.</p>

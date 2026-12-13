@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"curl -d만 쓰고 -X 안 써도 POST로 잡히는 이유","description":"curl에 -X 없이 -d만 써도 실제로는 POST 요청이 나갑니다. cURL 자체의 암묵적 규칙과, 이를 그대로 재현하지 못한 파서가 왜 결과를 잘못 보여주는지 구조를 정리했습니다.","datePublished":"2026-08-25","dateModified":"2026-08-25","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"curl -d만 쓰고 -X 안 써도 POST로 잡히는 이유","description":"curl에 -X 없이 -d만 써도 실제로는 POST 요청이 나갑니다. cURL 자체의 암묵적 규칙과, 이를 그대로 재현하지 못한 파서가 왜 결과를 잘못 보여주는지 구조를 정리했습니다.","datePublished":"2026-08-25","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -70,7 +70,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
   <h1>curl -d만 쓰고 -X 안 써도 POST로 잡히는 이유</h1>
-  <p class="meta">가이드 · 2026-08-25 최종 확인</p>
+  <p class="meta">가이드 · 2026-12-14 최종 확인</p>
 
   <p>API 문서나 개발자 도구의 "Copy as cURL"에서 <code>curl -d '{"key":"value"}' https://example.com</code> 같은 명령을 본 적이 있을 겁니다. -X POST가 안 보이는데도 이 요청은 실제로 GET이 아니라 POST로 나갑니다. 많은 사람이 "-X가 없으면 기본값은 GET"이라고만 알고 있어서 이 동작을 처음 보면 당황합니다. 이 가이드는 왜 -d만으로 메서드가 바뀌는지, 그리고 이 규칙을 파싱 도구가 정확히 재현하지 못하면 어떤 문제가 생기는지를 정리합니다.</p>
 
@@ -100,7 +100,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
     <tr><td>-X GET, -d 있음</td><td>GET(명시적으로 지정했으므로 그대로 유지)</td><td>GET (일치)</td></tr>
     <tr><td>-X PUT, -d 있음</td><td>PUT</td><td>PUT (일치)</td></tr>
   </table>
-  <p>즉 문제가 되는 건 정확히 "-X 없이 -d만 있는" 한 가지 조합뿐이지만, 이게 실무에서 가장 자주 나오는 패턴이라는 게 함정입니다. <a href="../curl-parser.html">cURL 파서</a>는 -X가 명시적으로 없고 body가 있을 때만 GET 기본값을 POST로 교정하도록 구현되어 있어, 이 흔한 패턴에서도 실제 curl과 동일한 결과를 보여줍니다.</p>
+  <p>즉 문제가 되는 건 정확히 "-X 없이 -d만 있는" 한 가지 조합뿐이지만, 이게 실무에서 가장 자주 나오는 패턴이라는 게 함정입니다. <a href="../curl-parser.html">cURL 파서</a>는 -X가 명시적으로 없고 body가 있을 때만 GET 기본값을 POST로 교정하도록 구현되어 있어, 이 흔한 패턴에서도 실제 curl과 동일한 결과를 보여줍니다. 단, 이 파서가 body로 인식하는 옵션은 -d/--data/--data-raw뿐이라 --data-binary·--data-urlencode·-F를 쓰면 실제 curl은 POST를 보내지만 파서는 GET으로 표시할 수 있습니다.</p>
 
   <h2>4. 검증 방법: 직접 확인하는 법</h2>
   <p>도구를 믿기 전에 직접 눈으로 규칙을 확인하고 싶다면, 터미널에서 <code>curl -v -d 'test=1' https://example.com 2>&1 | grep "&gt; POST"</code> 처럼 verbose 모드로 실행해 실제 전송되는 요청 라인을 확인하면 됩니다. -v 옵션은 실제로 나간 HTTP 요청 라인(<code>&gt; POST / HTTP/1.1</code>)을 그대로 출력하므로, 문서나 도구를 거치지 않고 curl 바이너리 자체의 동작을 검증할 수 있습니다. 온라인에서 명령어만 분해해 확인하고 싶다면 <a href="../curl-parser.html">cURL 파서</a>에 명령어를 붙여넣어 Method 필드가 어떻게 표시되는지 바로 확인할 수 있습니다.</p>

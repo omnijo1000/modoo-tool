@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"Why the API Viewer Rounds Large Integers","description":"Why large integer IDs in API responses show a different last digit in the viewer, explained through JSON.parse and the IEEE 754 double-precision floating point format.","datePublished":"2026-08-25","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"Why the API Viewer Rounds Large Integers","description":"Why large integer IDs in API responses show a different last digit in the viewer, explained through JSON.parse and the IEEE 754 double-precision floating point format.","datePublished":"2026-08-25","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -70,7 +70,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 <a href="#main" class="skip-link">Skip to content</a>
 <main id="main" tabindex="-1">
   <h1>Why the API Viewer Rounds Large Integers</h1>
-  <p class="meta">Guide · Last verified Aug 25, 2026</p>
+  <p class="meta">Guide · Last verified Dec 14, 2026</p>
 
   <p>If you've ever pasted an API response into the <a href="../api-response-viewer.html?lang=en">API Response Viewer</a> and noticed that the last few digits of a post ID or user ID came out different from the original, the tool isn't malfunctioning. This happens because of a fundamental limit in how JavaScript's <code>JSON.parse()</code> represents numbers — and once you understand why, it also explains why API specs so often recommend sending large integers as strings.</p>
 
@@ -85,7 +85,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
     <strong>Example</strong>: Paste the JSON below into this tool (or run <code>JSON.parse</code> directly in a browser console) and the last digit of the <code>id</code> field changes.
     <table style="margin-top:10px;">
       <tr><th>Original JSON text</th><th>Result of JSON.parse</th></tr>
-      <tr><td><code>{"id": 9223372036854775807}</code></td><td>Rounded to <code>9223372036854775808</code> (last digit 7→8)</td></tr>
+      <tr><td><code>{"id": 9223372036854775807}</code></td><td>Rounded to <code>9223372036854776000</code> (displayed value ends in 6000)</td></tr>
       <tr><td><code>{"id": 123456789012345678}</code></td><td>Rounded to <code>123456789012345680</code> (last 3 digits 678→680)</td></tr>
     </table>
     <p style="margin-top:10px;margin-bottom:0;">Values like these show up all the time in practice — Twitter's (X's) and Discord's Snowflake IDs, and 64-bit database primary keys at large-scale services, are common examples. A 64-bit integer can go as high as 2<sup>63</sup>-1 ≈ 9.2×10<sup>18</sup>, which is over 1,000 times larger than the safe-integer limit of roughly 9.0×10<sup>15</sup>.</p>
@@ -104,7 +104,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   <p>If you're designing an API yourself, the safe, language-agnostic convention is to wrap 64-bit integer (BIGINT) values as strings rather than exposing them directly as JSON numbers.</p>
 
   <h2>5. So how do you check whether rounding has happened?</h2>
-  <p>This tool's Info tab shows line count, size, top-level key count, and nesting depth, but it doesn't automatically flag rounded numbers. If you suspect a field has been affected, the safest approach is to manually copy the number from the original text and compare digit-by-digit, or — if you know in advance that an API returns large integer fields — write a separate parser that uses a <code>reviver</code> function to keep that specific field as a string, or convert it to a <code>BigInt</code>, rather than relying on plain <code>JSON.parse</code>. This tool is built for quickly scanning response structure without that kind of custom parsing, so treat it as a reference-only view whenever integer precision on a field actually matters.</p>
+  <p>This tool's Info tab shows line count, size, top-level key count, and nesting depth, but it doesn't automatically flag rounded numbers. If you suspect a field has been affected, the safest approach is to manually copy the number from the original text and compare digit-by-digit, or — if you know in advance that an API returns large integer fields — preprocess the raw text to wrap that field in quotes, or use a parser that preserves the source text and converts it to <code>BigInt</code> (a plain <code>reviver</code> receives the already-rounded double, so it cannot recover the lost precision). This tool is built for quickly scanning response structure without that kind of custom parsing, so treat it as a reference-only view whenever integer precision on a field actually matters.</p>
 
   <h2>Frequently Asked Questions</h2>
   <details style="border:1px solid var(--border);border-radius:6px;padding:10px 14px;margin-bottom:8px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. Is there an option in this tool to prevent rounding?</summary><p style="margin-top:8px;">A. No. The code uses only <code>JSON.parse(raw)</code>, with no precision-preserving handling like BigInt conversion or a reviver option. Any response containing an integer larger than 2<sup>53</sup>-1 (9,007,199,254,740,991) can always have its last digits rounded.</p></details>

@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"Anagram Detection: Why Character Frequency Beats Sorting","description":"Comparing sort-then-compare with character-frequency comparison for anagram detection, which approach the actual tool code uses, and the Korean-text normalization trap to watch for.","datePublished":"2026-08-20","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"Anagram Detection: Why Character Frequency Beats Sorting","description":"Comparing sort-then-compare with character-frequency comparison for anagram detection, which approach the actual tool code uses, and the Korean-text normalization trap to watch for.","datePublished":"2026-08-20","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -70,7 +70,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 <a href="#main" class="skip-link">Skip to content</a>
 <main id="main" tabindex="-1">
   <h1>Anagram Detection: Why Character Frequency Beats Sorting</h1>
-  <p class="meta">Guide · Last verified Aug 20, 2026</p>
+  <p class="meta">Guide · Last verified Dec 14, 2026</p>
 
   <p>There are two common ways to check whether two strings are made of exactly the same letters (an anagram): sort each string and compare the sorted results, or count how many times each character appears and compare the two frequency tables. They look equivalent on the surface, but their time complexity and implementation pitfalls differ. Based on the actual code behind the <a href="../anagram-checker.html?lang=en">Anagram Checker</a>, here's which approach it uses — and what to watch for with characters like Korean syllables, whose components can come apart.</p>
 
@@ -94,7 +94,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   <p>The gap widens with input length because sorting does logarithmically more work per element comparison. For short word-game anagram checks it barely matters, but for tools handling whole texts or log files, the frequency-table approach is clearly the better choice.</p>
 
   <h2>4. The real trap with Korean text: jamo decomposition (NFC vs. NFD)</h2>
-  <p>Whichever algorithm you use, the real trap when handling Korean isn't the algorithm — it's "how many actual Unicode code points make up one character." A precomposed Korean syllable like "가" (NFC, Normalization Form C) is a single code point, but the same syllable stored in decomposed form (NFD, Normalization Form D) splits into two code points: the consonant "ㄱ" and the vowel "ㅏ". Both look identical as "가" on screen, but if the internal representation differs, iterating character-by-character produces completely different results. Text pasted in from macOS's filesystem or certain input methods, which can store text as NFD, can trigger exactly this problem.</p>
+  <p>Whichever algorithm you use, the real trap when handling Korean isn't the algorithm — it's "how many actual Unicode code points make up one character." A precomposed Korean syllable like "가" (NFC, Normalization Form C) is a single code point, but the same syllable stored in decomposed form (NFD, Normalization Form D) splits into two code points: the consonant "ㄱ" and the vowel "ㅏ". Both look identical as "가" on screen, but if the internal representation differs, iterating character-by-character produces completely different results. Text pasted in from certain filesystems or input methods that store text as NFD, can trigger exactly this problem.</p>
   <div class="box">
     <strong>What we found</strong>: The actual code behind the <a href="../anagram-checker.html?lang=en">Anagram Checker</a> iterates the string code-point by code-point with <code>for(const c of s)</code>, with no <code>.normalize()</code> call. That means if the input is already precomposed (NFC), syllables like "가" and "나" are each counted correctly as one character — but if decomposed (NFD) text enters through any path, the consonant and vowel get tallied as separate characters, so the same word could be judged as having a different character makeup. Ordinary keyboard input and copy-paste is almost always NFC, so this rarely bites in practice, but the code makes no explicit guarantee of normalization.
   </div>
