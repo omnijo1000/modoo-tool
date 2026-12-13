@@ -71,7 +71,7 @@ textarea::placeholder{color:var(--text-dim);}
   <h1 data-i18n="h1">SSL <span>디코더</span></h1>
   <p class="subtitle" data-i18n="sub">SSL/TLS 인증서 PEM 디코더·내용 파싱</p>
 
-  <label class="vh" for="pemInput">SSL/TLS 인증서 PEM 디코더·내용 파싱</label><textarea id="pemInput" placeholder="-----BEGIN CERTIFICATE-----
+  <label class="vh" for="pemInput" data-i18n="pemLabel">SSL/TLS 인증서 PEM 디코더·내용 파싱</label><textarea id="pemInput" placeholder="-----BEGIN CERTIFICATE-----
 MIIDXTCCAkWgAwIBAgIJAJC1HiIAZAiIMA0GCSqGSIb3DQEBCwUAMEUxCzAJ...
 -----END CERTIFICATE-----"></textarea>
   <div class="toolbar">
@@ -270,7 +270,7 @@ function clearInput() {
 }
 
 const _i18n = {
-  ko: {
+  ko: {pemLabel:'SSL/TLS 인증서 PEM 디코더·내용 파싱',
     pageTitle: 'SSL 디코더 — 모두의 툴',
     h1: 'SSL <span>디코더</span>',
     sub: 'SSL/TLS 인증서 PEM 디코더·내용 파싱',
@@ -285,7 +285,7 @@ const _i18n = {
     cliParsePubKey: '공개키 정보 파싱', cliParseKey: 'RSA 키 정보', cliKeyCheck: '키 무결성 확인', cliGeneric: 'ASN.1 파싱',
     seoHtml:`<h2>SSL/TLS 인증서 PEM 디코더</h2><p><strong>PEM(Privacy Enhanced Mail)</strong> 형식은 Base64로 인코딩된 인증서 데이터를 텍스트 헤더(-----BEGIN CERTIFICATE-----)로 감싼 형식입니다. 이 도구는 PEM 데이터를 붙여넣으면 -----BEGIN...----- 헤더 문자열로 유형(인증서/CSR/개인키/공개키)을 판별하고, Base64를 디코딩해 바이트 길이·HEX 미리보기(처음 64바이트)·ASN.1 SEQUENCE(0x30) 여부를 확인한 뒤, 유형에 맞는 OpenSSL 명령어를 안내합니다. PUBLIC KEY는 PRIVATE KEY와 구분해 별도의 openssl pkey -pubin 명령어를 제공하므로 개인키용 명령어를 공개키에 잘못 적용하는 일이 없습니다. 완전한 X.509 필드 파싱(CN, 발급자, SAN 등)은 서버 측 라이브러리나 openssl 명령어가 필요합니다.</p><h2 class="seo-sub">자주 묻는 질문</h2><details class="faq-item"><summary>Q. PEM 형식이란 무엇인가요?</summary><p>A. PEM(Privacy Enhanced Mail)은 Base64로 인코딩된 인증서 데이터를 -----BEGIN...-----/-----END...------ 헤더로 감싼 텍스트 형식입니다. 인증서(.crt, .pem), CSR(.csr), 개인키(.key) 모두 이 형식을 사용합니다.</p></details><details class="faq-item"><summary>Q. PEM, DER, P12의 차이는?</summary><p>A. PEM은 Base64 텍스트 형식으로 가장 범용적입니다. DER은 바이너리 형식으로 Java 등에서 사용됩니다. P12/PFX는 인증서와 개인키를 하나의 암호화된 파일에 저장하는 형식으로 Windows나 iOS에서 많이 사용됩니다.</p></details><details class="faq-item"><summary>Q. 인증서 체인을 어떻게 확인하나요?</summary><p>A. 인증서 체인은 서버 인증서, 중간 CA 인증서, 루트 CA 인증서로 구성됩니다. openssl 명령어로 확인: <code>openssl verify -CAfile chain.pem cert.pem</code></p></details><details class="faq-item"><summary>Q. 개인키 노출 위험은?</summary><p>A. 개인키(-----BEGIN PRIVATE KEY----- 또는 -----BEGIN RSA PRIVATE KEY-----)는 절대 공개하거나 온라인 도구에 붙여넣지 마세요. 개인키가 노출되면 인증서를 즉시 폐기하고 재발급받아야 합니다. 반대로 -----BEGIN PUBLIC KEY-----는 이름 그대로 공개해도 안전한 공개키이므로 이 도구는 개인키와 구분해 별도의 openssl pkey -pubin 명령어를 안내합니다.</p></details><details class="faq-item"><summary>Q. CSR이란 무엇인가요?</summary><p>A. CSR(Certificate Signing Request)은 인증서 서명 요청으로, 도메인 정보와 공개키를 포함하여 CA(인증기관)에 인증서 발급을 요청할 때 사용합니다. 개인키는 포함되지 않습니다.</p></details><details class="faq-item"><summary>Q. 인증서 지문을 확인하는 방법은?</summary><p>A. openssl 명령어로 확인합니다: <code>openssl x509 -in cert.pem -fingerprint -sha256 -noout</code>. 지문은 인증서의 고유 식별자로, 동일한 인증서인지 확인할 때 사용합니다.</p></details><details class="faq-item"><summary>Q. openssl 명령어로 PEM을 파싱하는 방법은?</summary><p>A. 인증서 전체 내용 파싱: <code>openssl x509 -in cert.pem -text -noout</code>. CSR 파싱: <code>openssl req -in csr.pem -text -noout</code>. 개인키 파싱: <code>openssl rsa -in key.pem -text -noout</code>.</p></details><details class="faq-item"><summary>Q. 인증서 형식을 변환하는 방법은?</summary><p>A. PEM→DER: <code>openssl x509 -in cert.pem -outform DER -out cert.der</code>. DER→PEM: <code>openssl x509 -in cert.der -inform DER -outform PEM -out cert.pem</code>. PEM→P12: <code>openssl pkcs12 -export -in cert.pem -inkey key.pem -out cert.p12</code>.</p></details>`
   },
-  en: {
+  en: {pemLabel:'SSL/TLS certificate PEM decoder & content parser',
     pageTitle: 'SSL Decoder — Modoo Tool',
     h1: 'SSL <span>Decoder</span>',
     sub: 'Decode SSL/TLS certificate PEM — parse content & structure',
