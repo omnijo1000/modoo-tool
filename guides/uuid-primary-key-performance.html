@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"UUID를 DB 기본키로 쓰면 느려지는 이유 — B-트리 페이지 분할과 v7·ULID 대안","description":"UUID v4를 관계형DB 기본키(클러스터드 인덱스)로 쓰면 왜 삽입 성능이 나빠지는지, B-트리 페이지 분할·캐시 지역성 저하 원리와 UUID v7·ULID가 이를 어떻게 해결하는지 정리합니다.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"UUID를 DB 기본키로 쓰면 느려지는 이유 — B-트리 페이지 분할과 v7·ULID 대안","description":"UUID v4를 관계형DB 기본키(클러스터드 인덱스)로 쓰면 왜 삽입 성능이 나빠지는지, B-트리 페이지 분할·캐시 지역성 저하 원리와 UUID v7·ULID가 이를 어떻게 해결하는지 정리합니다.","datePublished":"2026-08-19","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -84,15 +84,15 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
   <h1>UUID를 DB 기본키로 쓰면 느려지는 이유 — B-트리 페이지 분할과 v7·ULID 대안</h1>
-  <p class="meta">가이드 · 2026-08-19 최종 확인</p>
+  <p class="meta">가이드 · 2026-12-14 최종 확인</p>
 
-  <p>"기본키는 UUID로 쓰면 안전하다"는 말은 맞지만, 여기서 흔히 놓치는 게 있습니다. 어떤 UUID를 쓰느냐에 따라 결과가 완전히 달라진다는 점입니다. 특히 가장 널리 쓰이는 <strong>UUID v4(완전 랜덤)</strong>를 MySQL InnoDB나 PostgreSQL 같은 관계형DB의 기본키로 그대로 쓰면, 테이블이 커질수록 삽입 성능이 눈에 띄게 나빠지는 경우가 많습니다. 이 가이드에서는 그 원인을 인덱스 내부 구조 수준에서 풀어보고, 최근 표준화된 UUID v7과 ULID가 왜 대안으로 떠올랐는지, 그럼에도 여전히 랜덤 UUID를 써야 하는 상황은 무엇인지 정리합니다.</p>
+  <p>"기본키는 UUID로 쓰면 안전하다"는 말은 맞지만, 여기서 흔히 놓치는 게 있습니다. 어떤 UUID를 쓰느냐에 따라 결과가 완전히 달라진다는 점입니다. 특히 가장 널리 쓰이는 UUID v4(완전 랜덤)를 MySQL InnoDB처럼 기본키가 클러스터드 인덱스인 DB의 기본키로 그대로 쓰면, 테이블이 커질수록 삽입 성능이 눈에 띄게 나빠지는 경우가 많습니다. (PostgreSQL은 테이블을 클러스터드 인덱스가 아닌 힙으로 저장하므로 행 배치보다 인덱스 지역성 문제로 나타나지만, 랜덤 키가 인덱스 삽입을 흩뜨리는 점은 같습니다.) 이 가이드에서는 그 원인을 인덱스 내부 구조 수준에서 풀어보고, 최근 표준화된 UUID v7과 ULID가 왜 대안으로 떠올랐는지, 그럼에도 여전히 랜덤 UUID를 써야 하는 상황은 무엇인지 정리합니다.</p>
 
   <h2>1. 클러스터드 인덱스와 "정렬된 채로 쌓인다"는 전제</h2>
   <p>InnoDB는 기본키를 <strong>클러스터드 인덱스</strong>로 사용합니다. 즉 실제 행 데이터 자체가 기본키 값 순서대로 B-트리 리프 페이지에 물리적으로 저장됩니다. auto-increment 정수를 기본키로 쓰면 새 행은 항상 지금까지 저장된 값보다 큰 값이므로, 매번 인덱스의 가장 오른쪽 끝(최신 페이지) 하나에만 이어 붙습니다. 이 페이지는 방금 썼기 때문에 버퍼풀(메모리 캐시)에 이미 올라와 있을 확률이 높고, 디스크 접근 없이 빠르게 삽입이 끝납니다. 순차 키의 삽입 성능이 좋은 이유는 바로 이 "항상 같은 끝자리만 건드린다"는 성질 때문입니다.</p>
 
   <h2>2. 랜덤 UUID가 깨뜨리는 지역성 — 페이지 분할과 캐시 미스</h2>
-  <p>UUID v4는 122비트가 통계적으로 완전 랜덤입니다. 새로 삽입되는 값이 기존에 저장된 값들의 정렬 순서 어디에 떨어질지 전혀 예측할 수 없다는 뜻입니다. 결과적으로 삽입이 인덱스 전체 키 공간에 걸쳐 균등하게 흩뿌려지고, 매번 이미 꽉 찬 리프 페이지 중간을 비집고 들어가야 합니다. 페이지가 가득 차 있으면 InnoDB는 그 페이지를 반으로 쪼개 새 페이지를 만드는 <strong>페이지 분할(page split)</strong>을 수행하는데, 이 과정에서 페이지가 평균적으로 절반만 채워진 상태가 되어(인덱스 단편화) 같은 데이터를 저장하는 데 더 많은 페이지·디스크 공간이 필요해집니다. 더 치명적인 건, 테이블이 버퍼풀 크기를 넘어서면 랜덤한 위치의 페이지가 캐시에 없을 확률이 높아져 삽입 한 번마다 디스크에서 페이지를 읽어와야 하는 경우가 늘어난다는 점입니다. 순차 키는 "핫 페이지 하나"만 계속 재사용하지만, 랜덤 키는 테이블 전체에 걸쳐 콜드 페이지를 계속 건드리므로 I/O 부담이 구조적으로 큽니다. 여기에 더해, 세컨더리 인덱스는 내부적으로 기본키 값을 함께 저장하므로 기본키가 클수록(UUID는 16바이트로 정수 기본키의 4배) 세컨더리 인덱스 크기도 함께 불어나는 부수 효과도 있습니다.</p>
+  <p>UUID v4는 122비트가 통계적으로 완전 랜덤입니다. 새로 삽입되는 값이 기존에 저장된 값들의 정렬 순서 어디에 떨어질지 전혀 예측할 수 없다는 뜻입니다. 결과적으로 삽입이 인덱스 전체 키 공간에 걸쳐 균등하게 흩뿌려지고, 매번 이미 꽉 찬 리프 페이지 중간을 비집고 들어가야 합니다. 페이지가 가득 차 있으면 InnoDB는 그 페이지를 반으로 쪼개 새 페이지를 만드는 <strong>페이지 분할(page split)</strong>을 수행하는데, 이 과정이 반복되면 페이지가 부분적으로만 채워진 상태가 되어(인덱스 단편화) 같은 데이터를 저장하는 데 더 많은 페이지·디스크 공간이 필요해집니다. 더 치명적인 건, 테이블이 버퍼풀 크기를 넘어서면 랜덤한 위치의 페이지가 캐시에 없을 확률이 높아져 삽입 한 번마다 디스크에서 페이지를 읽어와야 하는 경우가 늘어난다는 점입니다. 순차 키는 "핫 페이지 하나"만 계속 재사용하지만, 랜덤 키는 테이블 전체에 걸쳐 콜드 페이지를 계속 건드리므로 I/O 부담이 구조적으로 큽니다. 여기에 더해, 세컨더리 인덱스는 내부적으로 기본키 값을 함께 저장하므로 기본키가 클수록(UUID는 16바이트로 4바이트 INT의 4배, 8바이트 BIGINT의 2배) 세컨더리 인덱스 크기도 함께 불어나는 부수 효과도 있습니다.</p>
 
   <div class="box">
     <strong>정리</strong>: 랜덤 UUID 기본키의 성능 저하는 "UUID라서"가 아니라 "값이 정렬 순서상 예측 불가능하게 흩어지기 때문"입니다. 문제의 본질은 클러스터드 인덱스에 <em>비순차적인</em> 값을 계속 끼워 넣는 데 있습니다.

@@ -1175,7 +1175,9 @@
         var hasEn = items.some(function (it) { return !/[\uAC00-\uD7A3]/.test(it.name); });
         if (!hasEn) continue;
         if (s.__rtFaqOrig === undefined) s.__rtFaqOrig = s.textContent;
-        nodes.forEach(function (n) { n.mainEntity = items; });
+        // 내용(mainEntity)만 영문으로 바꾸고 inLanguage:"ko"가 남으면 거짓 표기가 된다.
+        // KO 모드 복귀 시에는 __rtFaqOrig 원문 복원으로 ko 표기도 같이 돌아온다.
+        nodes.forEach(function (n) { n.mainEntity = items; n.inLanguage = 'en'; });
         s.textContent = JSON.stringify(data);
       }
     } catch (e) { /* JSON-LD 교체 실패가 관련 링크 렌더링을 망가뜨리지 않는다 */ }

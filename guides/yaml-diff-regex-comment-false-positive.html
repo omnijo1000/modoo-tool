@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"YAML Diff 비교기는 사실 YAML을 이해하지 못한다","description":"YAML diff 도구가 실제로 YAML 문법을 파싱하는지, 아니면 줄 단위 정규식으로 텍스트만 비교하는지 코드로 확인합니다. 들여쓰기 무시로 인한 키 충돌, 주석 오탐, 배열 누락 등 실전 함정을 정리.","datePublished":"2026-08-20","dateModified":"2026-08-20","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"YAML Diff 비교기는 사실 YAML을 이해하지 못한다","description":"YAML diff 도구가 실제로 YAML 문법을 파싱하는지, 아니면 줄 단위 정규식으로 텍스트만 비교하는지 코드로 확인합니다. 들여쓰기 무시로 인한 키 충돌, 주석 오탐, 배열 누락 등 실전 함정을 정리.","datePublished":"2026-08-20","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -70,9 +70,9 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
   <h1>YAML Diff 비교기는 사실 YAML을 이해하지 못한다</h1>
-  <p class="meta">가이드 · 2026-08-20 최종 확인</p>
+  <p class="meta">가이드 · 2026-12-14 최종 확인</p>
 
-  <p>웹에서 무료로 제공되는 "YAML Diff" 도구 대부분은 이름과 달리 진짜 YAML 파서를 내장하고 있지 않습니다. 실제 코드를 열어보면 YAML 문법(들여쓰기 기반 중첩, 앵커·별칭, 블록 스칼라 등)을 해석하는 파서 대신, 한 줄씩 정규식으로 "키: 값" 패턴만 훑는 텍스트 비교 로직이 들어있는 경우가 많습니다. 모두의 툴의 <a href="../yaml-diff-checker.html">YAML Diff 비교기</a>도 마찬가지입니다. 이 가이드는 그 구조를 그대로 밝히고, 그 구조 때문에 실무에서 자주 겪게 되는 오탐 상황을 정리했습니다.</p>
+  <p>웹에서 무료로 제공되는 "YAML Diff" 도구 중 일부는 이름과 달리 진짜 YAML 파서를 내장하고 있지 않습니다. 실제 코드를 열어보면 YAML 문법(들여쓰기 기반 중첩, 앵커·별칭, 블록 스칼라 등)을 해석하는 파서 대신, 한 줄씩 정규식으로 "키: 값" 패턴만 훑는 텍스트 비교 로직이 들어있는 경우가 많습니다. 모두의 툴의 <a href="../yaml-diff-checker.html">YAML Diff 비교기</a>도 마찬가지입니다. 이 가이드는 그 구조를 그대로 밝히고, 그 구조 때문에 실무에서 자주 겪게 되는 오탐 상황을 정리했습니다.</p>
 
   <h2>1. 실제 동작: YAML 파서가 아니라 한 줄짜리 정규식</h2>
   <p>이 도구의 파서는 <code>^(\s*)([\w.\-]+)\s*:\s*(.*)$</code>라는 정규식으로 입력 텍스트를 한 줄씩 훑습니다. 그룹 1번은 줄 앞의 들여쓰기 공백을, 2번은 키 이름을, 3번은 콜론 뒤의 값을 캡처합니다. 문제는 1번 그룹(들여쓰기)이 캡처만 될 뿐 어디에도 사용되지 않는다는 점입니다. 그 결과 <code>database:</code> 아래 들여쓰기로 중첩된 <code>host:</code>와 최상위의 <code>host:</code>가 파서 입장에서는 완전히 동일하게 취급되어, 모든 키가 하나의 평면(flat) 객체에 담깁니다.</p>
