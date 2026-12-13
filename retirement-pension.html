@@ -45,7 +45,8 @@ gtag('js',new Date());gtag('config','G-NR6VJF0534');
 <header>
   <div class="dot"></div>
   <span class="header-label">MODOO HUB</span>
-  <a href="index.html" class="back-link">← 모두의 툴</a>
+  <a href="index.html" class="back-link" id="backBtn">← 모두의 툴</a>
+  <div class="header-actions"><button type="button" class="lang-toggle" onclick="cycleLang()" id="langBtn">🌐 EN</button></div>
 </header>
 <main>
   <div class="eyebrow">금융 · 계산기</div>
@@ -194,6 +195,7 @@ function setType(t) {
 function setV(id, v) { document.getElementById(id).value = v; calc(); }
 function fmtW(n) {
   n = Math.round(n);
+  if (window._modooLang==='en') return n.toLocaleString('en-US')+' KRW';
   if (n >= 100000000) return (n/100000000).toFixed(2).replace(/\.?0+$/,'') + '억원';
   if (n >= 10000) return Math.round(n/10000) + '만원';
   return n.toLocaleString('ko-KR') + '원';
@@ -209,7 +211,7 @@ function calc() {
     document.getElementById('mainValue').textContent = fmtW(total);
     document.getElementById('dRows').innerHTML = `
       <div class="d-row"><span class="dk">퇴직 직전 3개월 평균 월급</span><span class="dv">${fmtW(salary)}</span></div>
-      <div class="d-row"><span class="dk">근속 연수</span><span class="dv">${years}년</span></div>
+      <div class="d-row"><span class="dk">근속 연수</span><span class="dv">${years}${window._modooLang==='en'?' yrs':'년'}</span></div>
       <div class="d-row"><span class="dk">산출 기준</span><span class="dv">평균월급 × 근속연수</span></div>
       <div class="d-row" style="font-weight:700"><span class="dk">DB형 퇴직연금 (세전)</span><span class="dv" style="color:var(--accent2)">${fmtW(total)}</span></div>`;
     document.getElementById('gainRow').style.display = 'none';
@@ -244,7 +246,7 @@ function calc() {
     document.getElementById('mainValue').textContent = fmtW(total);
     document.getElementById('dRows').innerHTML = `
       <div class="d-row"><span class="dk">초기 연봉</span><span class="dv">${fmtW(salary)}</span></div>
-      <div class="d-row"><span class="dk">근속 기간</span><span class="dv">${years}년</span></div>
+      <div class="d-row"><span class="dk">근속 기간</span><span class="dv">${years}${window._modooLang==='en'?' yrs':'년'}</span></div>
       <div class="d-row"><span class="dk">총 납입 원금 (누계)</span><span class="dv">${fmtW(principal)}</span></div>
       <div class="d-row"><span class="dk">예상 투자 수익</span><span class="dv" style="color:var(--green)">${fmtW(gain)}</span></div>
       <div class="d-row" style="font-weight:700"><span class="dk">DC형 퇴직연금 합계</span><span class="dv" style="color:var(--accent2)">${fmtW(total)}</span></div>`;
@@ -253,6 +255,21 @@ function calc() {
     res.classList.add('show');
   }
 }
+</script>
+<script>
+/* i18n ko/en — finance upgrade 2026-12-13. Calc logic untouched; only visible text is localised. */
+const _i18n={ko:{pageTitle:"퇴직연금 계산기 2026 - DB형·DC형 퇴직연금 예상 수령액 자동 계산",langBtn:'🌐 EN',backBtn:'← 모두의 툴',seoHtml:''},en:{pageTitle:"Retirement Pension Calculator 2026 — DB & DC Pension Estimates",langBtn:'🌐 한국어',backBtn:'← All Tools',seoHtml:"<h2>What is a retirement pension?</h2><p>Severance pay is kept inside the company and paid out in a lump sum at retirement, while a retirement pension is accumulated each year at an outside financial institution (bank, securities firm, or insurer) and managed safely — that is the fundamental difference. The problem is that most workers do not know whether they are DB or DC, or how the difference affects what they actually receive.</p><p><strong>DB (defined benefit)</strong> fixes the payout in advance based on the average pay of the last 3 months before retirement, and the employer bears the management responsibility. <strong>DC (defined contribution)</strong> works the other way: the employer contributes at least 1/12 of annual salary each year into an account in the worker's name, and the final payout varies with investment performance. In short, DB fixes <em>how much you receive</em> and DC fixes <em>how much is put in</em>. DC tends to suit people who change jobs often or like investing; DB suits those who want a fixed, stable payout.</p><h2>2026 retirement pension tax guide</h2><p>Tax treatment at payout is a key variable. A lump-sum severance payment is taxed as retirement income, but if you transfer it to an IRP (individual retirement pension) account and receive it as a pension from age 55, pension income tax rates apply and the tax burden falls. For the first 10 years of pension receipt only 70% of the retirement income tax rate applies, and from year 11 only 60%, saving roughly 30–40% versus a lump sum. As an additional strategy, pension savings, DC pensions, and IRP contributions can total up to ₩18M a year, with a tax credit on contributions up to ₩9M a year (16.5% if total salary is ₩5.5M or less, 13.2% above that).</p><h2>FAQ</h2><p><strong>Q. What is the difference between DB and DC?</strong><br>A. DB pays a fixed amount: average pay of the last 3 months × years of service. DC contributes 1/12 of annual salary each year, and the payout varies with investment returns.</p><p><strong>Q. Which type is better?</strong><br>A. DB is better when salary growth is high; DC is better when investment returns are expected to beat salary growth. With long-term compounding, DC is often better.</p><p><strong>Q. Is tax charged on a retirement pension?</strong><br>A. Pension income tax (3.3–5.5%) applies when receiving it as a pension from an IRP account after age 55. A lump sum is taxed as retirement income, so pension-style receipt is usually better for tax.</p><p><strong>Q. How should I manage a DC pension?</strong><br>A. When young, raise the equity-fund share; as retirement approaches, shift to bonds and principal-guaranteed products. Review the portfolio at least once a year, and low-fee index funds help long-term returns.</p><p><strong>Q. When is a mid-term withdrawal possible?</strong><br>A. Statutory reasons include: a no-home worker buying their own home, jeonse/deposit costs, medical care of 6+ months for yourself, your spouse, or dependents, bankruptcy, or personal rehabilitation.</p>"}};
+const _i18nText={"금융 · 계산기": "Finance · Calculator", "퇴직연금": "Retirement pension", "계산기": "Calculator", "DB형(확정급여) · DC형(확정기여) 퇴직연금 예상 수령액 시뮬레이션": "DB (defined benefit) & DC (defined contribution) retirement pension estimates", "DB형 (확정급여)": "DB (defined benefit)", "DC형 (확정기여)": "DC (defined contribution)", "퇴직 직전 3개월 평균 월급": "Average monthly pay in last 3 months before retirement", "원": "KRW", "300만": "₩3M", "400만": "₩4M", "500만": "₩5M", "700만": "₩7M", "근속 연수": "Years of service", "년": "yrs", "5년": "5 yrs", "10년": "10 yrs", "20년": "20 yrs", "30년": "30 yrs", "현재 연봉 (세전)": "Current annual salary (pre-tax)", "4천만": "₩40M", "5천만": "₩50M", "7천만": "₩70M", "1억": "₩100M", "근속 연수 (남은 재직 기간)": "Years of service (remaining employment)", "연간 연봉 인상률": "Annual salary growth rate", "예상 연 투자 수익률": "Expected annual investment return", "보수 3%": "Conservative 3%", "중립 5%": "Neutral 5%", "적극 7%": "Aggressive 7%", "예상 퇴직연금": "Estimated retirement pension", "투자 수익 (원금 대비)": "Investment gain (vs principal)", "DB형": "DB", ": 회사가 운용 책임. 퇴직 직전 3개월 평균임금 × 근속연수가 확정 지급됩니다.": ": The employer manages the fund. Average pay in the last 3 months × years of service is paid as a fixed amount.", "DC형": "DC", ": 근로자가 직접 운용. 연봉의 1/12을 매년 납입하며 수익률에 따라 수령액이 달라집니다.": ": You manage the fund yourself. 1/12 of annual salary is contributed each year, and the payout varies with returns.", "예상 퇴직연금 (세전)": "Estimated retirement pension (pre-tax)", "예상 DC형 퇴직연금": "Estimated DC retirement pension", "산출 기준": "Formula", "평균월급 × 근속연수": "Avg monthly pay × years of service", "DB형 퇴직연금 (세전)": "DB retirement pension (pre-tax)", "초기 연봉": "Starting annual salary", "근속 기간": "Service period", "총 납입 원금 (누계)": "Total contributions (cumulative)", "예상 투자 수익": "Expected investment gain", "DC형 퇴직연금 합계": "DC retirement pension total"};
+const _i18nPh={};
+let _lang='ko';const LANGS=['ko','en'];
+const _origText=new WeakMap();const _phOrig={};let _seoOrig=null;let _localizing=false;
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=navigator.language?.slice(0,2);return n==='ko'?'ko':'en';}
+function cycleLang(){const idx=LANGS.indexOf(_lang);_lang=LANGS[(idx+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const url=new URL(location.href);url.searchParams.set('lang',_lang);history.replaceState({},'',url);applyLang();}
+function _localizeText(){const host=document.querySelector('main');if(!host)return;const walker=document.createTreeWalker(host,NodeFilter.SHOW_TEXT);const nodes=[];let n;while((n=walker.nextNode()))nodes.push(n);for(const node of nodes){const el=node.parentElement;if(!el)continue;if(el.closest('.seo')||el.closest('.guide-links')||el.closest('script')||el.closest('style'))continue;if(!_origText.has(node)&&!/[가-힣]/.test(node.nodeValue))continue;if(!_origText.has(node))_origText.set(node,node.nodeValue);const original=_origText.get(node);const m=original.match(/^(\s*)([\s\S]*?)(\s*)$/);const core=m?m[2].replace(/\s+/g,' '):original;let next=original;if(_lang==='en'&&_i18nText[core]!==undefined)next=m?m[1]+_i18nText[core]+m[3]:_i18nText[core];if(node.nodeValue!==next)node.nodeValue=next;}}
+function applyLang(){const t=_i18n[_lang];window._modooLang=_lang;document.documentElement.lang=_lang;document.title=t.pageTitle;const lb=document.getElementById('langBtn');if(lb)lb.textContent=t.langBtn;const bb=document.getElementById('backBtn');if(bb)bb.innerHTML=t.backBtn;for(const id of Object.keys(_i18nPh)){const el=document.getElementById(id);if(!el)continue;if(!(_phOrig[id]))_phOrig[id]=el.placeholder;el.placeholder=_lang==='en'?_i18nPh[id]:_phOrig[id];}const seo=document.querySelector('.seo');if(seo){if(_seoOrig===null)_seoOrig=seo.innerHTML;seo.innerHTML=_lang==='en'&&t.seoHtml?t.seoHtml:_seoOrig;}try{calc()}catch(e){}_localizeText();}
+
+_lang=detectLang();applyLang();
+if(typeof MutationObserver!=='undefined'){const _obs=new MutationObserver(()=>{if(_localizing)return;_localizing=true;try{_localizeText();}finally{_localizing=false;}});const _host=document.querySelector('main');if(_host)_obs.observe(_host,{childList:true,subtree:true,characterData:true});}
 </script>
 <script src="theme-instrument.js"></script>
 <script src="related.js"></script>
