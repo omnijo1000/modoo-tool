@@ -6,7 +6,7 @@
 - **현재 툴 수**: 319개 (실측 3종 일치 — CATEGORY_MAP 319개 = 실제 도구 페이지 319개 = 홈페이지 도구 카드 중 도구 링크 319개. 홈페이지 tool-card 앵커 중 8개는 가이드 링크라 도구 수에서 제외 — Pass 4(2026-12-11)에서 정정)
 - **HTML 파일**: 394개 (루트 기준, 스텁·카테고리·법적 페이지 포함)
 - **sitemap.xml**: 766 URL 항목 (루트 334 + 가이드 431 + 홈 1, 2026-12-11 실측)
-- **카테고리 허브**: /category/ 디렉토리, 11개 HTML + category-i18n.js
+- **카테고리 허브**: /category/ 디렉토리, 11개 HTML (category-i18n.js는 2026-12-13 삭제됨 — 어느 파일도 로드하지 않는 데드 파일이었음)
 
 ## 필수 코드 (모든 새 HTML 파일에 공통)
 
@@ -286,7 +286,7 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
 - `319种工具` → `N种工具`
 - `319種のツール` → `N種のツール`
 - 메타 description도 수동 업데이트
-- 함께 고칠 곳: `index.html`(카드·footer i18n), `about.html`(4개 언어), `category/*.html`의 `All N Tools`, `category/category-i18n.js`의 `.replace('{n}', 'N')`, `llms.txt`, `related.js`의 `CAT_INFO.count`
+- 함께 고칠 곳: `index.html`(카드·footer i18n), `about.html`(4개 언어), `category/*.html`의 `All N Tools`, `llms.txt`, `related.js`의 `CAT_INFO.count`
 
 ## sitemap.xml 업데이트 방법
 
@@ -354,8 +354,7 @@ related.js가 `DOMContentLoaded` 시 CATEGORY_MAP 기반으로 모든 툴 페이
 
 카드 추가 후 동기화할 항목:
 1. 섹션 헤딩 카운트: `All 15 Finance Calculators` → 수 업데이트
-2. `category-i18n.js` 내 해당 카테고리 `count:` 값 업데이트
-3. 본문 텍스트 내 하드코딩된 숫자도 함께 수정
+2. 본문 텍스트 내 하드코딩된 숫자도 함께 수정
 
 **주의**: 카테고리 허브는 글로벌(en) 대상 툴만 포함. 한국 전용 툴(salary, loan-calc 등)은 추가 불필요.
 

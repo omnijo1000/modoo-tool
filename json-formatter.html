@@ -362,7 +362,8 @@ const i18n = {
   },
 };
 
-let lang = (localStorage.getItem('modoo_lang')||localStorage.getItem('lang'));
+let lang = new URLSearchParams(location.search).get('lang');
+if (!lang || !i18n[lang]) lang = (localStorage.getItem('modoo_lang')||localStorage.getItem('lang'));
 if (!lang || !i18n[lang]) {
   const nav = navigator.language || '';
   if (nav.startsWith('zh')) lang = 'en';
@@ -420,6 +421,9 @@ function toggleLang() {
   const idx = order.indexOf(lang);
   lang = order[(idx + 1) % order.length];
   localStorage.setItem('modoo_lang', lang);
+  const url = new URL(location.href);
+  if (lang === 'ko') url.searchParams.delete('lang'); else url.searchParams.set('lang', lang);
+  history.replaceState({}, '', url);
   applyLang();
   renderFaq(lang);
 }

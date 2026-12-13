@@ -220,13 +220,23 @@ const FX_CODES=Object.keys(RATES);
 let fxMode='fixed'; /* fixed | cached | live */
 let fxDate='2026년 12월';
 let fxRefreshFailed=false; /* 저장된 환율 사용 중 백그라운드 갱신 실패 */
+function fxDateKo(s){
+  /* API 날짜 "13 Dec 2026" → 한국어 표기 "2026년 12월 13일".
+     이미 한국어 표기이거나 형식이 다르면 그대로 둔다. */
+  const m=/^(\d{1,2}) ([A-Za-z]{3}) (\d{4})$/.exec(s||'');
+  if(!m) return s;
+  const mo={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12}[m[2]];
+  if(!mo) return s;
+  return m[3]+'년 '+mo+'월 '+Number(m[1])+'일';
+}
 function fxNotice(){
   const el=document.getElementById('rateNotice');
   if(!el) return;
   const ko=(document.documentElement.lang||'en').indexOf('ko')===0;
-  if(fxMode==='live') el.textContent=ko?('✅ 실시간 환율 적용 중 — 기준일 '+fxDate+' (출처: ExchangeRate-API, open.er-api.com, 하루 1회 갱신)'):('✅ Live rates applied — as of '+fxDate+' (Source: ExchangeRate-API, open.er-api.com, updated daily)');
-  else if(fxMode==='cached'&&fxRefreshFailed) el.textContent=ko?('ℹ️ 저장된 환율 적용 중 — 기준일 '+fxDate+' (출처: ExchangeRate-API, 최신 환율 갱신에 실패했습니다 — 다음 방문 시 다시 시도합니다)'):('ℹ️ Showing saved rates — as of '+fxDate+' (Source: ExchangeRate-API, refresh failed — will retry on your next visit)');
-  else if(fxMode==='cached') el.textContent=ko?('ℹ️ 저장된 환율 적용 중 — 기준일 '+fxDate+' (출처: ExchangeRate-API, 최신 환율을 가져오는 중)'):('ℹ️ Showing saved rates — as of '+fxDate+' (Source: ExchangeRate-API, refreshing…)');
+  const ds=ko?fxDateKo(fxDate):fxDate;
+  if(fxMode==='live') el.textContent=ko?('✅ 실시간 환율 적용 중 — 기준일 '+ds+' (출처: ExchangeRate-API, open.er-api.com, 하루 1회 갱신)'):('✅ Live rates applied — as of '+ds+' (Source: ExchangeRate-API, open.er-api.com, updated daily)');
+  else if(fxMode==='cached'&&fxRefreshFailed) el.textContent=ko?('ℹ️ 저장된 환율 적용 중 — 기준일 '+ds+' (출처: ExchangeRate-API, 최신 환율 갱신에 실패했습니다 — 다음 방문 시 다시 시도합니다)'):('ℹ️ Showing saved rates — as of '+ds+' (Source: ExchangeRate-API, refresh failed — will retry on your next visit)');
+  else if(fxMode==='cached') el.textContent=ko?('ℹ️ 저장된 환율 적용 중 — 기준일 '+ds+' (출처: ExchangeRate-API, 최신 환율을 가져오는 중)'):('ℹ️ Showing saved rates — as of '+ds+' (Source: ExchangeRate-API, refreshing…)');
   else el.textContent=ko?'⚠️ 실시간 환율을 불러오지 못해 고정 참고값(2026년 12월 스냅샷)으로 계산합니다. 실제 거래 전에는 은행 고시 환율을 확인하세요.':'⚠️ Live rates unavailable — calculating with fixed reference rates (Dec 2026 snapshot). Check your bank’s quoted rate before transacting.';
 }
 function fxFetchFailed(){
