@@ -30,7 +30,7 @@
 {"@context":"https://schema.org","@type":"Article","headline":"인쇄용 300DPI 사진이 118로 잘못 표시되는 이유","description":"카메라·편집 소프트웨어가 해상도를 센티미터 단위로 저장할 때 DPI 도구가 이를 인치 단위로 착각해 300이 118로 잘못 표시되는 원인을 EXIF ResolutionUnit 태그 레벨로 해부합니다.","datePublished":"2026-08-21","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
-:root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
+:root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#828282;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
 .skip-link{position:absolute;left:12px;top:-48px;z-index:100;background:var(--surface);color:var(--text);border:1px solid var(--accent);border-radius:8px;padding:8px 14px;font-size:13px;text-decoration:none;transition:top .15s;}
 .skip-link:focus{top:12px;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -93,7 +93,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   <p><code>image-dpi-checker.html</code>의 실제 코드를 확인한 결과, JPEG 파일의 APP1 마커 안 TIFF 헤더를 직접 파싱해 XResolution·YResolution(태그 0x011A/0x011B)뿐 아니라 <strong>ResolutionUnit(태그 0x0128)도 함께 읽고 있으며, 값이 3(센티미터)일 때만 2.54를 곱해 DPI로 환산</strong>하는 로직이 실제로 존재합니다. 코드에서는 <code>const unitToDpi=resUnit===3?2.54:1;</code>로 조건을 판단한 뒤 <code>xRes*unitToDpi</code>로 최종 DPI를 계산합니다. 즉 이 항목에서 설명한 "118 버그"는 이 도구 자체에는 해당하지 않으며, 정확히 이런 오판을 막기 위해 단위 필드를 명시적으로 체크하도록 만들어져 있습니다. <a href="../image-dpi-checker.html">이미지 DPI 확인기</a>로 직접 파일을 올려 ResolutionUnit이 어느 쪽으로 기록돼 있는지 확인해볼 수 있습니다.</p>
 
   <h2>4. PNG·WebP는 애초에 다른 문제</h2>
-  <p>이 도구는 JPEG의 EXIF만 파싱합니다. PNG·WebP·AVIF 등 JPEG가 아닌 파일은 해상도 메타데이터(pHYs 청크나 EXIF 등)가 있어도 읽지 않고 72 DPI 기본값으로 표시하며, EXIF가 없는 JPEG도 마찬가지입니다. 이는 "정보 없음"에 대한 이 도구의 기본값 처리일 뿐, 파일 자체에 해상도 정보가 없다는 뜻은 아닙니다. 인쇄용 파일이라면 애초에 픽셀 크기와 목표 인쇄 크기를 직접 나눠서 DPI를 역산하는 편이 더 정확한데, 이 계산은 <a href="../image-dimension-checker.html">이미지 크기 확인기</a>에서 픽셀 치수를 먼저 확인한 뒤 인쇄 크기(인치)로 나누면 됩니다.</p>
+  <p>이 도구는 JPEG의 EXIF만 파싱합니다. PNG·WebP·AVIF 등 JPEG가 아닌 파일은 해상도 메타데이터(pHYs 청크나 EXIF 등)가 있어도 읽지 않고 72 DPI 기본값으로 표시하며, EXIF가 없는 JPEG도 마찬가지입니다. 이는 "정보 없음"에 대한 이 도구의 기본값 처리일 뿐, 파일 자체에 해상도 정보가 없다는 뜻은 아닙니다. 결과 화면에는 이 경우 DPI 배지와 인쇄 크기 옆에 "가정값"임이 명시되므로, 72라는 숫자를 실제 측정값으로 오해하지 않도록 표시됩니다. 인쇄용 파일이라면 애초에 픽셀 크기와 목표 인쇄 크기를 직접 나눠서 DPI를 역산하는 편이 더 정확한데, 이 계산은 <a href="../image-dimension-checker.html">이미지 크기 확인기</a>에서 픽셀 치수를 먼저 확인한 뒤 인쇄 크기(인치)로 나누면 됩니다.</p>
 
   <h2>5. 실무에서 확인해야 할 순서</h2>
   <ul>
@@ -105,7 +105,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   <h2>자주 묻는 질문</h2>
   <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. 이 사이트의 이미지 DPI 확인기도 118 버그가 있나요?</summary><p style="margin-top:8px;">아니요. 실제 코드를 확인한 결과 ResolutionUnit 태그를 읽어 값이 3(센티미터)일 때 2.54를 곱해 정확히 DPI로 환산하는 로직이 이미 구현돼 있습니다. 이 가이드에서 설명한 버그는 이 필드를 무시하는 일부 다른 뷰어·소프트웨어에서 발생할 수 있는 일반적인 함정입니다.</p></details>
   <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. 왜 하필 카메라·소프트웨어가 센티미터 단위로 저장하나요?</summary><p style="margin-top:8px;">국제단위계(SI)를 기본으로 쓰는 지역에서 만들어진 일부 장비·소프트웨어가 인치 대신 센티미터를 기본값으로 설정해두는 경우가 있습니다. EXIF 표준 자체는 이를 허용하며 ResolutionUnit 필드로 명시하도록 설계돼 있으므로, 표준을 준수하는 값이더라도 이를 무시하고 읽으면 문제가 생기는 구조입니다.</p></details>
-  <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. PNG 파일도 이 버그의 영향을 받나요?</summary><p style="margin-top:8px;">아니요. 이 도구는 JPEG EXIF만 읽으므로, PNG 파일은 해상도 메타데이터가 있어도 읽지 않고 72 DPI 기본값으로 표시됩니다. 이는 단위 변환 오류가 아니라 이 도구의 처리 범위 때문입니다.</p></details>
+  <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. PNG 파일도 이 버그의 영향을 받나요?</summary><p style="margin-top:8px;">아니요. 이 도구는 JPEG EXIF만 읽으므로, PNG 파일은 해상도 메타데이터가 있어도 읽지 않고 72 DPI 가정값으로 계산하며, 결과에 가정값임이 표시됩니다. 이는 단위 변환 오류가 아니라 이 도구의 처리 범위 때문입니다.</p></details>
   <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. 118 DPI로 표시된 사진을 그냥 인쇄하면 실제로 저품질로 나오나요?</summary><p style="margin-top:8px;">표시값이 단위 변환 오류로 인한 것이라면 실제 픽셀 데이터 자체는 손상되지 않았으므로, 올바른 도구로 다시 확인하면 실제 인쇄 품질에는 문제가 없을 수 있습니다. 다만 표시된 118이 실제로 정확한 값(단위 오류가 아닌 진짜 낮은 해상도)이라면 인쇄 시 흐릿하게 나올 수 있으므로, 반드시 ResolutionUnit 값과 픽셀 치수를 함께 교차 확인하는 것이 안전합니다.</p></details>
 
   <div class="tool-links">
