@@ -140,7 +140,9 @@ async function handleFile(file){
   if(!window.pdfjsLib){document.getElementById('resultMsg').innerHTML=`<div class="result-msg err">${t.libError}</div>`;return;}
   _fileName=file.name;
   _pdfBytes=new Uint8Array(await file.arrayBuffer());
-  const pdf=await pdfjsLib.getDocument({data:_pdfBytes}).promise;
+  // NB: pass a COPY to pdf.js — it transfers (detaches) the buffer to its
+  // worker, which would leave _pdfBytes empty for pdf-lib below.
+  const pdf=await pdfjsLib.getDocument({data:_pdfBytes.slice()}).promise;
   const meta=await pdf.getMetadata().catch(()=>({info:{}}));
   _metaInfo=meta.info||{};
   renderMetaTable();
