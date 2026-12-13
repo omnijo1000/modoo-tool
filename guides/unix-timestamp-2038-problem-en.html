@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080B14">
+<title>Unix Timestamps and the Year 2038 Problem, Explained</title>
+<meta name="description" content="Why Unix timestamps count from January 1, 1970, why the signed 32-bit integer limit hits January 19, 2038, and why the problem still lingers in embedded systems and old databases — and why JavaScript Date is free of it.">
+<link rel="canonical" href="https://modoohub.com/guides/unix-timestamp-2038-problem-en.html">
+<meta property="og:title" content="Unix Timestamps and the Year 2038 Problem, Explained">
+<meta property="og:description" content="Why Unix timestamps count from January 1, 1970, why the signed 32-bit integer limit hits January 19, 2038, and why the problem still lingers in embedded systems and old databases — and why JavaScript Date is free of it.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://modoohub.com/guides/unix-timestamp-2038-problem-en.html">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Unix Timestamps and the Year 2038 Problem, Explained">
+<meta name="twitter:description" content="Why Unix timestamps count from January 1, 1970, why the signed 32-bit integer limit hits January 19, 2038, and why the problem still lingers in embedded systems and old databases — and why JavaScript Date is free of it.">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/guides/unix-timestamp-2038-problem.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/guides/unix-timestamp-2038-problem-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/guides/unix-timestamp-2038-problem.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/fonts.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Unix Timestamps and the Year 2038 Problem, Explained — Why a 32-Bit Overflow Hits That Day","description":"Why Unix timestamps count from January 1, 1970, why the signed 32-bit integer limit hits January 19, 2038, why the problem still remains in embedded systems and old databases, and why JavaScript Date is free of it — with the calculation process.","datePublished":"2026-12-13","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What exactly is the Year 2038 problem?","acceptedAnswer":{"@type":"Answer","text":"In systems that store Unix timestamps as a signed 32-bit integer, the moment the value passes January 19, 2038, 03:14:07 UTC, it overflows and flips to a negative number. Past that moment, the system miscalculates the time as December 1901."}},
+{"@type":"Question","name":"Why does the problem occur at exactly 2,147,483,647 seconds?","acceptedAnswer":{"@type":"Answer","text":"A signed 32-bit integer uses 1 bit to indicate the sign (positive/negative) and the remaining 31 bits to express the magnitude, so its maximum value is 2 to the 31st power minus 1 — 2,147,483,647. That many seconds after January 1, 1970, 00:00 is exactly January 19, 2038, 03:14:07 UTC, and when the value increases by 1 the next second, the top sign bit flips and it is interpreted as a negative number."}},
+{"@type":"Question","name":"Does using a 64-bit system make the problem disappear completely?","acceptedAnswer":{"@type":"Answer","text":"Modern operating systems such as Linux, macOS, and Windows that use a 64-bit time_t have their representable range extended to hundreds of billions of years, so they are effectively free of the problem. However, old 32-bit embedded devices, legacy firmware, and old database schemas that store timestamps in 32-bit integer columns can still be affected."}},
+{"@type":"Question","name":"Does this site's timestamp converter have the Year 2038 problem?","acceptedAnswer":{"@type":"Answer","text":"No. JavaScript's Date object stores milliseconds from January 1, 1970 as a double-precision floating-point number (64-bit double), so its representable range reaches about ±275,760 years. The structure makes a 32-bit integer overflow impossible, so the tool works normally regardless of 2038."}},
+{"@type":"Question","name":"What date is 2,147,483,647 seconds in real terms?","acceptedAnswer":{"@type":"Answer","text":"Adding 2,147,483,647 seconds to 1970-01-01 00:00:00 UTC gives 2038-01-19 03:14:07 UTC. Just one second later, at 2,147,483,648, a signed 32-bit integer cannot express the value, so it flips to -2,147,483,648, which is misinterpreted as December 13, 1901, 20:45:52 UTC."}}
+]}
+</script>
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
+.skip-link{position:absolute;left:12px;top:-48px;z-index:100;background:var(--surface);color:var(--text);border:1px solid var(--accent);border-radius:8px;padding:8px 14px;font-size:13px;text-decoration:none;transition:top .15s;}
+.skip-link:focus{top:12px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;line-height:1.8;}
+header{border-bottom:1px solid var(--border);padding:16px 20px;display:flex;align-items:center;gap:10px;}
+.logo{font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;letter-spacing:.1em;}
+.back-link{margin-left:auto;font-size:12px;color:var(--text-dim);text-decoration:none;}
+.back-link:hover{color:var(--text-muted);}
+main{max-width:760px;margin:0 auto;padding:40px 20px 80px;}
+h1{font-size:clamp(24px,4vw,34px);font-weight:700;margin-bottom:10px;line-height:1.3;}
+.meta{font-size:13px;color:var(--text-dim);margin-bottom:36px;}
+h2{font-size:20px;font-weight:700;margin:36px 0 14px;color:var(--text);border-left:3px solid var(--accent);padding-left:12px;}
+h3{font-size:16px;font-weight:700;margin:22px 0 10px;color:var(--text-muted);}
+p{font-size:15px;color:#ccc;margin-bottom:14px;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;}
+th{background:var(--surface);color:var(--text-muted);font-weight:700;}
+td{color:#ccc;}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin:18px 0;}
+.box strong{color:var(--accent);}
+ul,ol{margin:10px 0 14px 22px;color:#ccc;font-size:15px;}
+li{margin-bottom:6px;}
+.tool-links{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0;}
+.tool-links a{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:13px;color:var(--text-muted);}
+.tool-links a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none;}
+footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-size:12px;color:var(--text-dim);}
+details.faq-item{border:1px solid var(--border);border-radius:6px;margin-bottom:8px;}
+details.faq-item summary{padding:10px 14px;cursor:pointer;font-size:14px;font-weight:600;color:var(--text-muted);list-style:none;}
+details.faq-item summary::-webkit-details-marker{display:none;}
+details.faq-item[open] summary{border-bottom:1px solid var(--border);}
+details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-height:1.8;margin-bottom:0;}
+</style>
+<script src="../consent.js"></script>
+</head>
+<body>
+<header>
+  <span class="logo">MODOO HUB</span>
+  <a href="../index.html?lang=en" class="back-link">← All Tools</a>
+</header>
+<a href="#main" class="skip-link">Skip to content</a>
+<main id="main" tabindex="-1">
+  <h1>Unix Timestamps and the Year 2038 Problem, Explained — Why a 32-Bit Overflow Hits That Day</h1>
+  <p class="meta">Guide · Last verified Dec 13, 2026</p>
+
+  <p>A Unix timestamp, as commonly seen in server logs, databases, and API responses, looks like just "this moment expressed as a single number" — but depending on which integer type that number is stored in, it can lead to a serious bug in which a system miscalculates time at a specific future moment. That's the so-called "Year 2038 problem" (Y2K38). This guide walks through the definition of a Unix timestamp, why January 19, 2038 is the boundary line, using the binary calculation, why the problem hasn't completely disappeared from practice, and why this site's timestamp converter is unaffected by it.</p>
+
+  <h2>1. What is a Unix timestamp</h2>
+  <p>A Unix timestamp (Unix epoch) takes January 1, 1970, 00:00:00 UTC as its reference point (0) and expresses the time elapsed since then as a single integer in seconds (or milliseconds). Handling dates and times as a single integer instead of a complex "year-month-day hour:minute:second" string makes comparing, subtracting, and sorting times a single arithmetic operation, so everything from OS kernels to databases and web APIs has adopted this approach. The problem is "what size box to put this integer in." Early Unix-family systems and C's <strong>time_t</strong> type conventionally stored this value as a <strong>signed 32-bit integer</strong>, and that choice later created the boundary line.</p>
+
+  <h2>2. Why 2038, of all years — the 2-to-the-31st calculation</h2>
+  <p>A 32-bit integer has 32 binary digits (bits) in total, but a signed integer spends the highest bit on indicating "positive or negative." Only the remaining 31 bits express magnitude, so the largest representable value is 2 to the 31st power minus 1 — <strong>2,147,483,647</strong> (2^31 = 2,147,483,648, and because counting starts at 0, the maximum is one less). Converting that number into "how many seconds after January 1, 1970, 00:00" gives exactly <strong>January 19, 2038, 03:14:07 UTC</strong>. At the moment exactly one second passes that point and the value should become 2,147,483,648, a signed 32-bit integer has no room to hold that value, so the top sign bit flips and the whole value bounces to the smallest negative number, −2,147,483,648. The system interprets that negative number as "that far before January 1, 1970," so even though it is actually 2038, the clock jumps to <strong>December 1901</strong>.</p>
+
+  <div class="box">
+    <strong>Worked example</strong>: Adding 2,147,483,647 seconds to 1970-01-01 00:00:00 UTC gives 2038-01-19 03:14:07 UTC (2,147,483,647 seconds ÷ 86,400 seconds/day ≈ 24,855.13 days ≈ about 68 years plus 18 days, 3 hours, 14 minutes, 7 seconds). The moment one more second passes and the value becomes 2,147,483,648, it leaves the signed 32-bit integer range (−2,147,483,648 to 2,147,483,647), an overflow occurs, and the value flips to −2,147,483,648. That is miscalculated again as December 13, 1901, 20:45:52 UTC — about 68 years before the 1970 reference.
+  </div>
+
+  <h2>3. Why it's still an issue in the 64-bit era</h2>
+  <p>Major operating systems — the latest Linux kernel, macOS, Windows — have already completed the switch to <strong>64-bit time_t</strong>. The range expressible as a signed 64-bit integer extends to about 292 billion years AD, so for practical purposes there's no need to worry about this problem until the end of human civilization. Yet the Year 2038 problem is still talked about because the systems that handle time don't end with the kernel. <strong>32-bit embedded systems</strong> inside factory equipment, telecom gear, and automotive ECUs (electronic control units) often still use the old 32-bit time_t because of resource constraints and long replacement cycles, and once installed in the field such devices can run unchanged for 10–20 years. Old systems whose schemas were designed to store timestamps as a <strong>32-bit integer (INT)</strong> date column in a database carry the same risk. Migrating the column type to BIGINT (64-bit) looks simple, but the application code, indexes, and stored procedures referencing that column all have to be checked, so in real workplaces the job keeps getting postponed until the problem is suddenly at the door — a pattern reported repeatedly.</p>
+
+  <h2>4. Why JavaScript Date is free of this problem</h2>
+  <p>JavaScript running in the browser — including this site's <a href="../timestamp.html?lang=en">Timestamp Converter</a> — doesn't handle time as a 32-bit integer in the first place. JavaScript's <strong>Date object</strong> stores the millisecond value from midnight UTC on January 1, 1970 as a <strong>double-precision floating-point number (64-bit double)</strong>. The range that type can represent precisely as an integer reaches about ±285,616 years (the Date object itself supports a range of about ±275,760 years per spec), so the phenomenon of running out of room at a specific moment and flipping the value — as with a 32-bit integer — structurally cannot occur. In other words, because "32-bit integer seconds" and "64-bit floating-point milliseconds" differ from the start in how many digits of time range they can hold, a tool that handles time using only the Date object in a web browser or Node.js environment is unaffected even when 2038 arrives.</p>
+
+  <h2>5. Summary</h2>
+  <ul>
+    <li><strong>The essence of the problem</strong>: The signed 32-bit integer (time_t) representation limit of 2,147,483,647 seconds falls on January 19, 2038, 03:14:07 UTC, and an overflow occurs the next second.</li>
+    <li><strong>Risk zones that remain</strong>: 32-bit embedded devices and old 32-bit integer database schemas still need checking now.</li>
+    <li><strong>This site's tool is safe</strong>: JavaScript Date uses 64-bit floating-point milliseconds, so it works normally regardless of 2038.</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  <details class="faq-item"><summary>Q. What exactly is the Year 2038 problem?</summary><p>A. In systems that store Unix timestamps as a signed 32-bit integer, the moment the value passes January 19, 2038, 03:14:07 UTC, it overflows and flips to a negative number. Past that moment, the system miscalculates the time as December 1901.</p></details>
+  <details class="faq-item"><summary>Q. Why does the problem occur at exactly 2,147,483,647 seconds?</summary><p>A. A signed 32-bit integer uses 1 bit to indicate the sign (positive/negative) and the remaining 31 bits to express the magnitude, so its maximum value is 2 to the 31st power minus 1 — 2,147,483,647. That many seconds after January 1, 1970, 00:00 is exactly January 19, 2038, 03:14:07 UTC, and when the value increases by 1 the next second, the top sign bit flips and it is interpreted as a negative number.</p></details>
+  <details class="faq-item"><summary>Q. Does using a 64-bit system make the problem disappear completely?</summary><p>A. Modern operating systems such as Linux, macOS, and Windows that use a 64-bit time_t have their representable range extended to hundreds of billions of years, so they are effectively free of the problem. However, old 32-bit embedded devices, legacy firmware, and old database schemas that store timestamps in 32-bit integer columns can still be affected.</p></details>
+  <details class="faq-item"><summary>Q. Does this site's timestamp converter have the Year 2038 problem?</summary><p>A. No. JavaScript's Date object stores milliseconds from January 1, 1970 as a double-precision floating-point number (64-bit double), so its representable range reaches about ±275,760 years. The structure makes a 32-bit integer overflow impossible, so the tool works normally regardless of 2038.</p></details>
+  <details class="faq-item"><summary>Q. What date is 2,147,483,647 seconds in real terms?</summary><p>A. Adding 2,147,483,647 seconds to 1970-01-01 00:00:00 UTC gives 2038-01-19 03:14:07 UTC. Just one second later, at 2,147,483,648, a signed 32-bit integer cannot express the value, so it flips to -2,147,483,648, which is misinterpreted as December 13, 1901, 20:45:52 UTC.</p></details>
+
+  <div class="tool-links">
+    <a href="../timestamp.html?lang=en">→ Timestamp Converter</a>
+    <a href="../timezone-converter.html?lang=en">→ Time Zone Converter</a>
+    <a href="../date-calc.html?lang=en">→ Date Calculator</a>
+  </div>
+
+  <footer>© 2026 MODOO HUB · This guide is provided for general informational purposes.</footer>
+</main>
+</body>
+</html>

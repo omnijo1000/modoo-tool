@@ -111,7 +111,7 @@ const SAMPLE_JSON=`{
   }
 }`;
 const _i18n={
-  ko:{h1b:'XML 변환기',sub:'JSON을 XML 형식으로 변환합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',pageTitle:'JSON → XML 변환기 | MODOO HUB',lblRoot:'루트 요소:',lblDecl:'XML 선언',lblPretty:'들여쓰기',btnConvert:'변환',btnSample:'샘플',btnClear:'지우기',btnCopy:'복사',btnDown:'다운로드',copied:'✓ 복사됨',
+  ko:{phOut:'변환된 XML이 여기에 표시됩니다...',h1b:'XML 변환기',sub:'JSON을 XML 형식으로 변환합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',pageTitle:'JSON → XML 변환기 | MODOO HUB',lblRoot:'루트 요소:',lblDecl:'XML 선언',lblPretty:'들여쓰기',btnConvert:'변환',btnSample:'샘플',btnClear:'지우기',btnCopy:'복사',btnDown:'다운로드',copied:'✓ 복사됨',
     seoHtml:`<h2>JSON → XML 변환기</h2><p>JSON과 XML은 데이터를 트리 구조로 표현한다는 공통점이 있지만, JSON의 키-값 쌍을 XML의 태그로 그대로 옮기는 과정에는 여러 애매한 지점이 있습니다. 이 도구는 JSON 객체의 각 키를 동일한 이름의 XML 태그로, 배열은 같은 태그가 반복되는 형태로, 중첩 객체는 자식 태그로 재귀적으로 변환합니다. XML은 JSON과 달리 속성(attribute)이라는 개념이 있지만 이 변환기는 모든 값을 텍스트 콘텐츠와 자식 요소로만 표현하는 단순한 방식을 사용합니다. 레거시 SOAP/XML 기반 API에 JSON 데이터를 보내야 하거나, XML만 지원하는 구형 시스템과 연동할 때, RSS·설정 파일 등 XML 포맷이 필수인 곳에 JSON 데이터를 옮길 때 활용됩니다.</p>
 <h2 class="seo-sub">자주 묻는 질문</h2>
 <details class="faq-item"><summary>JSON 배열은 XML에서 어떻게 표현되나요?</summary><p>XML에는 JSON 배열에 대응하는 표준 문법이 없기 때문에, 이 도구는 배열의 각 요소를 부모 키와 동일한 이름의 태그로 반복해서 나열하는 방식을 사용합니다. 예를 들어 hobbies:["독서","코딩"]은 &lt;hobbies&gt;독서&lt;/hobbies&gt;&lt;hobbies&gt;코딩&lt;/hobbies&gt;처럼 변환됩니다.</p></details>
@@ -123,7 +123,7 @@ const _i18n={
 <details class="faq-item"><summary>루트 요소 이름을 변경하려면?</summary><p>상단의 루트 요소 입력 필드에 원하는 태그 이름을 입력하면 변환 결과의 최상위 태그가 즉시 바뀝니다. 기본값은 'root'입니다.</p></details>
 <details class="faq-item"><summary>변환된 XML이 잘못됐나요?</summary><p>XML 태그 이름은 숫자로 시작하거나 공백·특수문자를 포함할 수 없다는 규칙이 있습니다. JSON 키에 '1st-item'처럼 이 규칙에 어긋나는 이름이 있으면, 변환기가 별도 검증 없이 그대로 태그명으로 사용하기 때문에 유효하지 않은 XML이 생성될 수 있습니다.</p></details>`
   },
-  en:{h1b:'XML Converter',sub:'Convert JSON to XML format',backLink:'← All Tools',langBtn:'🌐 한국어',pageTitle:'JSON to XML Converter | MODOO HUB',lblRoot:'Root element:',lblDecl:'XML declaration',lblPretty:'Pretty print',btnConvert:'Convert',btnSample:'Sample',btnClear:'Clear',btnCopy:'Copy',btnDown:'Download',copied:'✓ Copied',
+  en:{phOut:'The converted XML will appear here...',h1b:'XML Converter',sub:'Convert JSON to XML format',backLink:'← All Tools',langBtn:'🌐 한국어',pageTitle:'JSON to XML Converter | MODOO HUB',lblRoot:'Root element:',lblDecl:'XML declaration',lblPretty:'Pretty print',btnConvert:'Convert',btnSample:'Sample',btnClear:'Clear',btnCopy:'Copy',btnDown:'Download',copied:'✓ Copied',
     seoHtml:`<h2>JSON to XML Converter</h2><p>JSON and XML both represent data as a tree, but converting JSON's key-value pairs directly into XML tags involves several ambiguous cases. This tool converts each key of a JSON object into an XML tag of the same name, turns arrays into repeated tags with that name, and recursively converts nested objects into child tags. Unlike JSON, XML has the concept of attributes, but this converter deliberately keeps things simple by representing every value only as text content or child elements. It's useful when you need to send JSON data to a legacy SOAP/XML-based API, integrate with an older system that only accepts XML, or migrate JSON data into a format like RSS or a config file where XML is required.</p>
 <h2 class="seo-sub">FAQ</h2>
 <details class="faq-item"><summary>How are JSON arrays represented in XML?</summary><p>XML has no standard syntax equivalent to a JSON array, so this tool repeats each array element as a tag with the same name as its parent key. For example, hobbies:["reading","coding"] converts to &lt;hobbies&gt;reading&lt;/hobbies&gt;&lt;hobbies&gt;coding&lt;/hobbies&gt;.</p></details>
@@ -141,7 +141,8 @@ function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length
 function applyLang(){
   const t=_i18n[_lang];document.documentElement.lang=_lang;document.title=t.pageTitle;
   ['h1b','subEl','backLink','langBtn','lblRoot','lblDecl','lblPretty','btnConvert','btnSample','btnClear','btnCopy','btnDown'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id==='subEl'?'sub':id]||el.textContent;});
-  document.getElementById('seoDiv').innerHTML=t.seoHtml;
+    var _el=document.getElementById('xmlOut');if(_el&&t.phOut!==undefined)_el.placeholder=t.phOut;
+document.getElementById('seoDiv').innerHTML=t.seoHtml;
   convert();
 }
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');}

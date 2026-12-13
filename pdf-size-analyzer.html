@@ -79,13 +79,16 @@
 <details class="faq-item"><summary>메타데이터가 없는 PDF도 분석 가능한가요?</summary><p>네. 메타데이터 조회가 실패해도 오류 없이 빈 값으로 처리되며, 파일 크기·페이지 수·페이지 치수는 정상적으로 확인할 수 있습니다.</p></details>
 <details class="faq-item"><summary>암호화된 PDF도 분석할 수 있나요?</summary><p>아니요. 암호화된 PDF는 PDF.js가 열 수 없으므로 먼저 PDF 잠금 해제 도구로 암호를 해제한 뒤 분석해야 합니다.</p></details></div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+// pdf.js loads with defer (executes after parsing, before DOMContentLoaded),
+// so workerSrc is set in a DOMContentLoaded handler — a top-level pdfjsLib
+// reference here would throw, as this inline script runs during parsing.
+document.addEventListener('DOMContentLoaded',()=>{if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';});
 const LANGS=['ko','en'];let _lang='ko';
 const _i18n={
   ko:{h1Accent:'크기 분석기',sub:'PDF 파일 크기, 페이지 크기, 메타데이터를 분석합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',dropText:'PDF 파일을 드래그하거나 클릭하세요',dropHint:'파일이 서버에 업로드되지 않습니다',
-    lblFileSize:'파일 크기',lblPages:'총 페이지',lblPdfVer:'PDF 버전',lblTitle:'제목',lblAuthor:'작성자',lblCreator:'프로그램',lblProducer:'PDF 생성기',lblCreated:'작성일',lblModified:'수정일',lblPageSizes:'페이지별 크기',lblPage:'페이지',
+    lblFileSize:'파일 크기',lblPages:'총 페이지',lblPdfVer:'PDF 버전',lblTitle:'제목',lblAuthor:'작성자',lblCreator:'프로그램',lblProducer:'PDF 생성기',lblCreated:'작성일',lblModified:'수정일',lblPageSizes:'페이지별 크기',lblPage:'페이지',libError:'PDF 라이브러리를 불러오지 못했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.',
     lblMetadata:'메타데이터',lblInfo:'파일 정보',
     seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/pdf-size-analyzer-shared-resource-limit.html" style="color:var(--accent);">📖 PDF 크기 분석기의 '페이지별 크기', 사실은 용량이 아니다 가이드 보기</a></p><h2>PDF 크기 분석기</h2><p>PDF 파일의 전체 크기, 페이지 수, 메타데이터를 분석합니다. 다만 두 가지 주의할 점이 있습니다. 첫째, <strong>"작성일"·"수정일"은 PDF 내부에 저장된 원본 형식을 그대로 표시</strong>합니다 — PDF 표준은 날짜를 <code>D:20240115093000+09'00'</code> 같은 형태로 저장하는데, 이 도구는 이를 사람이 읽기 쉬운 날짜로 변환하는 코드가 없어 원본 그대로 화면에 나타납니다. 둘째, <strong>"페이지별 크기" 항목은 각 페이지의 실제 데이터 용량(KB)이 아니라 물리적 종이 크기(A4, Letter 등 가로×세로 치수)</strong>를 보여줍니다. 이미지·폰트 같은 리소스가 여러 페이지에서 공유되는 PDF 구조 특성상 페이지별 정확한 바이트 크기를 나누어 계산하는 것 자체가 어렵기 때문입니다.</p>
 <h2 class="seo-sub">자주 묻는 질문</h2>
@@ -99,7 +102,7 @@ const _i18n={
 <details class="faq-item"><summary>암호화된 PDF도 분석할 수 있나요?</summary><p>아니요. 암호화된 PDF는 PDF.js가 열 수 없으므로 먼저 PDF 잠금 해제 도구로 암호를 해제한 뒤 분석해야 합니다.</p></details>`
   },
   en:{h1Accent:'Size Analyzer',sub:'Analyze PDF file size, page dimensions, and metadata',backLink:'← All Tools',langBtn:'🌐 한국어',dropText:'Drop a PDF file here or click to browse',dropHint:'Files are never uploaded to a server',
-    lblFileSize:'File size',lblPages:'Total pages',lblPdfVer:'PDF version',lblTitle:'Title',lblAuthor:'Author',lblCreator:'Creator',lblProducer:'Producer',lblCreated:'Created',lblModified:'Modified',lblPageSizes:'Page sizes',lblPage:'Page',
+    lblFileSize:'File size',lblPages:'Total pages',lblPdfVer:'PDF version',lblTitle:'Title',lblAuthor:'Author',lblCreator:'Creator',lblProducer:'Producer',lblCreated:'Created',lblModified:'Modified',lblPageSizes:'Page sizes',lblPage:'Page',libError:'Could not load the PDF library. Check your connection and try again.',
     lblMetadata:'Metadata',lblInfo:'File info',
     seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/pdf-size-analyzer-shared-resource-limit-en.html" style="color:var(--accent);">📖 Read the guide: A PDF Size Analyzer's "Per-Page Size" Isn't Actually File Size →</a></p><h2>PDF Size Analyzer</h2><p>Analyzes a PDF's total file size, page count, and metadata. Two things worth knowing, though. First, <strong>"Created"/"Modified" display the raw format stored inside the PDF</strong> — the PDF spec stores dates like <code>D:20240115093000+09'00'</code>, and this tool has no code to convert that into a human-readable date, so the raw string appears as-is. Second, <strong>the "Page sizes" section shows each page's physical paper dimensions (A4, Letter, etc.), not its actual data size in KB</strong>. Because resources like images and fonts are often shared across multiple pages in a PDF's internal structure, splitting out an exact byte size per page isn't really feasible.</p>
 <h2 class="seo-sub">FAQ</h2>
@@ -138,6 +141,7 @@ async function handleFile(file){
   document.getElementById('progressBar').style.display='block';
   document.getElementById('progressFill').style.width='10%';
   document.getElementById('resultArea').innerHTML='';
+  if(!window.pdfjsLib){document.getElementById('progressBar').style.display='none';document.getElementById('resultArea').textContent=t.libError;return;}
   const ab=await file.arrayBuffer();
   const pdf=await pdfjsLib.getDocument({data:ab}).promise;
   const meta=await pdf.getMetadata().catch(()=>({info:{},metadata:null}));

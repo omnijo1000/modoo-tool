@@ -79,9 +79,13 @@
 <details class="faq-item"><summary>대용량 PDF도 처리 가능한가요?</summary><p>브라우저 메모리 한도 내에서 가능하며, 일반적으로 100MB 이하 파일은 문제없이 처리됩니다. 페이지 수가 매우 많으면 페이지를 순차적으로 처리하므로 시간이 다소 걸릴 수 있습니다.</p></details></div>
   <footer>PDF Word Counter · pdf.js · All processing in browser · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">개인정보처리방침</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">소개</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">문의</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">이용약관</a></footer>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+// pdf.js loads with defer (executes after parsing, before DOMContentLoaded),
+// so workerSrc is set in a DOMContentLoaded handler — a top-level pdfjsLib
+// reference here would throw, as this inline script runs during parsing.
+// (A missing library is already handled: handleFile's try/catch shows loadError.)
+document.addEventListener('DOMContentLoaded',()=>{if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';});
 const LANGS=['ko','en'];let _lang='ko';
 const _i18n={
   ko:{h1Accent:'단어 수 카운터',sub:'PDF에서 텍스트를 추출하고 단어 수, 문자 수를 분석합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',dropText:'PDF 파일을 드래그하거나 클릭하세요',dropHint:'텍스트 레이어가 있는 PDF만 가능 · 스캔된 PDF는 지원 안 됨',

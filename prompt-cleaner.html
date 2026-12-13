@@ -57,7 +57,7 @@ html[lang="en"] .guide-links-en{display:block;}</style>
       <div class="editor-label">
         <span id="labelInput">입력 프롬프트</span>
       </div>
-      <label class="vh" for="inputArea">입력 프롬프트</label><textarea id="inputArea" placeholder="정제할 프롬프트를 입력하세요..."></textarea>
+      <label class="vh" for="inputArea" id="vhInputLabel">입력 프롬프트</label><textarea id="inputArea" placeholder="정제할 프롬프트를 입력하세요..."></textarea>
       <div class="status-bar" id="beforeStats"></div>
     </div>
     <div class="editor-box">
@@ -65,7 +65,7 @@ html[lang="en"] .guide-links-en{display:block;}</style>
         <span id="labelOutput">정제된 프롬프트</span>
         <span class="copy-small" onclick="copyOut()" id="copyBtn">Copy</span>
       </div>
-      <label class="vh" for="outputArea">정제된 프롬프트</label><textarea id="outputArea" readonly placeholder="정제 결과가 여기에 표시됩니다..."></textarea>
+      <label class="vh" for="outputArea" id="vhOutputLabel">정제된 프롬프트</label><textarea id="outputArea" readonly placeholder="정제 결과가 여기에 표시됩니다..."></textarea>
       <div class="status-bar" id="afterStats"></div>
     </div>
   </div>
@@ -93,7 +93,7 @@ const OPTS=[
   {id:'singleNewline',ko:'줄바꿈 통일(LF)',   en:'Normalize line endings'},
 ];
 const _i18n={
-  ko:{pageTitle:'프롬프트 정제기 - AI 프롬프트 최적화·정리 도구 | MODOO HUB',h1b:'정제기',sub:'AI 프롬프트 불필요 내용 제거 · 토큰 절약',backLink:'← 모두의 툴',langBtn:'🌐 EN',labelInput:'입력 프롬프트',labelOutput:'정제된 프롬프트',cleanBtn:'정제하기',resetBtn:'초기화',copyBtn:'복사',copied:'✓ 복사됨',chars:'문자',tokens:'~토큰',saved:'절약',
+  ko:{inputPh:'정제할 프롬프트를 입력하세요...',outputPh:'정제 결과가 여기에 표시됩니다...',pageTitle:'프롬프트 정제기 - AI 프롬프트 최적화·정리 도구 | MODOO HUB',h1b:'정제기',sub:'AI 프롬프트 불필요 내용 제거 · 토큰 절약',backLink:'← 모두의 툴',langBtn:'🌐 EN',labelInput:'입력 프롬프트',labelOutput:'정제된 프롬프트',cleanBtn:'정제하기',resetBtn:'초기화',copyBtn:'복사',copied:'✓ 복사됨',chars:'문자',tokens:'~토큰',saved:'절약',
     seoHtml:`<h2>프롬프트 정제기란?</h2><p>화면에 표시되는 "~토큰" 수치는 실제 토크나이저를 돌린 값이 아니라 <code>문자 수 × 0.25</code>(문자 4개당 토큰 1개)라는 단순 근사식으로 계산한 값입니다. 이 비율은 영어 텍스트의 BPE 토크나이저 평균에 맞춰진 경험적 수치라, 한글처럼 음절 하나하나가 토큰 하나에 가깝게 소비되는 언어에서는 실제 토큰 수보다 훨씬 적게 표시될 수 있습니다. 정제 자체는 줄바꿈 통일 → 탭→공백 변환 → 줄 앞뒤 공백 제거 → 연속 공백 단일화 → 빈 줄 처리 → 시작/끝 공백 제거 순서로 정해진 절차를 거치며, '빈 줄 제거'와 '빈 줄 압축'을 동시에 체크하면 코드 순서상 '빈 줄 제거'만 적용되고 '압축'은 무시됩니다.</p>
 <h2 class="seo-sub">자주 묻는 질문</h2>
 <details class="faq-item"><summary>결과 화면의 "~토큰" 수치는 실제 토큰 수와 같나요?</summary><p>아니요. 실제 토크나이저를 실행하지 않고 <code>문자 수 × 0.25</code>라는 근사식만 사용합니다. 이는 영어 텍스트 기준의 경험적 비율이라, 정확한 값이 필요하다면 GPT나 Claude 전용 토큰 계산기를 따로 사용해야 합니다.</p></details>
@@ -105,7 +105,7 @@ const _i18n={
 <details class="faq-item"><summary>코드 블록이 포함된 프롬프트에도 안전하게 쓸 수 있나요?</summary><p>코드의 들여쓰기가 의미를 가지는 언어(Python 등)라면 '탭→공백 변환'이나 '줄 앞뒤 공백 제거' 옵션이 들여쓰기 깊이를 바꿔버릴 수 있으므로, 코드 블록이 포함된 프롬프트에는 이 두 옵션을 끄고 나머지 옵션만 선택적으로 사용하는 것이 안전합니다.</p></details>
 <details class="faq-item"><summary>원본 입력 내용이 정제 과정에서 바뀌나요?</summary><p>아니요. 정제 결과는 별도의 출력 영역에만 표시되며, 왼쪽 입력 영역의 원본 텍스트는 정제 버튼을 눌러도 그대로 유지됩니다.</p></details>`
   },
-  en:{pageTitle:'Prompt Cleaner - AI Prompt Optimizer & Cleaner Tool | MODOO HUB',h1b:'Cleaner',sub:'Remove unnecessary content from AI prompts · Save tokens',backLink:'← All Tools',langBtn:'🌐 한국어',labelInput:'Input Prompt',labelOutput:'Cleaned Prompt',cleanBtn:'Clean',resetBtn:'Reset',copyBtn:'Copy',copied:'✓ Copied',chars:'chars',tokens:'~tokens',saved:'saved',
+  en:{inputPh:'Enter a prompt to clean...',outputPh:'Cleaned prompt will appear here...',pageTitle:'Prompt Cleaner - AI Prompt Optimizer & Cleaner Tool | MODOO HUB',h1b:'Cleaner',sub:'Remove unnecessary content from AI prompts · Save tokens',backLink:'← All Tools',langBtn:'🌐 한국어',labelInput:'Input Prompt',labelOutput:'Cleaned Prompt',cleanBtn:'Clean',resetBtn:'Reset',copyBtn:'Copy',copied:'✓ Copied',chars:'chars',tokens:'~tokens',saved:'saved',
     seoHtml:`<h2>Prompt Cleaner</h2><p>The "~tokens" figure on screen isn\'t run through a real tokenizer — it\'s calculated with a simple approximation, <code>character count × 0.25</code> (one token per four characters). That ratio is an empirical average for English BPE tokenizers, so for a language like Korean, where each syllable tends to consume close to a full token on its own, the displayed count can come out far lower than the real token count. Cleaning itself runs through a fixed sequence — normalize line endings → tabs to spaces → trim line whitespace → collapse multiple spaces → blank-line handling → trim start/end — and checking both "remove blank lines" and "collapse blank lines" at once only applies "remove," since collapse is skipped by the code\'s if/else logic in that case.</p>
 <h2 class="seo-sub">FAQ</h2>
 <details class="faq-item"><summary>Does the "~tokens" figure on screen match the real token count?</summary><p>No. It never runs an actual tokenizer — it just uses <code>character count × 0.25</code> as an approximation. That ratio is calibrated for English text, so if you need an accurate count, use a dedicated GPT or Claude token counter separately.</p></details>
@@ -125,7 +125,7 @@ function cycleLang(){const idx=LANGS.indexOf(_lang);_lang=LANGS[(idx+1)%LANGS.le
 function applyLang(){const t=_i18n[_lang];document.documentElement.lang=_lang;document.title=t.pageTitle;
   document.getElementById('h1b').textContent=t.h1b;document.getElementById('subEl').textContent=t.sub;
   document.getElementById('backLink').textContent=t.backLink;document.getElementById('langBtn').textContent=t.langBtn;
-  document.getElementById('labelInput').textContent=t.labelInput;document.getElementById('labelOutput').textContent=t.labelOutput;
+  document.getElementById('labelInput').textContent=t.labelInput;document.getElementById('labelOutput').textContent=t.labelOutput;document.getElementById('vhInputLabel').textContent=t.labelInput;document.getElementById('vhOutputLabel').textContent=t.labelOutput;document.getElementById('inputArea').placeholder=t.inputPh;document.getElementById('outputArea').placeholder=t.outputPh;
   document.getElementById('cleanBtn').textContent=t.cleanBtn;document.getElementById('resetBtn').textContent=t.resetBtn;
   document.getElementById('copyBtn').textContent=t.copyBtn;
   document.getElementById('seoDiv').innerHTML=t.seoHtml;
