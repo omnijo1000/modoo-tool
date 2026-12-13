@@ -271,12 +271,39 @@
     }catch(e){}
   }
 
+  /* ---- keyboard access for click-only controls ----
+     ~300 option chips / drop zones / copy spans across tool pages are
+     div/span[onclick] with no tabindex or role, so keyboard and switch
+     users cannot reach or activate them at all (the .rbtn:focus-visible
+     style already assumed they were focusable). Upgrade them in place:
+     focusable, button role, Enter/Space activates via the same click
+     path the mouse uses. Elements that already carry a role/tabindex,
+     or that wrap a real interactive descendant (other than the hidden
+     file input a drop zone forwards to), are left untouched. */
+  function initKeyboardClickables(){
+    var els = document.querySelectorAll('div[onclick], span[onclick], li[onclick], td[onclick]');
+    els.forEach(function(el){
+      if(el.hasAttribute('tabindex') || el.hasAttribute('role')) return;
+      var inner = el.querySelectorAll('a[href], button, select, textarea, input:not([type="file"]):not([type="hidden"]), [tabindex]');
+      if(inner.length) return;
+      el.setAttribute('tabindex','0');
+      el.setAttribute('role','button');
+      el.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){
+          e.preventDefault();
+          el.click();
+        }
+      });
+    });
+  }
+
   injectThemeColor(); /* before first paint where possible */
 
   document.addEventListener('DOMContentLoaded', function(){
     injectMesh();
     initTooltips();
     injectSkipLink();
+    initKeyboardClickables();
     applyInputMode();
     localizeEyebrow();
     localizeVhLabels();
