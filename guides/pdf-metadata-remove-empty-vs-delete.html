@@ -20,7 +20,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"PDF 메타데이터 제거 시 '빈 값'과 '완전 삭제'의 차이","description":"PDF 메타데이터 제거 도구가 실제로 하는 일은 필드마다 다릅니다. 8개 필드 중 6개는 빈 문자열로 덮어쓰고 2개는 키 자체를 삭제하는 비대칭 구조를 pdf-lib 코드 레벨에서 해부합니다.","datePublished":"2026-08-21","dateModified":"2026-08-21","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"PDF 메타데이터 제거 시 '빈 값'과 '완전 삭제'의 차이","description":"PDF 메타데이터 제거 도구가 실제로 하는 일은 필드마다 다릅니다. 8개 필드 중 6개는 빈 문자열로 덮어쓰고 2개는 키 자체를 삭제하는 비대칭 구조를 pdf-lib 코드 레벨에서 해부합니다.","datePublished":"2026-08-21","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -63,7 +63,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
   <h1>PDF 메타데이터 제거 시 '빈 값'과 '완전 삭제'의 차이</h1>
-  <p class="meta">가이드 · 2026-08-21 최종 확인</p>
+  <p class="meta">가이드 · 2026-12-14 최종 확인</p>
 
   <p>"메타데이터를 제거했다"는 문구를 보면 파일 안에서 그 정보가 통째로 사라졌다고 생각하기 쉽습니다. 하지만 PDF 내부 구조와 이를 다루는 라이브러리의 동작 방식을 보면, "제거"라는 단어가 가리키는 실제 동작은 필드마다 다릅니다. 어떤 필드는 값이 빈 문자열로 바뀔 뿐 필드 자체는 파일 안에 남아 있고, 어떤 필드는 키 자체가 파일 구조에서 사라집니다. <a href="../pdf-metadata-remover.html">PDF 메타데이터 제거기</a>의 실제 코드를 기준으로 이 비대칭이 왜 생기는지, 그리고 그 차이가 실무에서 왜 중요한지 정리했습니다.</p>
 
@@ -71,7 +71,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   <p>PDF 문서 정보는 파일 구조상 "Info Dictionary"라는 키-값 사전에 담깁니다. 여기엔 제목(Title), 작성자(Author), 주제(Subject), 키워드(Keywords), 작성 프로그램(Creator), PDF 생성기(Producer), 작성일(CreationDate), 수정일(ModDate) 8개 표준 필드가 들어갑니다. 이 사전은 PDF 파일을 열어보는 어떤 뷰어에서도 "문서 속성" 메뉴로 확인할 수 있는 정보이며, 브라우저에서 pdf-lib 같은 라이브러리로 PDF를 다룰 때도 이 사전을 직접 조작하게 됩니다.</p>
 
   <h2>2. 왜 "지운다"는 동작이 필드마다 다른가</h2>
-  <p>pdf-lib은 Title·Author·Subject·Keywords·Creator·Producer 6개 필드에 대해서는 <code>setTitle()</code>, <code>setAuthor()</code> 같은 "설정" 함수만 제공합니다. 이 함수들은 값을 새로 쓰는 용도로 설계되어 있어서, "지운다"는 요청은 사실상 "빈 문자열로 다시 쓴다"로 처리됩니다. 반면 CreationDate와 ModDate 2개 필드는 별도의 setter가 없고, Info Dictionary 자체에서 <code>getInfoDict().delete()</code> 메서드로 키를 직접 삭제하는 방식이 가능합니다. 즉 라이브러리가 제공하는 API의 형태 자체가 필드마다 다르기 때문에, "제거" 버튼 하나를 눌러도 내부적으로는 두 가지 서로 다른 동작이 섞여서 실행됩니다.</p>
+  <p>pdf-lib은 Title·Author·Subject·Keywords·Creator·Producer 6개 필드에 대해서는 <code>setTitle()</code>, <code>setAuthor()</code> 같은 "설정" 함수만 제공합니다. 이 함수들은 값을 새로 쓰는 용도로 설계되어 있어서, "지운다"는 요청은 사실상 "빈 문자열로 다시 쓴다"로 처리됩니다. 반면 CreationDate와 ModDate 2개 필드는 이 도구가 setter 대신 Info Dictionary 자체에서 <code>getInfoDict().delete()</code> 메서드로 키를 직접 삭제하는 방식을 사용합니다. 즉 라이브러리가 제공하는 API의 형태 자체가 필드마다 다르기 때문에, "제거" 버튼 하나를 눌러도 내부적으로는 두 가지 서로 다른 동작이 섞여서 실행됩니다.</p>
   <div class="box">
     <strong>실제 코드 동작</strong>: <code>doc.setTitle('')</code>·<code>doc.setAuthor('')</code>·<code>doc.setSubject('')</code>·<code>doc.setKeywords([''])</code>·<code>doc.setCreator('')</code>·<code>doc.setProducer('')</code> — 6개 필드는 빈 값으로 덮어쓰기. <code>infoDict.delete(PDFName.of('CreationDate'))</code>·<code>infoDict.delete(PDFName.of('ModDate'))</code> — 2개 필드는 키 자체를 삭제.
   </div>

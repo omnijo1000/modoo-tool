@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"How Markdown Renderers Defend Against XSS, and Why CommonMark Exists","description":"Markdown was originally designed to pass raw HTML straight through. Here's why that design becomes an XSS risk, how renderers defend against it, and the backstory behind CommonMark.","datePublished":"2026-08-19","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"How Markdown Renderers Defend Against XSS, and Why CommonMark Exists","description":"Markdown was originally designed to pass raw HTML straight through. Here's why that design becomes an XSS risk, how renderers defend against it, and the backstory behind CommonMark.","datePublished":"2026-08-19","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -71,7 +71,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 <a href="#main" class="skip-link">Skip to content</a>
 <main id="main" tabindex="-1">
   <h1>How Markdown Renderers Defend Against XSS, and Why CommonMark Exists</h1>
-  <p class="meta">Guide · Last verified Aug 19, 2026</p>
+  <p class="meta">Guide · Last verified Dec 14, 2026</p>
 
   <p>Markdown was designed from the start around the principle that "you can mix raw HTML into plain text." Because of that principle, if you build your own Markdown renderer — or run a service that renders untrusted user input as Markdown — you inherit an XSS (cross-site scripting) attack surface by default. This guide covers why the language ended up this way, which specific inputs are dangerous, and how renderers actually defend against them.</p>
 
@@ -84,14 +84,14 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
     <tr><th>Attack vector</th><th>Example</th><th>Mechanism</th></tr>
     <tr><td>Image onerror</td><td><code>![x](x.jpg "x" onerror=alert(1))</code></td><td>Some parsers pass whatever follows the title straight through as an attribute on the &lt;img&gt; tag</td></tr>
     <tr><td>javascript: scheme</td><td><code>[click](javascript:alert(1))</code></td><td>If the href value isn't validated and is output as-is, clicking it runs the script</td></tr>
-    <tr><td>data: URI + SVG</td><td><code>![x](data:image/svg+xml;base64,...)</code></td><td>A &lt;script&gt; can be embedded inside an SVG — it looks like an image but actually carries a script</td></tr>
+    <tr><td>data: URI + SVG</td><td><code>![x](data:image/svg+xml;base64,...)</code></td><td>Script can be embedded inside an SVG, but it does not execute when the SVG is loaded via &lt;img&gt;; the risk appears when the file is opened directly or embedded via object/embed</td></tr>
     <tr><td>Reference link redefinition</td><td><code>[1]: javascript:alert(1)</code></td><td>A link target can be quietly defined with a dangerous scheme somewhere away from the visible body text</td></tr>
   </table>
   <p>In other words, a genuinely safe Markdown renderer can't just filter out the literal string <code>&lt;script&gt;</code> — it needs to handle HTML escaping, a URL scheme allowlist (only permitting things like http/https/mailto), and attribute value escaping, all at the same time.</p>
 
   <h2>3. CommonMark: an attempt to standardize a fragmented ecosystem</h2>
   <p>The original Markdown.pl spec left a lot of ambiguity, and as a result the many implementations that sprang up afterward (Python-Markdown, Pandoc, GFM, Redcarpet, and others) each produced different HTML output for the same input. In 2014, Stack Overflow co-founder Jeff Atwood, John MacFarlane, and others created the <strong>CommonMark</strong> spec to fix this. CommonMark defines exact expected output for every edge case, backed by a standard spec and test suite, with the goal of eliminating behavioral differences between implementations. In 2017, GitHub officially announced GFM (GitHub Flavored Markdown), built on top of CommonMark and adding tables, strikethrough, autolinks, checkboxes, and more. Today, most web Markdown renderers (marked.js and others) explicitly state that they follow CommonMark or GFM.</p>
-  <p>That said, the CommonMark spec itself inherited the original "pass raw HTML through" design as-is. Following CommonMark doesn't automatically make a renderer XSS-safe — XSS defense is a layer the renderer has to implement separately from spec compliance.</p>
+  <p>That said, the CommonMark spec's examples presuppose raw HTML pass-through, so unless an implementation applies a safe mode (such as cmark's --safe) or a sanitizer, the original design's risk remains. Following CommonMark doesn't automatically make a renderer XSS-safe — XSS defense is a layer the renderer has to implement separately from spec compliance.</p>
 
   <h2>4. Defense strategies: escaping vs. sanitizing</h2>
   <p>In practice, there are two broad ways to stop Markdown XSS.</p>
@@ -103,7 +103,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 
   <h2>Frequently Asked Questions</h2>
   <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. Is content automatically safe if it follows CommonMark?</summary><p style="margin-top:8px;">No. CommonMark only guarantees "the same input produces the same output" — it doesn't define a security layer. Passing raw HTML through is part of the spec itself, so XSS defense is something a renderer must implement on top of, separately from spec compliance.</p></details>
-  <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. Is it enough to just filter out the script tag?</summary><p style="margin-top:8px;">No, that's not enough. There are several paths to executing code without a &lt;script&gt; tag at all — javascript: scheme links, image onerror attributes, SVG scripts disguised as data: URIs — so filtering a single tag can't close them all off.</p></details>
+  <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. Is it enough to just filter out the script tag?</summary><p style="margin-top:8px;">No, that's not enough. There are several paths to executing code without a &lt;script&gt; tag at all — javascript: scheme links, image onerror attributes, dangerous schemes and attribute injection — so filtering a single tag can't close them all off.</p></details>
   <details style="border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:10px 14px;"><summary style="cursor:pointer;font-weight:600;color:var(--text-muted);">Q. Is it risky even if I'm just pasting Markdown to preview it myself?</summary><p style="margin-top:8px;">If you're only writing and viewing your own content, the risk is low. The risk grows in setups where a third party renders Markdown written by someone else (comments, forums, collaborative docs, etc). If you're building a service like that, you need a proven sanitizer like DOMPurify in the pipeline.</p></details>
 
   <div class="tool-links">
