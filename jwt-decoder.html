@@ -373,6 +373,8 @@ function applyLang() {
   if (document.getElementById('tailTitle')) document.getElementById('tailTitle').textContent = t.tailTitle;
   if (document.getElementById('tailBody')) document.getElementById('tailBody').textContent = t.tailBody;
   if (document.getElementById('footerText')) document.getElementById('footerNote').textContent = t.footer;
+  // 이미 디코딩된 토큰이 있으면 현재 언어로 상태·클레임 라벨을 다시 렌더링
+  try { if (document.getElementById('jwtInput') && document.getElementById('jwtInput').value.trim()) decode(); } catch (e) {}
 }
 
 function toggleLang() {
@@ -428,14 +430,14 @@ function decode() {
     const now = Math.floor(Date.now()/1000);
     const exp = payload.exp;
     const t = i18n[lang];
-    if (exp && exp < now) setStatus('warn', t.msgExpired+new Date(exp*1000).toLocaleString());
-    else if (exp) setStatus('ok', t.msgValid+new Date(exp*1000).toLocaleString());
+    if (exp && exp < now) setStatus('warn', t.msgExpired+new Date(exp*1000).toLocaleString(lang==='en'?'en-US':'ko-KR'));
+    else if (exp) setStatus('ok', t.msgValid+new Date(exp*1000).toLocaleString(lang==='en'?'en-US':'ko-KR'));
     else setStatus('ok', t.msgDecoded);
     const claimDefs = {sub:'Subject',iss:'Issuer',aud:'Audience',exp:'Expiration',iat:'Issued At',nbf:'Not Before',jti:'JWT ID',name:t.claimName,email:t.claimEmail,role:t.claimRole};
     if (document.getElementById('claims')) document.getElementById('claims').innerHTML = Object.entries(payload).map(([k,v])=>{
       let display = String(v);
       let cls = '';
-      if(['exp','iat','nbf'].includes(k)){display=new Date(v*1000).toLocaleString();if(k==='exp')cls=v<now?'expired':'valid';}
+      if(['exp','iat','nbf'].includes(k)){display=new Date(v*1000).toLocaleString(lang==='en'?'en-US':'ko-KR');if(k==='exp')cls=v<now?'expired':'valid';}
       return `<div class="claim-row"><span class="claim-key">${k}</span><span class="claim-val ${cls}">${display}<br><span style="color:var(--text-dim);font-size:11px">${claimDefs[k]||k}</span></span></div>`;
     }).join('');
     window._decoded = {header,payload,sig:parts[2]};

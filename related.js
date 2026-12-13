@@ -1119,8 +1119,71 @@
     if (document.title !== enTitle) { document.title = enTitle; _titleChanged = true; }
   }
 
+  // ── FAQPage JSON-LD (EN 모드에서 보이는 영문 FAQ와 맞추기) ─────────
+  // 정적 FAQPage JSON-LD는 한국어로 박혀 있어 EN 모드에서도 그대로 노출된다.
+  // 페이지의 영문 seoHtml에는 이미 번역된 FAQ가 있으므로, EN 모드일 때만
+  // 보이는 FAQ(<details class="faq-item">)에서 Q&A를 읽어 JSON-LD를 갈아끼우고,
+  // KO 모드로 돌아오면 원문 그대로 복원한다. 정적 파일은 건드리지 않는다.
+  // 이미 영문인 JSON-LD, 영문 FAQ가 없는 페이지, 파싱 실패 시에는 손대지 않는다.
+  // (관련 패턴: 위 renderBreadcrumbSchema()의 in-place JSON-LD 갱신 방식과 동일)
+  function _faqClean(text, prefixRe) {
+    return (text || '').replace(/\s+/g, ' ').replace(prefixRe, '').trim();
+  }
+  function _deriveFaqItems() {
+    var scoped = document.querySelectorAll('.seo details.faq-item, #seoDiv details.faq-item, #seoArea details.faq-item, [data-i18n="seoHtml"] details.faq-item');
+    var list = scoped.length ? scoped : document.querySelectorAll('details.faq-item');
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i];
+      var sum = d.querySelector('summary');
+      if (!sum) continue;
+      var name = _faqClean(sum.textContent, /^\s*Q[\.\:：]\s*/);
+      var clone = d.cloneNode(true);
+      var s2 = clone.querySelector('summary');
+      if (s2) s2.remove();
+      var answer = _faqClean(clone.textContent, /^\s*A[\.\:：]\s*/);
+      if (!name || !answer) continue;
+      out.push({ '@type': 'Question', name: name, acceptedAnswer: { '@type': 'Answer', text: answer } });
+    }
+    return out;
+  }
+  function localizeFaqSchema() {
+    try {
+      var en = getLang() === 'en';
+      var scripts = document.querySelectorAll('script[type="application/ld+json"]');
+      for (var i = 0; i < scripts.length; i++) {
+        var s = scripts[i];
+        if (!en) {
+          if (s.__rtFaqOrig !== undefined) { s.textContent = s.__rtFaqOrig; delete s.__rtFaqOrig; }
+          continue;
+        }
+        var data;
+        try { data = JSON.parse(s.textContent); } catch (e) { continue; }
+        var nodes = [];
+        (function walk(o) {
+          if (!o || typeof o !== 'object') return;
+          if (o['@type'] === 'FAQPage' && Array.isArray(o.mainEntity)) nodes.push(o);
+          if (Array.isArray(o['@graph'])) o['@graph'].forEach(walk);
+        })(data);
+        if (!nodes.length) continue;
+        // 정적 FAQ가 이미 영문이면 손대지 않는다 (pdf-compressor 등 95개 페이지)
+        var staticHasKo = nodes.some(function (n) { return /[\uAC00-\uD7A3]/.test(JSON.stringify(n.mainEntity || [])); });
+        if (!staticHasKo) continue;
+        var items = _deriveFaqItems();
+        if (!items.length) continue; // 영문 FAQ 원문이 없는 페이지 (8개)는 한국어 JSON-LD 유지
+        // 유도된 질문이 전부 한국어면 EN 모드가 실제로 적용되지 않은 페이지이므로 건너뛴다
+        var hasEn = items.some(function (it) { return !/[\uAC00-\uD7A3]/.test(it.name); });
+        if (!hasEn) continue;
+        if (s.__rtFaqOrig === undefined) s.__rtFaqOrig = s.textContent;
+        nodes.forEach(function (n) { n.mainEntity = items; });
+        s.textContent = JSON.stringify(data);
+      }
+    } catch (e) { /* JSON-LD 교체 실패가 관련 링크 렌더링을 망가뜨리지 않는다 */ }
+  }
+
   function renderAll() {
     renderBreadcrumbSchema();
+    localizeFaqSchema();
     renderHeaderChip();
     renderPrivacyLink();
     renderRelatedSection();

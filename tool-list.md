@@ -1,6 +1,6 @@
 # modoo-tool 전체 툴 목록
 
-총 324개 | 기준: index.html
+총 312개 | 기준: index.html · 카테고리 중복 표기 5건 포함(목록 317줄)
 
 ## 근로·급여 계산기 (한국)
 
@@ -13,11 +13,10 @@
 7. 근무일수 계산기 — working-days-calc.html
 8. 급여명세서 계산기 — payslip-calc.html
 9. 연봉 협상 계산기 — salary-negotiation.html
-10. 연봉 실수령액 역산기 — salary-reverse.html
-11. 연봉 인상률 계산기 — salary-raise.html
-12. 퇴직금 계산기 — severance.html
-13. 노후 자금 계산기 — retirement-calc.html
-14. 실업급여 계산기 — unemployment.html
+10. 연봉 인상률 계산기 — salary-raise.html
+11. 퇴직금 계산기 — severance.html
+12. 노후 자금 계산기 — retirement-calc.html
+13. 실업급여 계산기 — unemployment.html
 
 ## 4대보험·세금 계산기 (한국)
 
@@ -59,23 +58,18 @@
 2. 적금 계산기 — savings-calc.html
 3. 물가상승률 계산기 — inflation-calculator.html
 4. 환율 계산기 — currency-converter.html
-5. SIP 계산기 — sip-calculator.html
-6. EMI 계산기 — emi-calculator.html
-7. 대출 계산기 (EN) — loan-calculator-en.html
-8. GST 계산기 — gst-calculator.html
-9. 글로벌 부가세 계산기 — vat-calculator-global.html
-10. 모기지 계산기 — mortgage-calculator.html
-11. ROI 계산기 — roi-calculator.html
-12. APR 계산기 — apr-calculator.html
-13. 대출 상환 계산기 — loan-payoff-calculator.html
-14. 투자 수익률 계산기 — investment-return-calculator.html
-15. FIRE 계산기 — fire-calculator.html
-16. CAGR 계산기 — cagr-calculator.html
-17. 마진 계산기 — margin-calculator.html
-18. 손익 계산기 — profit-calculator.html
-19. 손익분기점 계산기 — break-even-calculator.html
-20. 수수료 계산기 — commission-calculator.html
-21. 할인 계산기 — discount-calculator.html
+5. 대출 계산기 (EN) — loan-calculator-en.html
+6. 글로벌 부가세 계산기 — vat-calculator-global.html
+7. 모기지 계산기 — mortgage-calculator.html
+8. ROI 계산기 — roi-calculator.html
+9. 투자 수익률 계산기 — investment-return-calculator.html
+10. FIRE 계산기 — fire-calculator.html
+11. CAGR 계산기 — cagr-calculator.html
+12. 마진 계산기 — margin-calculator.html
+13. 손익 계산기 — profit-calculator.html
+14. 손익분기점 계산기 — break-even-calculator.html
+15. 수수료 계산기 — commission-calculator.html
+16. 할인 계산기 — discount-calculator.html
 
 ## 건강·체력 계산기
 
@@ -104,12 +98,11 @@
 13. 뽀모도로 타이머 — pomodoro-timer.html
 14. 전기요금 계산기 — electricity-cost-calculator.html
 15. 회의 비용 계산기 — meeting-cost-calculator.html
-16. 시간당 급여 계산기 — salary-per-hour-calculator.html
-17. 프리랜서 요율 계산기 — freelancer-rate-calculator.html
-18. 시간대 회의 플래너 — time-zone-meeting-planner.html
-19. 국민연금 계산기 — national-pension-calculator.html
-20. QR코드 생성기 — qr-code-generator.html
-21. 로렘 입숨 생성기 — lorem-ipsum-generator.html
+16. 프리랜서 요율 계산기 — freelancer-rate-calculator.html
+17. 시간대 회의 플래너 — time-zone-meeting-planner.html
+18. 국민연금 계산기 — national-pension-calculator.html
+19. QR코드 생성기 — qr-code-generator.html
+20. 로렘 입숨 생성기 — lorem-ipsum-generator.html
 
 ## 개발자 도구
 

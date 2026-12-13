@@ -147,6 +147,14 @@
     });
   }
 
+  function localizeSkipLink(){
+    var a = document.querySelector('.skip-link');
+    if(!a) return;
+    var labels = {ko:'본문 바로가기', en:'Skip to content', zh:'跳至主要内容', ja:'メインコンテンツへスキップ'};
+    var lang = (document.documentElement.lang || 'ko').slice(0,2);
+    a.textContent = labels[lang] || labels.ko;
+  }
+
   function injectSkipLink(){
     var main = document.querySelector('main');
     if(!main) return;
@@ -273,6 +281,6 @@
     localizeEyebrow();
     localizeVhLabels();
     initResultAnnouncer();
-    try{ new MutationObserver(function(){ localizeEyebrow(); localizeVhLabels(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']}); }catch(e){}
+    try{ new MutationObserver(function(){ localizeEyebrow(); localizeVhLabels(); localizeSkipLink(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']}); }catch(e){}
   });
 })();
