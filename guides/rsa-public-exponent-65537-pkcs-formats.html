@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"RSA 공개지수 65537의 의미와 PKCS#8 vs PKCS#1 포맷 함정","description":"RSA 키 생성 시 공개지수를 왜 항상 65537로 고정하는지, PKCS#8과 PKCS#1 두 PEM 포맷이 왜 자주 파싱 실패를 일으키는지 구조부터 설명합니다.","datePublished":"2026-08-21","dateModified":"2026-08-21","author":{"@type":"Organization","name":"MODOO HUB"}}
+{"@context":"https://schema.org","@type":"Article","headline":"RSA 공개지수 65537의 의미와 PKCS#8 vs PKCS#1 포맷 함정","description":"RSA 키 생성 시 공개지수를 왜 항상 65537로 고정하는지, PKCS#8과 PKCS#1 두 PEM 포맷이 왜 자주 파싱 실패를 일으키는지 구조부터 설명합니다.","datePublished":"2026-08-21","dateModified":"2026-12-13","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--surface:#141414;--surface2:#1a1a1a;--border:#252525;--accent:#fbbf24;--accent2:#f59e0b;--text:#f5f5f5;--text-muted:#888;--text-dim:#444;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;}
@@ -75,10 +75,10 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   <p>RSA 키를 생성해본 사람은 대부분 "65537"이라는 숫자를 한 번쯤 봤을 겁니다. 왜 항상 이 값인지, 그리고 "BEGIN RSA PRIVATE KEY"와 "BEGIN PRIVATE KEY"라는 비슷하게 생긴 두 헤더가 왜 서로 다른 프로그램에서 파싱 오류를 일으키는지, 원리를 짚고 넘어갑니다.</p>
 
   <h2>1. 왜 하필 65537인가: 3도 아니고 임의의 큰 소수도 아닌 이유</h2>
-  <p>RSA 공개키는 (n, e) 쌍으로 이루어지고, e가 바로 공개지수입니다. 이론상 e는 조건만 맞으면 어떤 값이든 가능하지만, 실무에서는 거의 항상 65537(2¹⁶+1, 페르마 소수 F4)을 씁니다. 이진수로 표기하면 1000000000000001로, 1인 비트가 딱 2개뿐입니다. 모듈러 거듭제곱 연산은 "제곱 후 곱하기"를 비트마다 반복하는데, 1비트가 적을수록 곱셈 횟수가 줄어 암호화·서명 검증이 빨라집니다. 반대로 e=3처럼 너무 작은 값은 특정 조건에서 개인 키 없이도 평문을 복원할 수 있는 저지수 공격에 취약해집니다. 65537은 이 둘 사이에서 계산 효율과 공격 저항성을 동시에 만족하는 사실상의 업계 표준값입니다.</p>
+  <p>RSA 공개키는 (n, e) 쌍으로 이루어지고, e가 바로 공개지수입니다. 이론상 e는 조건만 맞으면 어떤 값이든 가능하지만, 실무에서는 거의 항상 65537(2¹⁶+1, 페르마 소수 F4)을 씁니다. 이진수로 표기하면 10000000000000001로, 1인 비트가 딱 2개뿐입니다. 모듈러 거듭제곱 연산은 "제곱 후 곱하기"를 비트마다 반복하는데, 1비트가 적을수록 곱셈 횟수가 줄어 암호화·서명 검증이 빨라집니다. 반대로 e=3처럼 너무 작은 값은 특정 조건에서 개인 키 없이도 평문을 복원할 수 있는 저지수 공격에 취약해집니다. 65537은 이 둘 사이에서 계산 효율과 공격 저항성을 동시에 만족하는 사실상의 업계 표준값입니다.</p>
 
   <div class="box">
-    <strong>비트 비교</strong>: e=3은 이진수로 11(1비트가 2개), e=65537은 1000000000000001(1비트가 2개)입니다. 두 값 모두 1비트 수는 같지만, e=3은 저지수 공격에 노출되는 반면 65537은 충분히 커서 안전 마진을 확보합니다. <a href="../rsa-key-generator.html">RSA 키 생성기</a>는 브라우저 Web Crypto API로 키를 생성할 때 공개지수를 65537(new Uint8Array([1,0,1]))로 고정해 이 표준을 그대로 따릅니다.
+    <strong>비트 비교</strong>: e=3은 이진수로 11(1비트가 2개), e=65537은 10000000000000001(1비트가 2개)입니다. 두 값 모두 1비트 수는 같지만, e=3은 저지수 공격에 노출되는 반면 65537은 충분히 커서 안전 마진을 확보합니다. <a href="../rsa-key-generator.html">RSA 키 생성기</a>는 브라우저 Web Crypto API로 키를 생성할 때 공개지수를 65537(new Uint8Array([1,0,1]))로 고정해 이 표준을 그대로 따릅니다.
   </div>
 
   <h2>2. PKCS#1과 PKCS#8: 같은 RSA 키인데 헤더가 다른 이유</h2>
