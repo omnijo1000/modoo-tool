@@ -57,6 +57,7 @@ html[lang="en"] .guide-links{display:none;}
 </script>
 
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/loan-calc.html">
 <meta property="og:title" content="대출이자 계산기 2026 - 원리금균등·원금균등·만기일시 비교">
 <meta property="og:description" content="대출금액·이자율·기간 입력으로 월 납입금, 총 이자, 상환 스케줄을 즉시 계산. 원리금균등·원금균등·만기일시 전부 지원.">
 <meta property="og:image" content="https://modoohub.com/og-image.png">
@@ -267,19 +268,21 @@ function selectType(type) {
 // 원래 식이 0/0=NaN을 내므로 그 경우만 원금÷개월수로 별도 계산한다.
 function equalPaymentMonthly(loan, monthlyRate, months) {
   if (monthlyRate === 0) return loan / months;
-  return loan * monthlyRate * Math.pow(1+monthlyRate, months) / (Math.pow(1+monthlyRate, months) - 1);
+  // P*r/(1-(1+r)^-n) form: identical to P*r*(1+r)^n/((1+r)^n-1) but does not
+  // overflow to Infinity/Infinity=NaN for very large typed rates or terms.
+  return loan * monthlyRate / (1 - Math.pow(1+monthlyRate, -months));
 }
 
 function calc() {
   const loan = parseFloat(document.getElementById('loanAmt').value) || 0;
   const rateInput = document.getElementById('rate').value;
   const annualRate = rateInput === '' ? NaN : parseFloat(rateInput);
-  const years = parseFloat(document.getElementById('period').value) || 0;
+  const years = Math.min(100, parseFloat(document.getElementById('period').value) || 0);
   const resultEl = document.getElementById('result');
   const compareEl = document.getElementById('compare');
   const scheduleEl = document.getElementById('schedule');
 
-  if (!loan || !years || Number.isNaN(annualRate) || annualRate < 0) {
+  if (loan <= 0 || years <= 0 || Number.isNaN(annualRate) || annualRate < 0) {
     resultEl.classList.remove('show');
     compareEl.classList.remove('show');
     scheduleEl.classList.remove('show');
@@ -420,8 +423,8 @@ function loanCycleLang(){const i=_loanOrder.indexOf(_loanLang);_loanLang=_loanOr
 function loanApplyLang(){const t=_loanSeo[_loanLang];document.documentElement.lang=_loanLang;document.title=t.title;document.getElementById('loanLangBtn').textContent=t.btn;document.getElementById('loanBack').textContent=t.back;document.getElementById('seoTitle').textContent=t.title;document.getElementById('seoDesc').textContent=t.desc;document.getElementById('seoExTitle').textContent=t.exTitle;document.getElementById('seoExList').innerHTML=t.exList;document.getElementById('seoFaqTitle').textContent=t.faqTitle;document.getElementById('seoFaqList').innerHTML=t.faq;document.getElementById('seoRepayTitle').textContent=t.repayTitle;document.getElementById('seoRepayBody').textContent=t.repayBody;document.getElementById('seoSection').setAttribute('aria-label',_loanLang==='en'?'Help and frequently asked questions':'도움말 및 자주 묻는 질문');if(document.getElementById('result')){if(typeof calc==='function')calc();if(typeof localizeLoan==='function')localizeLoan();}}
 loanApplyLang();
 </script>
-<script src="theme-instrument.js"></script>
-<script src="related.js"></script>
+<script src="theme-instrument.js" defer></script>
+<script src="related.js" defer></script>
 <script>calc();</script>
 </body>
 </html>
