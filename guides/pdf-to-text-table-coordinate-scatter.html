@@ -66,6 +66,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
 <header>
   <span class="logo">MODOO HUB</span>
   <a href="../index.html" class="back-link">← 모두의 툴</a>
+  <a href="pdf-to-text-table-coordinate-scatter-en.html" class="back-link" hreflang="en" lang="en">English</a>
 </header>
 <a href="#main" class="skip-link">본문 바로가기</a>
 <main id="main" tabindex="-1">
@@ -75,7 +76,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   <p>엑셀에서 만든 표를 PDF로 저장한 뒤 다시 텍스트로 뽑아보면 열이 한 줄로 뭉개지거나 숫자 순서가 뒤바뀌는 경험, 한 번쯤 해보셨을 겁니다. 이건 추출 도구가 부실해서가 아니라 PDF라는 포맷 자체가 "표"라는 개념을 모르기 때문에 생기는 구조적 현상입니다. 이 가이드는 PDF 내부에 텍스트가 실제로 어떻게 저장되는지부터 시작해서, 왜 표만 유독 깨지는지 원인을 뜯어봅니다.</p>
 
   <h2>1. PDF는 "문서"가 아니라 "좌표 위 그림 지시서"다</h2>
-  <p>워드나 한글 파일은 문단·표·셀이라는 논리 구조를 그대로 저장합니다. 하지만 PDF는 인쇄 결과물을 그대로 재현하는 데 목적을 둔 포맷이라, 저장되는 건 "이 글자를 이 좌표(x, y)에 이 폰트·크기로 찍어라"는 명령어의 나열입니다. 문단이나 표라는 개념 자체가 PDF 내부에는 존재하지 않고, 화면에 표처럼 보이는 것은 단지 숫자와 글자 조각들이 시각적으로 격자 모양으로 배치된 결과일 뿐입니다. 즉 사람 눈에는 표로 보여도 파일 안에는 "표"라는 정보가 단 한 byte도 없습니다.</p>
+  <p>워드나 한글 파일은 문단·표·셀이라는 논리 구조를 그대로 저장합니다. 하지만 PDF는 인쇄 결과물을 그대로 재현하는 데 목적을 둔 포맷이라, 저장되는 건 "이 글자를 이 좌표(x, y)에 이 폰트·크기로 찍어라"는 명령어의 나열입니다. 대부분의 PDF에는 문단이나 표라는 논리 구조가 저장되지 않고(태그드 PDF의 구조 트리는 예외), 화면에 표처럼 보이는 것은 단지 숫자와 글자 조각들이 시각적으로 격자 모양으로 배치된 결과일 뿐입니다. 즉 사람 눈에는 표로 보여도, 일반적인 PDF 파일 안에는 "이 셀들이 한 행이다"라는 표 구조 정보가 없습니다.</p>
 
   <h2>2. PDF.js는 어떤 순서로 텍스트를 꺼내는가</h2>
   <p>브라우저에서 PDF를 직접 파싱하는 표준 라이브러리인 PDF.js는 <code>getTextContent()</code>라는 함수로 페이지의 텍스트 조각(item) 목록을 반환합니다. 이 목록의 순서는 좌표를 기준으로 재정렬된 "읽는 순서"가 아니라, PDF 파일 내부에 그 글자를 그리라는 명령이 기록된 <strong>순서 그대로</strong>입니다. 이 순서는 PDF를 만든 프로그램이 어떤 순서로 그리기 명령을 내보냈는지에 달려 있어서, 표를 왼쪽 위부터 오른쪽 아래로 순서대로 그린 PDF도 있고, 열 단위로 먼저 다 그린 뒤 다음 열로 넘어가는 PDF도 있습니다. 모두의 툴의 <a href="../pdf-to-text.html">PDF → TXT 변환</a> 도구도 이 원리를 그대로 따라, 각 텍스트 조각을 좌표로 재배열하지 않고 <code>getTextContent()</code>가 돌려주는 순서대로 이어 붙이며, 줄바꿈 신호(<code>hasEOL</code>)가 있을 때만 개행을 추가합니다. 좌표 정렬 로직이 아예 없다는 뜻이라, 표의 그리기 순서가 시각적 읽기 순서와 다른 PDF일수록 추출 결과가 크게 어긋납니다.</p>
@@ -86,7 +87,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
   <div class="box">
     <strong>예시</strong>: 2행 2열 표(왼쪽 위부터 "이름 / 점수 / 홍길동 / 90")를 PDF가 <strong>열 우선</strong>으로 저장했다면, 좌표 정렬 없이 그대로 추출한 텍스트는 아래와 같이 뒤섞입니다.
     <table>
-      <tr><th>원본 표(눈에 보이는 모습)</th><th>좌표 순서대로 추출한 결과</th></tr>
+      <tr><th>원본 표(눈에 보이는 모습)</th><th>그리기 순서대로 추출한 결과</th></tr>
       <tr><td>이름 | 점수<br>홍길동 | 90</td><td>이름 홍길동 점수 90</td></tr>
     </table>
     "이름"과 "홍길동"이 한 열이었다는 정보, "이름"과 "점수"가 한 행이었다는 정보가 모두 사라지고 그리기 순서만 남는 것입니다.
@@ -113,7 +114,7 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding-top:20px;font-
     <a href="../pdf-metadata-viewer.html">→ PDF 메타데이터 뷰어</a>
   </div>
 
-  <footer>© 2026 MODOO HUB · 본 가이드는 일반 정보 제공 목적이며, 문서 처리 방식은 PDF 생성 프로그램에 따라 다를 수 있습니다.</footer>
+  <footer>© 2026 MODOO HUB · 본 가이드는 일반 정보 제공 목적이며, 문서 처리 방식은 PDF 생성 프로그램에 따라 다를 수 있습니다. · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a> · <a href="../about.html">소개</a> · <a href="../contact.html">문의</a></footer>
 </main>
 </body>
 </html>

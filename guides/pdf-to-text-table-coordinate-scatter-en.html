@@ -80,6 +80,7 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
 <header>
   <span class="logo">MODOO HUB</span>
   <a href="../index.html?lang=en" class="back-link">← All Tools</a>
+  <a href="pdf-to-text-table-coordinate-scatter.html" class="back-link" hreflang="ko" lang="ko">한국어</a>
 </header>
 <a href="#main" class="skip-link">Skip to content</a>
 <main id="main" tabindex="-1">
@@ -89,7 +90,7 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
   <p>Save a spreadsheet table as a PDF, then pull it back out as text, and you've probably seen columns collapse into one line or numbers land out of order. This isn't because the extraction tool is flimsy — it's a structural phenomenon that arises because the PDF format itself doesn't know what a "table" is. This guide starts from how text is actually stored inside a PDF and works through why tables in particular break.</p>
 
   <h2>1. A PDF isn't a "document," it's a "drawing spec on a coordinate plane"</h2>
-  <p>A Word file stores logical structure — paragraphs, tables, cells — as-is. But PDF is a format aimed at reproducing the printed output exactly, so what gets stored is a sequence of instructions: "stamp this glyph at this coordinate (x, y) in this font and size." The concepts of paragraph and table don't exist inside a PDF, and what looks like a table on screen is merely the visual result of number and letter fragments laid out in a grid pattern. To the human eye it's a table, but there's not a single byte of "table" information in the file.</p>
+  <p>A Word file stores logical structure — paragraphs, tables, cells — as-is. But PDF is a format aimed at reproducing the printed output exactly, so what gets stored is a sequence of instructions: "stamp this glyph at this coordinate (x, y) in this font and size." Most PDFs store no logical paragraph or table structure (tagged PDFs with a structure tree are the exception), and what looks like a table on screen is merely the visual result of number and letter fragments laid out in a grid pattern. To the human eye it's a table, but an ordinary PDF contains no table-structure information saying "these cells form one row."</p>
 
   <h2>2. In what order does PDF.js pull out text</h2>
   <p>PDF.js, the standard library that parses PDFs directly in the browser, returns a list of text fragments (items) for a page via <code>getTextContent()</code>. The order of this list is not a "reading order" re-sorted by coordinate — it's <strong>exactly the order</strong> in which the instructions to draw those characters were recorded inside the PDF file. That order depends on what order the program that made the PDF emitted its drawing instructions: some PDFs draw a table left-to-right, top-to-bottom in order; others draw a whole column first before moving to the next. MODOO HUB's <a href="../pdf-to-text.html?lang=en">PDF → TXT converter</a> follows this principle directly — it doesn't rearrange fragments by coordinate, it concatenates them in the order <code>getTextContent()</code> returns them, adding a newline only when there's a line-break signal (<code>hasEOL</code>). That means there's no coordinate-sorting logic at all, so the more a PDF's drawing order differs from the visual reading order, the more the extraction result diverges.</p>
@@ -100,7 +101,7 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
   <div class="box">
     <strong>Example</strong>: for a 2×2 table (top-left reading "Name / Score / John / 90"), if the PDF stored it <strong>column-first</strong>, text extracted as-is with no coordinate sorting scrambles like this:
     <table>
-      <tr><th>Original table (as seen)</th><th>Result extracted in coordinate order</th></tr>
+      <tr><th>Original table (as seen)</th><th>Result extracted in drawing order</th></tr>
       <tr><td>Name | Score<br>John | 90</td><td>Name John Score 90</td></tr>
     </table>
     The information that "Name" and "John" were one column, and that "Name" and "Score" were one row, is all gone — only the drawing order remains.
@@ -127,7 +128,7 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
     <a href="../pdf-metadata-viewer.html?lang=en">→ PDF Metadata Viewer</a>
   </div>
 
-  <footer>© 2026 MODOO HUB · This guide is for general information; document handling can vary by the PDF generation program.</footer>
+  <footer>© 2026 MODOO HUB · This guide is for general information; document handling can vary by the PDF generation program. · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../about.html">About</a> · <a href="../contact.html">Contact</a></footer>
 </main>
 </body>
 </html>
