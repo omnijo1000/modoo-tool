@@ -83,8 +83,8 @@
     return (document.documentElement.lang || 'ko').slice(0, 2);
   }
   var T = {
-    ko: { msg: '이 사이트는 방문 통계(Google Analytics)와 광고(Google AdSense, 승인 후에만 표시)에 쿠키를 사용합니다. 계산·변환 도구의 입력값은 브라우저에서만 처리되며 전송되지 않습니다.', ok: '모두 동의', no: '필수만 사용', more: '자세히' },
-    en: { msg: 'This site uses cookies for analytics (Google Analytics) and ads (Google AdSense, shown only after approval). Data you type into the tools is processed only in your browser and is never sent.', ok: 'Accept all', no: 'Essential only', more: 'Details' },
+    ko: { msg: '이 사이트는 방문 통계(Google Analytics)와 광고(Google AdSense, 승인 후에만 표시)에 쿠키를 사용합니다. 대부분의 도구 입력값은 브라우저에서만 처리되며, 조회 도구 등 예외는 개인정보처리방침에 안내되어 있습니다.', ok: '모두 동의', no: '필수만 사용', more: '자세히' },
+    en: { msg: 'This site uses cookies for analytics (Google Analytics) and ads (Google AdSense, shown only after approval). Most tool input is processed only in your browser; exceptions such as lookup tools are described in the privacy policy.', ok: 'Accept all', no: 'Essential only', more: 'Details' },
   };
   function build() {
     if (document.getElementById('mh-consent')) return;
