@@ -196,12 +196,16 @@
      (primary label + headline number) into the shared region. No focus is moved. */
   function initResultAnnouncer(){
     if(document.getElementById('a11yStatus')) return; /* page has its own bespoke announcer */
-    var panels = document.querySelectorAll('.readout, .result-box, .result-area, .result, .total-card, .savings-result, .output-box, .output-block, .output-area, .output-panel, .output-section, .results, .salary-result, .sql-result, .tester-result, .compare-result, .diff-result, .test-result, .bulk-results, .match-results, .preview-box, .preview-area, .preview-panel, #resultArea, #resultCard, #resultPanel, #resultsArea, #resultBox, #results, #result, #output, #outBox, #resultList, #previewBox, div[id$="Out"], [data-a11y-live]');
+    var PANEL_SEL = '.readout, .result-box, .result-area, .result, .total-card, .savings-result, .output-box, .output-block, .output-area, .output-panel, .output-section, .results, .salary-result, .sql-result, .tester-result, .compare-result, .diff-result, .test-result, .bulk-results, .match-results, .preview-box, .preview-area, .preview-panel, .result-grid, .results-card, .results-section, .result-wrap, .result-block, .stats-bar, .stat-bar, .stats-row, .stat-row, .stats, .stat-chips, .kg-stats, .stats-mini, .stats3, .stats4, .title-list, .tweet-list, .list-box, .emoji-list, .sentence-list, .hashtag-box, .slug-output, .opt-result-text, .out-area, .md-preview, .tree-panel, .status-bar, .status, .cal-grid, .preview-wrap, .file-list, .slip-area, .diff-box, .code-box, .analysis-panel, .info-grid, .post-preview, #resultArea, #resultCard, #resultPanel, #resultsArea, #resultBox, #results, #result, #output, #outBox, #resultList, #previewBox, #resultsContainer, #resultsSection, #resultGrid, #resultText, #resultMsg, #matchResult, #verifyResult, #hashResults, #decodeResult, #statusText, #msgEl, #matchBadge, #modelRows, #tableBody, #tblBody, #previewWrap, #previewDiv, #scoreDiv, #metaBox, #fileList, #listEl, #statsEl, #statsRow, #statsBox, #statGrid, #statBar, #keywordBox, #freqBox, #fleschBox, #hashOutput, #slugOutput, #outEl, #outArea, #resultWrap, #resultsBox, #diffBox, #regexBox, #previewEl, #palette, div[id$="Out"], div[id$="List"]:not(#cdList), div[id$="Grid"], [data-a11y-live]';
+    var panels = document.querySelectorAll(PANEL_SEL);
     /* read-only output textareas (converters/generators): value writes fire no
        mutation or input event, so intercept the instance value setter below */
-    var outTas = document.querySelectorAll('textarea.output-ta, textarea[readonly], #outputTa, #outputText, textarea#output, textarea[id$="Out"]');
-    if(!panels.length && !outTas.length) return;
-    var region = null, last = '', t;
+    var OUTTA_SEL = 'textarea.output-ta, textarea[readonly], #outputTa, #outputText, textarea#output, textarea[id$="Out"]';
+    var outTas = document.querySelectorAll(OUTTA_SEL);
+    /* no early return: result panels rendered later (template strings) are
+       picked up by the shared DOM rescan below via __mhRescanAnnouncer */
+    var region = null, last = '', t, lastAt = 0;
+    panels = Array.prototype.slice.call(panels);
     function ensureRegion(){
       if(region) return region;
       region = document.getElementById('mh-a11y-result');
@@ -235,16 +239,16 @@
       var L = '';
       if(num){
         var p2 = num.parentElement;
-        var near = p2 ? p2.querySelector('.result-main-label, .readout-label, .result-label, .total-label, .result-unit') : null;
+        var near = p2 ? p2.querySelector('.result-main-label, .readout-label, .result-label, .total-label, .result-unit, .cal-label, .stat-lbl, .stat-label') : null;
         if(!near){
-          var box = num.closest('.bmi-display, .tax-display, .result-box, .result-main, .readout') || panel;
+          var box = num.closest('.bmi-display, .tax-display, .result-box, .result-main, .readout, .cal-card, .stat') || panel;
           near = box.previousElementSibling && box.previousElementSibling.querySelector
             ? box.previousElementSibling.querySelector('.readout-label, .result-label') : null;
         }
         L = labelText(near);
       }
       if(!L){
-        var labels = panel.querySelectorAll('.readout-label, .result-label, .result-key, .total-label');
+        var labels = panel.querySelectorAll('.readout-label, .result-label, .result-key, .total-label, .cal-label, .stat-lbl, .stat-label');
         for(var i=0;i<labels.length;i++){ L = labelText(labels[i]); if(L) break; }
       }
       var N = num ? clean(num.textContent) : '';
@@ -257,16 +261,29 @@
       if(!txt || txt.length < 2) return '';
       return txt.length > 120 ? txt.slice(0, 120) + '…' : txt;
     }
+    function announce(s){
+      if(!s || s === last) return;
+      /* throttle: panels that update every second (timers, live counters)
+         must not queue a screen-reader announcement per tick */
+      var wait = 3000 - (Date.now() - lastAt);
+      if(wait > 0){
+        clearTimeout(t);
+        t = setTimeout(function(){ announce(s); }, wait);
+        return;
+      }
+      last = s; lastAt = Date.now();
+      ensureRegion().textContent = s;
+    }
+    var obs = null;
     try{
-      var obs = new MutationObserver(function(recs){
+      obs = new MutationObserver(function(recs){
         clearTimeout(t);
         var panel = recs[0] && recs[0].target ? closestPanel(recs[0].target) : null;
         t = setTimeout(function(){
           var ps = panel ? [panel] : panels;
           for(var i=0;i<ps.length;i++){
             if(!visible(ps[i])) continue;
-            var s = summarize(ps[i]);
-            if(s && s !== last){ last = s; ensureRegion().textContent = s; }
+            announce(summarize(ps[i]));
             return;
           }
         }, 650);
@@ -275,14 +292,28 @@
         for(var i=0;i<panels.length;i++){ if(panels[i].contains(node)) return panels[i]; }
         return null;
       }
-      for(var i=0;i<panels.length;i++) obs.observe(panels[i], {childList:true, subtree:true, characterData:true});
+      panels.forEach(function(p){
+        if(p.__mhObserved) return;
+        p.__mhObserved = true;
+        obs.observe(p, {childList:true, subtree:true, characterData:true});
+      });
     }catch(e){}
+    window.__mhRescanAnnouncer = function(){
+      document.querySelectorAll(PANEL_SEL).forEach(function(p){
+        if(p.__mhObserved) return;
+        p.__mhObserved = true;
+        panels.push(p);
+        if(obs) obs.observe(p, {childList:true, subtree:true, characterData:true});
+      });
+      hookOutTas(document.querySelectorAll(OUTTA_SEL));
+    };
     /* output textarea writes: announce that output changed (with length),
        never the full content. Debounced on the same timer as panels. */
+    function hookOutTas(list){
     try{
       var desc = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value');
       if(desc && desc.set){
-        outTas.forEach(function(ta){
+        list.forEach(function(ta){
           if(ta.__mhAnnounce) return;
           ta.__mhAnnounce = true;
           var prev = ta.value;
@@ -299,13 +330,15 @@
                 var msg = lang === 'en'
                   ? 'Output updated (' + String(v).length + ' characters)'
                   : '출력 업데이트됨 (' + String(v).length + '자)';
-                if(msg !== last){ last = msg; ensureRegion().textContent = msg; }
+                announce(msg);
               }, 650);
             }
           });
         });
       }
     }catch(e){}
+    }
+    hookOutTas(outTas);
   }
 
   /* ---- .rbtn option groups: group name + pressed state ----
@@ -347,18 +380,71 @@
         btn.setAttribute('aria-pressed', btn.classList.contains('on') ? 'true' : 'false');
       });
     });
-    if(window.__mhRbtnObs) return;
+    initToggleA11y();
+  }
+
+  /* ---- toggle aria-pressed beyond .rbtn ----
+     Verified toggle classes (page scripts flip .on/.active as the selected
+     state; checked per class in ux-round2): type-card, c-btn, opt-btn,
+     mode-btn, year-btn, filter-chip, sep-chip, algo-chip, select-chip,
+     agent-chip, bg-chip, flag-btn. Bare .chip is only a toggle when a
+     sibling .chip carries .active (AI title generators, utm-builder);
+     elsewhere chips are display/preset inserts, so they are skipped.
+     One-shot actions (title-item copy, tbtn, preset-btn, chip-btn) are
+     deliberately excluded. reason-btn marks selection with an inline
+     outline instead of a class, so its style attribute is observed. */
+  var TOGGLE_SEL = '.type-card, .c-btn, .opt-btn, .mode-btn, .year-btn, .filter-chip, .sep-chip, .algo-chip, .select-chip, .agent-chip, .bg-chip, .flag-btn';
+  function togglePressed(el){
+    return (el.classList.contains('on') || el.classList.contains('active')) ? 'true' : 'false';
+  }
+  function syncToggle(el){
+    var v = togglePressed(el);
+    if(el.getAttribute('aria-pressed') !== v) el.setAttribute('aria-pressed', v);
+  }
+  function initToggleA11y(){
+    document.querySelectorAll(TOGGLE_SEL).forEach(function(el){
+      syncToggle(el);
+      observeToggle(el);
+    });
+    document.querySelectorAll('.chip').forEach(function(el){
+      var parent = el.parentElement;
+      if(!parent) return;
+      var sibActive = Array.prototype.some.call(parent.children, function(c){
+        return c.classList && c.classList.contains('chip') && c.classList.contains('active');
+      });
+      if(!sibActive) return;
+      syncToggle(el);
+      observeToggle(el);
+    });
+    document.querySelectorAll('.reason-btn').forEach(function(el){
+      syncReasonBtn(el);
+      observeToggle(el);
+    });
+    document.querySelectorAll('.rbtn').forEach(observeToggle);
+  }
+  function syncReasonBtn(el){
+    var v = /solid/.test(el.style.outline || '') ? 'true' : 'false';
+    if(el.getAttribute('aria-pressed') !== v) el.setAttribute('aria-pressed', v);
+  }
+  function observeToggle(el){
+    if(el.__mhToggleObs) return;
+    el.__mhToggleObs = true;
     try{
-      window.__mhRbtnObs = new MutationObserver(function(recs){
-        recs.forEach(function(r){
-          if(r.target.classList && r.target.classList.contains('rbtn')){
-            r.target.setAttribute('aria-pressed', r.target.classList.contains('on') ? 'true' : 'false');
-          }
+      if(!window.__mhToggleObs){
+        window.__mhToggleObs = new MutationObserver(function(recs){
+          recs.forEach(function(r){
+            var el2 = r.target;
+            if(!el2.classList) return;
+            if(el2.classList.contains('reason-btn')) syncReasonBtn(el2);
+            else if(el2.classList.contains('rbtn')){
+              var v = el2.classList.contains('on') ? 'true' : 'false';
+              if(el2.getAttribute('aria-pressed') !== v) el2.setAttribute('aria-pressed', v);
+            }
+            else syncToggle(el2);
+          });
         });
-      });
-      document.querySelectorAll('.rbtn').forEach(function(btn){
-        window.__mhRbtnObs.observe(btn, {attributes:true, attributeFilter:['class']});
-      });
+      }
+      window.__mhToggleObs.observe(el, {attributes:true, attributeFilter:['class','style']});
     }catch(e){}
   }
 
@@ -441,5 +527,23 @@
     initRbtnA11y();
     initTableScroll();
     try{ new MutationObserver(function(){ localizeEyebrow(); localizeVhLabels(); localizeSkipLink(); localizeToolNav(); initRbtnA11y(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']}); }catch(e){}
+    /* dynamically rendered controls (template-string innerHTML) arrive after
+       the one-shot init above: rescan on DOM additions, debounced. Only
+       childList is observed, so our own tabindex/role/aria writes cannot
+       retrigger it; each rescan is idempotent via per-element markers. */
+    try{
+      var rescanT;
+      new MutationObserver(function(recs){
+        var added = false;
+        for(var i=0;i<recs.length;i++){ if(recs[i].addedNodes.length){ added = true; break; } }
+        if(!added) return;
+        clearTimeout(rescanT);
+        rescanT = setTimeout(function(){
+          initKeyboardClickables();
+          initToggleA11y();
+          if(window.__mhRescanAnnouncer) window.__mhRescanAnnouncer();
+        }, 300);
+      }).observe(document.body, {childList:true, subtree:true});
+    }catch(e){}
   });
 })();
