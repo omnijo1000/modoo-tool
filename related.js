@@ -869,6 +869,11 @@
     'hashtag-generator':'text-tools','remove-duplicate-words':'text-tools',
     // 개발자 툴
     'number-converter':'developer-tools','slug-generator':'developer-tools','unit-converter':'developer-tools',
+    // 금융 (맵 누락분 보완)
+    'apr-calculator':'finance-calculators','emi-calculator':'finance-calculators',
+    'gst-calculator':'finance-calculators','loan-payoff-calculator':'finance-calculators',
+    'salary-per-hour-calculator':'finance-calculators','salary-reverse':'finance-calculators',
+    'sip-calculator':'finance-calculators',
   };
 
   var CAT_INFO = {
@@ -917,32 +922,8 @@
     s.textContent = JSON.stringify(schema);
   }
 
-  // ── 헤더 카테고리 chip (내부 링크 강화) ──────────────────────────
-  if (pageCat && !document.getElementById('rt-hdr-style')) {
-    var hs = document.createElement('style');
-    hs.id = 'rt-hdr-style';
-    hs.textContent = '.rt-hdr-cat{margin-left:8px;font-size:11px;color:var(--text-dim,#444);font-family:"DM Mono",monospace;text-decoration:none;padding:3px 8px;border:1px solid var(--glass-border,var(--border,#252525));border-radius:4px;transition:color .15s,border-color .15s;white-space:nowrap;}.rt-hdr-cat:hover{color:var(--cyan,var(--accent,#fbbf24));border-color:var(--cyan,var(--accent,#fbbf24));}.header-actions .rt-hdr-cat{margin-left:0;}header>.rt-hdr-cat{margin-left:auto;}@media(max-width:560px){.rt-hdr-cat{display:none;}}';
-    document.head.appendChild(hs);
-  }
-  function renderHeaderChip() {
-    if (!pageCat) return;
-    var hdr = document.querySelector('header');
-    var cI = CAT_INFO[pageCat];
-    if (!hdr || !cI) return;
-    var lg = getLang();
-    var nm = cI[lg] || cI.en;
-    var a = hdr.querySelector('.rt-hdr-cat');
-    if (!a) {
-      a = document.createElement('a');
-      a.href = 'category/' + pageCat + '.html';
-      a.className = 'rt-hdr-cat';
-      // 우측 액션 그룹(가이드·EN) 안에 넣어 헤더가 한 줄로 유지되게 한다
-      var host = hdr.querySelector('.header-actions') || hdr;
-      var toggle = host.querySelector('.lang-toggle');
-      if (toggle) host.insertBefore(a, toggle); else host.appendChild(a);
-    }
-    a.textContent = cI.icon + ' ' + nm;
-  }
+  // 헤더 카테고리 chip은 정적 .tool-nav(카테고리 링크 + aria-current)로 대체되어 제거됨.
+  // (JS 주입 chip은 크롤러/무JS 환경에서 보이지 않았고 정적 nav와 중복이었다)
 
   // ── 개인정보처리방침 링크 보장 (페이지에 없으면 자동 추가) ──────────
   function renderPrivacyLink() {
@@ -1189,7 +1170,6 @@
   function renderAll() {
     renderBreadcrumbSchema();
     localizeFaqSchema();
-    renderHeaderChip();
     renderPrivacyLink();
     renderRelatedSection();
     localizeFooter();

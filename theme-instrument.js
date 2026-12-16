@@ -196,8 +196,11 @@
      (primary label + headline number) into the shared region. No focus is moved. */
   function initResultAnnouncer(){
     if(document.getElementById('a11yStatus')) return; /* page has its own bespoke announcer */
-    var panels = document.querySelectorAll('.readout, .result-box, .result-area, .result, .total-card, .savings-result, [data-a11y-live]');
-    if(!panels.length) return;
+    var panels = document.querySelectorAll('.readout, .result-box, .result-area, .result, .total-card, .savings-result, .output-box, .output-block, .output-area, .output-panel, .output-section, .results, .salary-result, .sql-result, .tester-result, .compare-result, .diff-result, .test-result, .bulk-results, .match-results, .preview-box, .preview-area, .preview-panel, #resultArea, #resultCard, #resultPanel, #resultsArea, #resultBox, #results, #result, #output, #outBox, #resultList, #previewBox, div[id$="Out"], [data-a11y-live]');
+    /* read-only output textareas (converters/generators): value writes fire no
+       mutation or input event, so intercept the instance value setter below */
+    var outTas = document.querySelectorAll('textarea.output-ta, textarea[readonly], #outputTa, #outputText, textarea#output, textarea[id$="Out"]');
+    if(!panels.length && !outTas.length) return;
     var region = null, last = '', t;
     function ensureRegion(){
       if(region) return region;
@@ -247,7 +250,12 @@
       var N = num ? clean(num.textContent) : '';
       if(N === '-' || N === '--' || N === '—') N = '';
       if(L && N) return L + ': ' + N;
-      return N || L;
+      if(N || L) return N || L;
+      /* no headline number/label (output boxes, result lists): announce a
+         short excerpt so the change is not silent */
+      var txt = labelText(panel);
+      if(!txt || txt.length < 2) return '';
+      return txt.length > 120 ? txt.slice(0, 120) + '…' : txt;
     }
     try{
       var obs = new MutationObserver(function(recs){
@@ -269,6 +277,127 @@
       }
       for(var i=0;i<panels.length;i++) obs.observe(panels[i], {childList:true, subtree:true, characterData:true});
     }catch(e){}
+    /* output textarea writes: announce that output changed (with length),
+       never the full content. Debounced on the same timer as panels. */
+    try{
+      var desc = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value');
+      if(desc && desc.set){
+        outTas.forEach(function(ta){
+          if(ta.__mhAnnounce) return;
+          ta.__mhAnnounce = true;
+          var prev = ta.value;
+          Object.defineProperty(ta, 'value', {
+            configurable: true,
+            get: function(){ return desc.get.call(ta); },
+            set: function(v){
+              desc.set.call(ta, v);
+              if(v === prev) return;
+              prev = v;
+              clearTimeout(t);
+              t = setTimeout(function(){
+                var lang = (document.documentElement.lang || 'ko').slice(0,2);
+                var msg = lang === 'en'
+                  ? 'Output updated (' + String(v).length + ' characters)'
+                  : '출력 업데이트됨 (' + String(v).length + '자)';
+                if(msg !== last){ last = msg; ensureRegion().textContent = msg; }
+              }, 650);
+            }
+          });
+        });
+      }
+    }catch(e){}
+  }
+
+  /* ---- .rbtn option groups: group name + pressed state ----
+     .rbtn rows are single-select option groups (selected = .on) but carried
+     no group role/name and no aria-pressed, so assistive tech heard a row of
+     unnamed buttons with no selection. Name each group from the nearest
+     preceding field label when one exists, sync aria-pressed with .on via a
+     class observer (page scripts toggle .on in their own handlers). */
+  function rbtnGroupLabel(row){
+    var node = row;
+    for(var depth=0; depth<3 && node; depth++){
+      var sib = node.previousElementSibling;
+      while(sib){
+        if(sib.matches && sib.matches('.field-label, .fk, label, .label, legend')){
+          var txt = sib.textContent.replace(/\s+/g,' ').trim();
+          if(txt) return txt;
+        }
+        var inner = sib.querySelector && sib.querySelector('.field-label, .fk, label');
+        if(inner){
+          var t2 = inner.textContent.replace(/\s+/g,' ').trim();
+          if(t2) return t2;
+        }
+        sib = sib.previousElementSibling;
+      }
+      node = node.parentElement;
+    }
+    return '';
+  }
+  function initRbtnA11y(){
+    var lang = (document.documentElement.lang || 'ko').slice(0,2);
+    var fallback = lang === 'en' ? 'Options' : '옵션 선택';
+    document.querySelectorAll('.rbtn-row').forEach(function(row){
+      if(!row.hasAttribute('role')) row.setAttribute('role','group');
+      if(!row.hasAttribute('aria-label') || row.__mhAutoLabel){
+        row.setAttribute('aria-label', rbtnGroupLabel(row) || fallback);
+        row.__mhAutoLabel = true;
+      }
+      row.querySelectorAll('.rbtn').forEach(function(btn){
+        btn.setAttribute('aria-pressed', btn.classList.contains('on') ? 'true' : 'false');
+      });
+    });
+    if(window.__mhRbtnObs) return;
+    try{
+      window.__mhRbtnObs = new MutationObserver(function(recs){
+        recs.forEach(function(r){
+          if(r.target.classList && r.target.classList.contains('rbtn')){
+            r.target.setAttribute('aria-pressed', r.target.classList.contains('on') ? 'true' : 'false');
+          }
+        });
+      });
+      document.querySelectorAll('.rbtn').forEach(function(btn){
+        window.__mhRbtnObs.observe(btn, {attributes:true, attributeFilter:['class']});
+      });
+    }catch(e){}
+  }
+
+  /* ---- tables: horizontal scroll wrapper ----
+     Wide reference/result tables overflowed the viewport on mobile when the
+     page had no .tbl-scroll/.tbl-wrap ancestor. Wrap those at runtime and
+     make the wrapper keyboard-focusable so it can be scrolled without touch. */
+  function initTableScroll(){
+    var lang = (document.documentElement.lang || 'ko').slice(0,2);
+    var label = lang === 'en' ? 'Table (scrollable)' : '표 (가로 스크롤 가능)';
+    document.querySelectorAll('table').forEach(function(tbl){
+      if(tbl.closest('.tbl-scroll, .tbl-wrap')) return;
+      var p = tbl.parentElement, scrollable = false;
+      while(p && p !== document.body){
+        var ox = window.getComputedStyle(p).overflowX;
+        if(ox === 'auto' || ox === 'scroll'){ scrollable = true; break; }
+        p = p.parentElement;
+      }
+      if(scrollable) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'tbl-scroll';
+      wrap.setAttribute('tabindex','0');
+      wrap.setAttribute('role','region');
+      wrap.setAttribute('aria-label', label);
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  /* ---- static tool nav labels (KO static, EN via data-en) ---- */
+  function localizeToolNav(){
+    var nav = document.querySelector('.tool-nav');
+    if(!nav) return;
+    var lang = (document.documentElement.lang || 'ko').slice(0,2);
+    nav.setAttribute('aria-label', lang === 'en' ? 'Tool categories' : '도구 카테고리');
+    nav.querySelectorAll('a[data-en]').forEach(function(a){
+      if(!a.__mhKo) a.__mhKo = a.textContent;
+      a.textContent = lang === 'en' ? a.getAttribute('data-en') : a.__mhKo;
+    });
   }
 
   /* ---- keyboard access for click-only controls ----
@@ -307,7 +436,10 @@
     applyInputMode();
     localizeEyebrow();
     localizeVhLabels();
+    localizeToolNav();
     initResultAnnouncer();
-    try{ new MutationObserver(function(){ localizeEyebrow(); localizeVhLabels(); localizeSkipLink(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']}); }catch(e){}
+    initRbtnA11y();
+    initTableScroll();
+    try{ new MutationObserver(function(){ localizeEyebrow(); localizeVhLabels(); localizeSkipLink(); localizeToolNav(); initRbtnA11y(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']}); }catch(e){}
   });
 })();
