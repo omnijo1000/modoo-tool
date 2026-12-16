@@ -189,6 +189,16 @@
     }
   });
 
+  /* scoped query: root itself (when it matches) plus descendants.
+     Dynamic-rescan passes the added subtree so timer/live-counter pages do
+     not pay a full-document PANEL_SEL scan on every DOM addition. */
+  function qsa(root, sel){
+    var out = [];
+    if(root && root.nodeType === 1 && root.matches && root.matches(sel)) out.push(root);
+    if(root && root.querySelectorAll) out = out.concat(Array.prototype.slice.call(root.querySelectorAll(sel)));
+    return out;
+  }
+
   /* ---- result-summary live region ----
      One polite/atomic status node (visually hidden). We DO NOT put aria-live on
      .readout itself — that would re-read every sub-row on every keystroke. Instead
@@ -196,7 +206,7 @@
      (primary label + headline number) into the shared region. No focus is moved. */
   function initResultAnnouncer(){
     if(document.getElementById('a11yStatus')) return; /* page has its own bespoke announcer */
-    var PANEL_SEL = '.readout, .result-box, .result-area, .result, .total-card, .savings-result, .output-box, .output-block, .output-area, .output-panel, .output-section, .results, .salary-result, .sql-result, .tester-result, .compare-result, .diff-result, .test-result, .bulk-results, .match-results, .preview-box, .preview-area, .preview-panel, .result-grid, .results-card, .results-section, .result-wrap, .result-block, .stats-bar, .stat-bar, .stats-row, .stat-row, .stats, .stat-chips, .kg-stats, .stats-mini, .stats3, .stats4, .title-list, .tweet-list, .list-box, .emoji-list, .sentence-list, .hashtag-box, .slug-output, .opt-result-text, .out-area, .md-preview, .tree-panel, .status-bar, .status, .cal-grid, .preview-wrap, .file-list, .slip-area, .diff-box, .code-box, .analysis-panel, .info-grid, .post-preview, #resultArea, #resultCard, #resultPanel, #resultsArea, #resultBox, #results, #result, #output, #outBox, #resultList, #previewBox, #resultsContainer, #resultsSection, #resultGrid, #resultText, #resultMsg, #matchResult, #verifyResult, #hashResults, #decodeResult, #statusText, #msgEl, #matchBadge, #modelRows, #tableBody, #tblBody, #previewWrap, #previewDiv, #scoreDiv, #metaBox, #fileList, #listEl, #statsEl, #statsRow, #statsBox, #statGrid, #statBar, #keywordBox, #freqBox, #fleschBox, #hashOutput, #slugOutput, #outEl, #outArea, #resultWrap, #resultsBox, #diffBox, #regexBox, #previewEl, #palette, div[id$="Out"], div[id$="List"]:not(#cdList), div[id$="Grid"], [data-a11y-live]';
+    var PANEL_SEL = '.readout, .result-box, .result-area, .result, .total-card, .savings-result, .output-box, .output-block, .output-area, .output-panel, .output-section, .results, .salary-result, .sql-result, .tester-result, .compare-result, .diff-result, .test-result, .bulk-results, .match-results, .preview-box, .preview-area, .preview-panel, .result-grid, .results-card, .results-section, .result-wrap, .result-block, .stats-bar, .stat-bar, .stats-row, .stat-row, .stats, .stat-chips, .kg-stats, .stats-mini, .stats3, .stats4, .title-list, .tweet-list, .list-box, .emoji-list, .sentence-list, .hashtag-box, .slug-output, .opt-result-text, .out-area, .md-preview, .tree-panel, .status-bar, .status, .cal-grid, .preview-wrap, .file-list, .slip-area, .diff-box, .code-box, .analysis-panel, .info-grid, .post-preview, #resultArea, #resultCard, #resultPanel, #resultsArea, #resultBox, #results, #result, #output, #outBox, #resultList, #previewBox, #resultsContainer, #resultsSection, #resultGrid, #resultText, #resultMsg, #matchResult, #verifyResult, #hashResults, #decodeResult, #statusText, #msgEl, #matchBadge, #modelRows, #tableBody, #tblBody, #previewWrap, #previewDiv, #scoreDiv, #metaBox, #fileList, #listEl, #statsEl, #statsRow, #statsBox, #statGrid, #statBar, #keywordBox, #freqBox, #fleschBox, #hashOutput, #slugOutput, #outEl, #outArea, #resultWrap, #resultsBox, #diffBox, #regexBox, #previewEl, #palette, div[id$="Out"], div[id$="List"]:not(#cdList):not(#seoFaqList):not(#faqList):not(#tipList):not(#suggList):not(#savedList), div[id$="Grid"]:not(#typeGrid):not(#presetGrid):not(#refGrid):not(#cheatGrid):not(#patGrid):not(#posGrid):not(#optsGrid), [data-a11y-live]';
     var panels = document.querySelectorAll(PANEL_SEL);
     /* read-only output textareas (converters/generators): value writes fire no
        mutation or input event, so intercept the instance value setter below */
@@ -204,7 +214,7 @@
     var outTas = document.querySelectorAll(OUTTA_SEL);
     /* no early return: result panels rendered later (template strings) are
        picked up by the shared DOM rescan below via __mhRescanAnnouncer */
-    var region = null, last = '', t, lastAt = 0;
+    var region = null, last = '', announceT, debounceT, outTaT, lastAt = 0; /* separate timers: throttle vs panel debounce vs textarea debounce must not clear each other */
     panels = Array.prototype.slice.call(panels);
     function ensureRegion(){
       if(region) return region;
@@ -267,8 +277,8 @@
          must not queue a screen-reader announcement per tick */
       var wait = 3000 - (Date.now() - lastAt);
       if(wait > 0){
-        clearTimeout(t);
-        t = setTimeout(function(){ announce(s); }, wait);
+        clearTimeout(announceT);
+        announceT = setTimeout(function(){ announce(s); }, wait);
         return;
       }
       last = s; lastAt = Date.now();
@@ -277,9 +287,9 @@
     var obs = null;
     try{
       obs = new MutationObserver(function(recs){
-        clearTimeout(t);
+        clearTimeout(debounceT);
         var panel = recs[0] && recs[0].target ? closestPanel(recs[0].target) : null;
-        t = setTimeout(function(){
+        debounceT = setTimeout(function(){
           var ps = panel ? [panel] : panels;
           for(var i=0;i<ps.length;i++){
             if(!visible(ps[i])) continue;
@@ -298,14 +308,14 @@
         obs.observe(p, {childList:true, subtree:true, characterData:true});
       });
     }catch(e){}
-    window.__mhRescanAnnouncer = function(){
-      document.querySelectorAll(PANEL_SEL).forEach(function(p){
+    window.__mhRescanAnnouncer = function(root){
+      qsa(root || document, PANEL_SEL).forEach(function(p){
         if(p.__mhObserved) return;
         p.__mhObserved = true;
         panels.push(p);
         if(obs) obs.observe(p, {childList:true, subtree:true, characterData:true});
       });
-      hookOutTas(document.querySelectorAll(OUTTA_SEL));
+      hookOutTas(qsa(root || document, OUTTA_SEL));
     };
     /* output textarea writes: announce that output changed (with length),
        never the full content. Debounced on the same timer as panels. */
@@ -324,8 +334,8 @@
               desc.set.call(ta, v);
               if(v === prev) return;
               prev = v;
-              clearTimeout(t);
-              t = setTimeout(function(){
+              clearTimeout(outTaT);
+              outTaT = setTimeout(function(){
                 var lang = (document.documentElement.lang || 'ko').slice(0,2);
                 var msg = lang === 'en'
                   ? 'Output updated (' + String(v).length + ' characters)'
@@ -401,12 +411,13 @@
     var v = togglePressed(el);
     if(el.getAttribute('aria-pressed') !== v) el.setAttribute('aria-pressed', v);
   }
-  function initToggleA11y(){
-    document.querySelectorAll(TOGGLE_SEL).forEach(function(el){
+  function initToggleA11y(root){
+    root = root || document;
+    qsa(root, TOGGLE_SEL).forEach(function(el){
       syncToggle(el);
       observeToggle(el);
     });
-    document.querySelectorAll('.chip').forEach(function(el){
+    qsa(root, '.chip').forEach(function(el){
       var parent = el.parentElement;
       if(!parent) return;
       var sibActive = Array.prototype.some.call(parent.children, function(c){
@@ -416,11 +427,28 @@
       syncToggle(el);
       observeToggle(el);
     });
-    document.querySelectorAll('.reason-btn').forEach(function(el){
+    qsa(root, '.reason-btn').forEach(function(el){
       syncReasonBtn(el);
       observeToggle(el);
     });
-    document.querySelectorAll('.rbtn').forEach(observeToggle);
+    qsa(root, '.rbtn').forEach(function(el){
+      /* .rbtn outside a .rbtn-row (mortgage-calculator, gst-calculator,
+         prompt-optimizer type picker) never got an initial aria-pressed.
+         Sync at init when the group actually carries a selected .on;
+         preset-style .rbtn with no .on anywhere (character-counter) are
+         one-shot actions and stay without aria-pressed. */
+      if(!el.closest('.rbtn-row')){
+        var parent = el.parentElement;
+        var groupHasOn = parent && Array.prototype.some.call(parent.children, function(c){
+          return c.classList && c.classList.contains('rbtn') && c.classList.contains('on');
+        });
+        if(groupHasOn){
+          var v = el.classList.contains('on') ? 'true' : 'false';
+          if(el.getAttribute('aria-pressed') !== v) el.setAttribute('aria-pressed', v);
+        }
+      }
+      observeToggle(el);
+    });
   }
   function syncReasonBtn(el){
     var v = /solid/.test(el.style.outline || '') ? 'true' : 'false';
@@ -486,6 +514,24 @@
     });
   }
 
+  /* ---- tool-nav right fade: only while more links are hidden ----
+     The fixed mask faded the last link's right ~28px even after scrolling
+     to the end. Toggle .can-scroll-right from actual scroll position so
+     the fade disappears at the end (and never appears when nav fits). */
+  function initToolNavFade(){
+    var nav = document.querySelector('.tool-nav');
+    if(!nav || nav.__mhFade) return;
+    nav.__mhFade = true;
+    function update(){
+      var can = nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 2;
+      nav.classList.toggle('can-scroll-right', can);
+    }
+    nav.addEventListener('scroll', update, {passive:true});
+    window.addEventListener('resize', update);
+    update();
+    if(window.requestAnimationFrame) requestAnimationFrame(update);
+  }
+
   /* ---- keyboard access for click-only controls ----
      ~300 option chips / drop zones / copy spans across tool pages are
      div/span[onclick] with no tabindex or role, so keyboard and switch
@@ -495,8 +541,8 @@
      path the mouse uses. Elements that already carry a role/tabindex,
      or that wrap a real interactive descendant (other than the hidden
      file input a drop zone forwards to), are left untouched. */
-  function initKeyboardClickables(){
-    var els = document.querySelectorAll('div[onclick], span[onclick], li[onclick], td[onclick]');
+  function initKeyboardClickables(root){
+    var els = qsa(root || document, 'div[onclick], span[onclick], li[onclick], td[onclick]');
     els.forEach(function(el){
       if(el.hasAttribute('tabindex') || el.hasAttribute('role')) return;
       var inner = el.querySelectorAll('a[href], button, select, textarea, input:not([type="file"]):not([type="hidden"]), [tabindex]');
@@ -523,6 +569,7 @@
     localizeEyebrow();
     localizeVhLabels();
     localizeToolNav();
+    initToolNavFade();
     initResultAnnouncer();
     initRbtnA11y();
     initTableScroll();
@@ -532,16 +579,29 @@
        childList is observed, so our own tabindex/role/aria writes cannot
        retrigger it; each rescan is idempotent via per-element markers. */
     try{
-      var rescanT;
+      var rescanT, pendingRoots = [];
       new MutationObserver(function(recs){
-        var added = false;
-        for(var i=0;i<recs.length;i++){ if(recs[i].addedNodes.length){ added = true; break; } }
-        if(!added) return;
+        recs.forEach(function(r){
+          r.addedNodes.forEach(function(n){ if(n.nodeType === 1) pendingRoots.push(n); });
+        });
+        if(!pendingRoots.length) return;
         clearTimeout(rescanT);
         rescanT = setTimeout(function(){
-          initKeyboardClickables();
-          initToggleA11y();
-          if(window.__mhRescanAnnouncer) window.__mhRescanAnnouncer();
+          /* scan only the added subtrees (dedupe nested roots), not the
+             whole document: pages that rewrite DOM every second (timers,
+             live counters) previously paid a full PANEL_SEL scan per tick */
+          if(pendingRoots.length > 100) pendingRoots = [document.body]; /* pathological churn: one full scan beats O(n^2) dedupe */
+          var roots = pendingRoots.filter(function(n, i){
+            return n.isConnected && !pendingRoots.some(function(m, j){
+              return j !== i && m !== n && m.contains && m.contains(n);
+            });
+          });
+          pendingRoots = [];
+          roots.forEach(function(root){
+            initKeyboardClickables(root);
+            initToggleA11y(root);
+            if(window.__mhRescanAnnouncer) window.__mhRescanAnnouncer(root);
+          });
         }, 300);
       }).observe(document.body, {childList:true, subtree:true});
     }catch(e){}
