@@ -93,9 +93,9 @@
     bar.id = 'mh-consent';
     bar.setAttribute('role', 'dialog');
     bar.setAttribute('aria-label', t.more);
-    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:#141414;border-top:1px solid #333;color:#e8e8e8;font:13px/1.6 system-ui,"Noto Sans KR",sans-serif;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;box-shadow:0 -8px 24px rgba(0,0,0,.4)';
+    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:#141414;border-top:1px solid #333;color:#e8e8e8;font:12.5px/1.5 system-ui,"Noto Sans KR",sans-serif;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;box-shadow:0 -8px 24px rgba(0,0,0,.4)';
     var msg = document.createElement('span');
-    msg.style.cssText = 'max-width:640px;flex:1 1 280px;color:#bdbdbd';
+    msg.style.cssText = 'max-width:640px;flex:1 1 240px;color:#bdbdbd';
     msg.textContent = t.msg + ' ';
     var a = document.createElement('a');
     a.href = '/privacy.html'; a.textContent = t.more;
@@ -125,7 +125,7 @@
   function mkBtn(label, bg, fg, bd) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = label;
-    b.style.cssText = 'cursor:pointer;border:1px solid ' + bd + ';background:' + bg + ';color:' + fg + ';font:600 13px system-ui,"Noto Sans KR",sans-serif;padding:8px 16px;border-radius:8px;white-space:nowrap';
+    b.style.cssText = 'cursor:pointer;border:1px solid ' + bd + ';background:' + bg + ';color:' + fg + ';font:600 13px system-ui,"Noto Sans KR",sans-serif;padding:10px 16px;min-height:44px;border-radius:8px;white-space:nowrap';
     return b;
   }
   function choose(choice) {
