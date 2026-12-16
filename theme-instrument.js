@@ -594,10 +594,21 @@
       var can = nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 2;
       nav.classList.toggle('can-scroll-right', can);
     }
+    /* center the current category tab: with scrollLeft=0, categories past
+       the third sit off-screen on phones and the position cue is invisible.
+       Horizontal only (direct scrollLeft write), so page scroll is untouched. */
+    function centerCurrent(){
+      var cur = nav.querySelector('a[aria-current="page"]');
+      if(!cur) return;
+      var delta = cur.getBoundingClientRect().left - nav.getBoundingClientRect().left
+                - (nav.clientWidth - cur.offsetWidth) / 2;
+      nav.scrollLeft = Math.max(0, nav.scrollLeft + delta);
+    }
     nav.addEventListener('scroll', update, {passive:true});
     window.addEventListener('resize', update);
+    centerCurrent();
     update();
-    if(window.requestAnimationFrame) requestAnimationFrame(update);
+    if(window.requestAnimationFrame) requestAnimationFrame(function(){ centerCurrent(); update(); });
     /* late webfont load changes link widths (scrollWidth), so the
        load-time verdict can go stale: re-judge when fonts settle */
     try{
