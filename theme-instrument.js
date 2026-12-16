@@ -1,16 +1,26 @@
 /* MODOO HUB — Instrument theme shared behavior (Hybrid A+)
    Rationale: design-mockups/DESIGN_DIRECTION.md
-   - Injects the two ambient background blobs (kept out of markup to reduce per-file duplication).
    - Info-badge tooltips: click/tap toggle (not hover-only) so touch devices get a real open/close
      affordance instead of relying on :focus persistence. Desktop keeps :hover via CSS as a shortcut.
 */
 (function(){
-  function injectMesh(){
-    if(document.querySelector('.mesh')) return;
-    var mesh=document.createElement('div');
-    mesh.className='mesh';
-    mesh.innerHTML='<div class="blob a"></div><div class="blob b"></div>';
-    document.body.insertBefore(mesh, document.body.firstChild);
+  /* Recent tools: record tool-page visits in localStorage only (never sent
+     anywhere). Home renders the list; capped at 8, most recent first. */
+  function recordRecentTool(){
+    try{
+      if(!document.querySelector('.tool-nav')) return; /* tool pages only */
+      var file = location.pathname.split('/').pop();
+      if(!file || file === 'index.html') return;
+      var h1 = document.querySelector('h1');
+      var title = h1 ? h1.textContent.replace(/\s+/g,' ').trim() : document.title;
+      var KEY = 'mh-recent-tools';
+      var list = [];
+      try{ list = JSON.parse(localStorage.getItem(KEY) || '[]'); }catch(e){ list = []; }
+      if(!Array.isArray(list)) list = [];
+      list = list.filter(function(it){ return it && it.file !== file; });
+      list.unshift({file:file, title:title, ts:Date.now()});
+      localStorage.setItem(KEY, JSON.stringify(list.slice(0,8)));
+    }catch(e){}
   }
 
   function closeAllTooltips(except){
@@ -627,7 +637,7 @@
   injectThemeColor(); /* before first paint where possible */
 
   document.addEventListener('DOMContentLoaded', function(){
-    injectMesh();
+    recordRecentTool();
     initTooltips();
     injectSkipLink();
     initKeyboardClickables();
