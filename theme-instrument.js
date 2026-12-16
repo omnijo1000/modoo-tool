@@ -285,21 +285,60 @@
       ensureRegion().textContent = s;
     }
     var obs = null;
+    /* drop panels removed from the DOM: without this the array (and the
+       observer's reference to each detached subtree) grows for the life of
+       pages that re-render their result area. MutationObserver has no
+       unobserve, so release = disconnect + re-observe the survivors.
+       Cleared __mhObserved lets a re-inserted panel be picked up again
+       by the DOM rescan. */
+    function prunePanels(){
+      var kept = [], dropped = false;
+      panels.forEach(function(p){
+        if(p.isConnected) kept.push(p);
+        else { p.__mhObserved = false; dropped = true; }
+      });
+      if(!dropped) return;
+      panels = kept;
+      if(obs){
+        obs.disconnect();
+        panels.forEach(function(p){
+          obs.observe(p, {childList:true, subtree:true, characterData:true});
+        });
+      }
+    }
     try{
+      var pendingPanels = [];
       obs = new MutationObserver(function(recs){
+        prunePanels();
+        /* collect every changed panel in the batch (and across batches
+           inside the debounce window), not just recs[0]'s */
+        recs.forEach(function(r){
+          var panel = r.target ? closestPanel(r.target) : null;
+          if(panel && pendingPanels.indexOf(panel) === -1) pendingPanels.push(panel);
+        });
         clearTimeout(debounceT);
-        var panel = recs[0] && recs[0].target ? closestPanel(recs[0].target) : null;
         debounceT = setTimeout(function(){
-          var ps = panel ? [panel] : panels;
-          for(var i=0;i<ps.length;i++){
-            if(!visible(ps[i])) continue;
-            announce(summarize(ps[i]));
-            return;
+          prunePanels();
+          var ps = pendingPanels.filter(function(p){ return p.isConnected; });
+          pendingPanels = [];
+          if(!ps.length){
+            /* changed node matched no tracked panel: fall back to the
+               first visible panel only (previous behavior) */
+            for(var i=0;i<panels.length;i++){ if(visible(panels[i])){ ps = [panels[i]]; break; } }
           }
+          var msgs = [];
+          ps.forEach(function(p){
+            if(!visible(p)) return;
+            var s = summarize(p);
+            if(s && msgs.indexOf(s) === -1) msgs.push(s);
+          });
+          if(msgs.length) announce(msgs.join(' / '));
         }, 650);
       });
       function closestPanel(node){
-        for(var i=0;i<panels.length;i++){ if(panels[i].contains(node)) return panels[i]; }
+        for(var i=0;i<panels.length;i++){
+          if(panels[i].isConnected && panels[i].contains(node)) return panels[i];
+        }
         return null;
       }
       panels.forEach(function(p){
@@ -309,6 +348,7 @@
       });
     }catch(e){}
     window.__mhRescanAnnouncer = function(root){
+      prunePanels();
       qsa(root || document, PANEL_SEL).forEach(function(p){
         if(p.__mhObserved) return;
         p.__mhObserved = true;
@@ -465,8 +505,26 @@
             if(!el2.classList) return;
             if(el2.classList.contains('reason-btn')) syncReasonBtn(el2);
             else if(el2.classList.contains('rbtn')){
-              var v = el2.classList.contains('on') ? 'true' : 'false';
-              if(el2.getAttribute('aria-pressed') !== v) el2.setAttribute('aria-pressed', v);
+              /* A group with no initial .on got no aria-pressed at init
+                 (indistinguishable from one-shot presets). Once a member
+                 gains .on it is a toggle group: fill every sibling so
+                 unselected members read false instead of missing. Groups
+                 already carrying aria-pressed stay filled even if .on is
+                 later removed from all members. One-shot presets never
+                 gain .on, so they stay untouched. */
+              var parent = el2.parentElement;
+              var sibs = parent ? Array.prototype.filter.call(parent.children, function(c){
+                return c.classList && c.classList.contains('rbtn');
+              }) : [el2];
+              var isToggleGroup = sibs.some(function(c){
+                return c.classList.contains('on') || c.hasAttribute('aria-pressed');
+              });
+              if(isToggleGroup){
+                sibs.forEach(function(c){
+                  var v = c.classList.contains('on') ? 'true' : 'false';
+                  if(c.getAttribute('aria-pressed') !== v) c.setAttribute('aria-pressed', v);
+                });
+              }
             }
             else syncToggle(el2);
           });
@@ -530,6 +588,14 @@
     window.addEventListener('resize', update);
     update();
     if(window.requestAnimationFrame) requestAnimationFrame(update);
+    /* late webfont load changes link widths (scrollWidth), so the
+       load-time verdict can go stale: re-judge when fonts settle */
+    try{
+      if(document.fonts){
+        if(document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(update);
+        if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', update);
+      }
+    }catch(e){}
   }
 
   /* ---- keyboard access for click-only controls ----
