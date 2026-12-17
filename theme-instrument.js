@@ -606,6 +606,8 @@
     }
     nav.addEventListener('scroll', update, {passive:true});
     window.addEventListener('resize', update);
+    /* a language switch rewrites the link labels (different widths): re-center afterwards */
+    nav.__mhCenter = function(){ centerCurrent(); update(); };
     centerCurrent();
     update();
     if(window.requestAnimationFrame) requestAnimationFrame(function(){ centerCurrent(); update(); });
@@ -660,7 +662,7 @@
     initResultAnnouncer();
     initRbtnA11y();
     initTableScroll();
-    try{ new MutationObserver(function(){ localizeEyebrow(); localizeVhLabels(); localizeSkipLink(); localizeToolNav(); initRbtnA11y(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']}); }catch(e){}
+    try{ new MutationObserver(function(){ localizeEyebrow(); localizeVhLabels(); localizeSkipLink(); localizeToolNav(); (function(){ var n = document.querySelector('.tool-nav'); if(n && n.__mhCenter) requestAnimationFrame(n.__mhCenter); })(); initRbtnA11y(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']}); }catch(e){}
     /* dynamically rendered controls (template-string innerHTML) arrive after
        the one-shot init above: rescan on DOM additions, debounced. Only
        childList is observed, so our own tabindex/role/aria writes cannot

@@ -93,7 +93,7 @@
     bar.id = 'mh-consent';
     bar.setAttribute('role', 'dialog');
     bar.setAttribute('aria-label', t.more);
-    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:#141414;border-top:1px solid #333;color:#e8e8e8;font:12.5px/1.5 system-ui,"Noto Sans KR",sans-serif;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;box-shadow:0 -8px 24px rgba(0,0,0,.4)';
+    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:#141414;border-top:1px solid #333;color:#e8e8e8;font:12px/1.4 system-ui,"Noto Sans KR",sans-serif;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;box-shadow:0 -8px 24px rgba(0,0,0,.4)';
     var msg = document.createElement('span');
     msg.style.cssText = 'max-width:640px;flex:1 1 240px;color:#bdbdbd';
     msg.textContent = t.msg + ' ';
