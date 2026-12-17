@@ -30,6 +30,7 @@
           var s = normalizeLang(localStorage.getItem(KEY));
           if (s && strings[s]) return s;
         } catch (e) {}
+        if (cfg.defaultLang && strings[cfg.defaultLang]) return cfg.defaultLang; // 브라우저 언어 자동 전환 끔(옵트인)
         var n = normalizeLang(navigator.language || '');
         return strings[n] ? n : 'en';
       }
