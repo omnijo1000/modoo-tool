@@ -50,32 +50,53 @@
   .skip-link:focus{top:12px;}
   @media (prefers-reduced-motion:no-preference){.skip-link{transition:top .15s;}}
 a.back-link{display:inline-flex;align-items:center;min-height:44px;}
+.lang-toggle{font:inherit;font-size:12px;color:var(--text-muted);background:none;cursor:pointer;padding:5px 12px;min-height:44px;border:1px solid var(--border);border-radius:8px;}
+.lang-toggle:hover{border-color:var(--accent);color:var(--text);}
+.lang-toggle:focus-visible,.back-link:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 </style>
 <script src="/consent.js"></script>
 </head>
 <body>
-<a href="#main" class="skip-link">본문 바로가기</a>
+<a href="#main" class="skip-link" data-k="skip">본문 바로가기</a>
 <header>
   <div class="dot"></div>
   <span class="header-label">MODOO HUB</span>
-  <a href="/index.html" class="back-link">← 모두의 툴</a>
+  <a href="/index.html" class="back-link" data-k="back">← 모두의 툴</a>
+  <div class="header-actions"><button type="button" class="lang-toggle" onclick="cycleLang()" id="langBtn" data-k="lang">🌐 EN</button></div>
 </header>
 <main id="main" tabindex="-1">
   <div class="code">404</div>
-  <h1>페이지를 찾을 수 없습니다</h1>
-  <p>요청하신 주소가 존재하지 않거나, 페이지가 이동·삭제되었습니다.</p>
-  <p>The page you requested does not exist or has moved.</p>
+  <h1 data-k="h1">페이지를 찾을 수 없습니다</h1>
+  <p data-k="p1">요청하신 주소가 존재하지 않거나, 페이지가 이동·삭제되었습니다.</p>
+  <p data-k="p2">The page you requested does not exist or has moved.</p>
   <div class="actions">
-    <a class="btn" href="/index.html">홈에서 도구 찾기 →</a>
+    <a class="btn" href="/index.html" data-k="cta">홈에서 도구 찾기 →</a>
   </div>
   <div class="links">
-    <a href="/index.html">전체 도구</a> ·
-    <a href="/guides/index.html">가이드</a> ·
-    <a href="/category/finance-calculators.html">금융 계산기</a> ·
-    <a href="/category/developer-tools.html">개발자 도구</a> ·
-    <a href="/category/pdf-tools.html">PDF 도구</a>
+    <a href="/index.html" data-k="all">전체 도구</a> ·
+    <a href="/guides/index.html" data-k="guides">가이드</a> ·
+    <a href="/category/finance-calculators.html" data-k="fin">금융 계산기</a> ·
+    <a href="/category/developer-tools.html" data-k="dev">개발자 도구</a> ·
+    <a href="/category/pdf-tools.html" data-k="pdf">PDF 도구</a>
   </div>
 </main>
-<footer>© 2026 MODOO HUB · <a href="/index.html">홈으로</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/about.html">About</a> · <a href="/contact.html">Contact</a></footer>
+<footer>© 2026 MODOO HUB · <a href="/index.html" data-k="home">홈으로</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/about.html">About</a> · <a href="/contact.html">Contact</a></footer>
+<script>
+(function(){
+  var EN={skip:'Skip to content',back:'← All Tools',lang:'🌐 한국어',h1:'Page not found',p1:'The page you requested does not exist, or it has been moved or removed.',
+    p2:'',cta:'Find a tool on the home page →',all:'All tools',guides:'Guides',fin:'Finance Calculators',dev:'Developer Tools',pdf:'PDF Tools',home:'Home'};
+  var orig={},lang='ko';
+  function detect(){var u=new URLSearchParams(location.search).get('lang');if(u==='ko'||u==='en')return u;
+    try{var s=localStorage.getItem('modoo_lang');if(s==='ko'||s==='en')return s}catch(e){}
+    return (navigator.language||'').slice(0,2)==='ko'?'ko':'en'}
+  window.cycleLang=function(){lang=lang==='ko'?'en':'ko';try{localStorage.setItem('modoo_lang',lang)}catch(e){}apply()};
+  function apply(){document.documentElement.lang=lang;
+    document.querySelectorAll('[data-k]').forEach(function(e){var k=e.getAttribute('data-k');if(!(k in orig))orig[k]=e.textContent;
+      if(lang==='en'){e.textContent=EN[k];if(k==='p2')e.hidden=true}else{e.textContent=orig[k];if(k==='p2')e.hidden=false}});
+    var b=document.getElementById('langBtn');if(b&&lang==='ko')b.textContent='🌐 EN';
+    document.title=lang==='en'?'Page not found (404) — MODOO HUB':'페이지를 찾을 수 없습니다 (404) — MODOO HUB'}
+  lang=detect();apply();
+})();
+</script>
 </body>
 </html>

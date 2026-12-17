@@ -7,6 +7,7 @@
 - **HTML 파일**: 394개 (루트 기준, 스텁·카테고리·법적 페이지 포함)
 - **sitemap.xml**: 766 URL 항목 (루트 334 + 가이드 431 + 홈 1, 2026-12-11 실측)
 - **카테고리 허브**: /category/ 디렉토리, 11개 HTML (category-i18n.js는 2026-12-13 삭제됨 — 어느 파일도 로드하지 않는 데드 파일이었음)
+- **카테고리 허브 영어판**: `/category/SLUG-en.html` 11개 (2026-12-17). 한국어 허브는 `mh-i18n.js` + 인라인 `_i18n`/`CARD_EN`로 페이지 안 전환, 영어판은 정적 영어 + hreflang ko/en/x-default. 도구 카드 영어 이름·설명은 `index.html`의 en 사전(`toolXxxName/Desc`)을 재사용. 허브 문구를 고치면 ko·en 두 파일을 같이 수정.
 
 ## 필수 코드 (모든 새 HTML 파일에 공통)
 
