@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSL Checker — Modoo Tool</title>
+<meta name="description" content="A free online SSL certificate checker. Enter a domain to instantly check certificate validity, expiry date, issuing CA, SAN domain list and chain information.">
+<link rel="canonical" href="https://modoohub.com/ssl-checker-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/ssl-checker.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/ssl-checker-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/ssl-checker.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/fonts.css">
+<!-- GA -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SSL Checker","url":"https://modoohub.com/ssl-checker-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free SSL certificate checker. Verify SSL validity, expiry date, issuer, and SANs for any domain using certificate transparency logs."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What is SSL?","acceptedAnswer":{"@type":"Answer","text":"SSL (Secure Sockets Layer) is a security protocol that encrypts internet communications. It has been superseded by TLS (Transport Layer Security), but the term SSL is still widely used. HTTPS websites use SSL/TLS certificates, shown by the padlock icon in browsers."}},{"@type":"Question","name":"What is the difference between TLS and SSL?","acceptedAnswer":{"@type":"Answer","text":"SSL is an older, deprecated protocol. TLS is its modern successor and what actually runs on the internet today. TLS 1.3 is the current standard. The terms are often used interchangeably as \"SSL/TLS.\""}},{"@type":"Question","name":"What are DV, OV, and EV certificates?","acceptedAnswer":{"@type":"Answer","text":"DV (Domain Validation) only verifies domain ownership — fastest and cheapest. OV (Organization Validation) also verifies the organization's identity. EV (Extended Validation) requires the most rigorous vetting and shows the company name in some browsers. Higher validation = more trust."}},{"@type":"Question","name":"What is Let's Encrypt (free SSL)?","acceptedAnswer":{"@type":"Answer","text":"Let's Encrypt is a free, automated Certificate Authority run by the ISRG nonprofit. It issues free DV certificates with 90-day validity and supports auto-renewal via ACME protocol. Used by hundreds of millions of websites."}},{"@type":"Question","name":"What happens when an SSL certificate expires?","acceptedAnswer":{"@type":"Answer","text":"Browsers show a \"Not Secure\" or \"Your connection is not private\" warning, blocking most users. SEO rankings drop, and Google may demote the site. Always renew at least 30 days before expiry."}},{"@type":"Question","name":"Does switching to HTTPS improve SEO?","acceptedAnswer":{"@type":"Answer","text":"Yes. Google officially uses HTTPS as a ranking signal. HTTP sites receive a \"Not Secure\" warning in Chrome, increasing bounce rates. HTTPS is now considered a basic requirement for any website."}},{"@type":"Question","name":"What is a certificate chain?","acceptedAnswer":{"@type":"Answer","text":"A certificate chain is the hierarchy from your server certificate → intermediate CA certificate(s) → root CA certificate. Browsers verify this chain of trust up to a trusted root CA. Missing intermediate certificates cause errors in some environments."}},{"@type":"Question","name":"What is a Wildcard certificate?","acceptedAnswer":{"@type":"Answer","text":"A wildcard certificate (*.example.com) covers all first-level subdomains of a domain — www, api, mail, etc. — with a single certificate. It doesn't cover second-level subdomains (a.b.example.com) or the root domain itself unless explicitly included."}}]}</script>
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+.search-box{display:flex;gap:10px;margin-bottom:24px;max-width:560px;}
+.search-box input{flex:1;background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);color:var(--text);padding:12px 16px;border-radius:8px;font-size:14px;font-family:var(--mono);outline:none;}
+.search-box input:focus{border-color:var(--cyan);}
+.search-box input::placeholder{color:var(--text-dim);}
+.loading{display:flex;align-items:center;gap:10px;color:var(--text-muted);font-size:14px;margin-bottom:16px;}
+.spinner{width:18px;height:18px;border:2px solid var(--glass-border);border-top-color:var(--cyan);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.error-msg{color:var(--danger);background:rgba(242,114,94,.08);border:1px solid rgba(242,114,94,.2);border-radius:8px;padding:12px 16px;font-size:13px;margin-bottom:16px;}
+.hidden{display:none;}
+.status-banner{border-radius:10px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:14px;}
+.status-valid{background:rgba(79,203,154,.08);border:1px solid rgba(79,203,154,.2);}
+.status-expired{background:rgba(242,114,94,.08);border:1px solid rgba(242,114,94,.2);}
+.status-warn{background:rgba(232,193,85,.08);border:1px solid rgba(232,193,85,.2);}
+.status-icon{font-size:28px;}
+.status-text{flex:1;}
+.status-label{font-size:16px;font-weight:700;}
+.status-label-valid{color:var(--good);}
+.status-label-expired{color:var(--danger);}
+.status-label-warn{color:var(--warn);}
+.days-pill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;margin-left:10px;}
+.pill-green{background:rgba(79,203,154,.15);color:var(--good);}
+.pill-yellow{background:rgba(232,193,85,.15);color:var(--warn);}
+.pill-red{background:rgba(242,114,94,.15);color:var(--danger);}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:16px;}
+.info-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;padding:14px 16px;}
+.info-label{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.info-value{font-size:13px;color:var(--text);font-weight:600;font-family:var(--mono);word-break:break-all;}
+.san-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.san-tag{background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);border-radius:4px;padding:2px 8px;font-size:12px;font-family:var(--sans);color:var(--text-muted);}
+.note-box{background:var(--glass);border:1px solid var(--glass-border);border-radius:8px;padding:14px 16px;font-size:12px;color:var(--text-dim);line-height:1.7;margin-top:8px;}
+.note-box strong{color:var(--text-muted);}
+.guide-links{display:none;}
+html[lang="ko"] .guide-links{display:block;}
+.guide-links-en{display:none;}
+html[lang="en"] .guide-links-en{display:block;}
+</style>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/ssl-checker-en.html">
+<meta property="og:title" content="SSL Checker — Modoo Tool">
+<meta property="og:description" content="A free online SSL certificate checker. Enter a domain to instantly check certificate validity, expiry date, issuing CA, SAN domain list and chain information.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SSL Checker — Modoo Tool">
+<meta name="twitter:description" content="A free online SSL certificate checker. Enter a domain to instantly check certificate validity, expiry date, issuing CA, SAN domain list and chain information.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" data-i18n="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='ssl-checker.html?lang=ko'" type="button" class="lang-toggle" data-i18n="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav can-scroll-right" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding" aria-current="page">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Security · Instrument">Security · Instrument</div>
+  <h1 data-i18n="h1">SSL <span>Checker</span></h1>
+  <p class="subtitle" data-i18n="sub">Check SSL certificate validity, expiry, issuer, and SANs</p>
+
+  <div class="search-box">
+    <label class="vh" for="domainInput" data-i18n="domainLabel">e.g. google.com</label><input type="text" id="domainInput" placeholder="e.g. google.com" autocomplete="off" spellcheck="false">
+    <button class="btn primary" onclick="doCheck()" data-i18n="btnCheck">Check</button>
+  </div>
+
+<div id="loadingDiv" class="loading hidden">
+  <div class="spinner"></div>
+  <span data-i18n="loading">Checking...</span>
+</div>
+<div id="errorDiv" class="error-msg hidden"></div>
+
+<div id="resultsSection" class="hidden">
+  <div id="statusBanner" class="status-banner"></div>
+  <div class="info-grid" id="infoGrid"></div>
+  <div id="sanSection" class="info-card" style="margin-bottom:16px;">
+    <div class="info-label" data-i18n="labelSan">Subject Alternative Names</div>
+    <div class="san-list" id="sanList"></div>
+  </div>
+</div>
+
+<div class="note-box" id="noteBox" data-i18n="noteSource">Data source: crt.sh (Certificate Transparency logs). Shows the most recently issued currently-valid certificate (which may differ from the one actually installed on the server).</div>
+
+<div class="seo"><div id="seoArea"><h2>What is an SSL Certificate Checker?</h2><p>An <strong>SSL certificate checker</strong> lets you verify whether a domain has a valid SSL/TLS certificate, when it expires, who issued it (the Certificate Authority), and which domains it covers (SANs). Rather than performing a live TLS handshake with the server (which browsers can't do from client-side JS), this tool queries the <strong>crt.sh Certificate Transparency log</strong> — a public database of all issued certificates — and shows the most recently issued certificate that is currently valid, rather than the one expiring last (which could be a long-lived cert that was never deployed). The certificate shown may differ from the one actually installed on the server. crt.sh's timestamps arrive with no timezone suffix but are always UTC, so this tool explicitly converts them to UTC before computing the expiry date and days remaining, rather than letting the browser misinterpret them in the viewer's local timezone. Because crt.sh is a free public service, its JSON endpoint can occasionally be slow or fail for high-traffic domains.</p><h2 class="seo-sub">FAQ</h2><details class="faq-item"><summary>Q. What is SSL?</summary><p>A. SSL (Secure Sockets Layer) is a security protocol that encrypts internet communications. It has been superseded by TLS (Transport Layer Security), but the term SSL is still widely used. HTTPS websites use SSL/TLS certificates, shown by the padlock icon in browsers.</p></details><details class="faq-item"><summary>Q. What is the difference between TLS and SSL?</summary><p>A. SSL is an older, deprecated protocol. TLS is its modern successor and what actually runs on the internet today. TLS 1.3 is the current standard. The terms are often used interchangeably as "SSL/TLS."</p></details><details class="faq-item"><summary>Q. What are DV, OV, and EV certificates?</summary><p>A. DV (Domain Validation) only verifies domain ownership — fastest and cheapest. OV (Organization Validation) also verifies the organization's identity. EV (Extended Validation) requires the most rigorous vetting and shows the company name in some browsers. Higher validation = more trust.</p></details><details class="faq-item"><summary>Q. What is Let's Encrypt (free SSL)?</summary><p>A. Let's Encrypt is a free, automated Certificate Authority run by the ISRG nonprofit. It issues free DV certificates with 90-day validity and supports auto-renewal via ACME protocol. Used by hundreds of millions of websites.</p></details><details class="faq-item"><summary>Q. What happens when an SSL certificate expires?</summary><p>A. Browsers show a "Not Secure" or "Your connection is not private" warning, blocking most users. SEO rankings drop, and Google may demote the site. Always renew at least 30 days before expiry.</p></details><details class="faq-item"><summary>Q. Does switching to HTTPS improve SEO?</summary><p>A. Yes. Google officially uses HTTPS as a ranking signal. HTTP sites receive a "Not Secure" warning in Chrome, increasing bounce rates. HTTPS is now considered a basic requirement for any website.</p></details><details class="faq-item"><summary>Q. What is a certificate chain?</summary><p>A. A certificate chain is the hierarchy from your server certificate → intermediate CA certificate(s) → root CA certificate. Browsers verify this chain of trust up to a trusted root CA. Missing intermediate certificates cause errors in some environments.</p></details><details class="faq-item"><summary>Q. What is a Wildcard certificate?</summary><p>A. A wildcard certificate (*.example.com) covers all first-level subdomains of a domain — www, api, mail, etc. — with a single certificate. It doesn't cover second-level subdomains (a.b.example.com) or the root domain itself unless explicitly included.</p></details></div></div>
+</main>
+
+<script>
+function normalizeDomain(raw) {
+  return raw.trim().replace(/^https?:\/\//i,'').replace(/\/.*$/,'').replace(/:\d+$/,'').toLowerCase();
+}
+
+async function checkSsl(domain) {
+  const r = await fetch(`https://crt.sh/?q=${encodeURIComponent(domain)}&output=json`);
+  if (!r.ok) throw new Error('NETWORK');
+  const certs = await r.json();
+  if (!certs || certs.length === 0) throw new Error('NOT_FOUND');
+  // crt.sh returns every cert ever logged for matching names. Picking the
+  // one expiring last can surface a long-lived or not-yet-deployed cert, so
+  // prefer certs covering this domain (or a wildcard for it) that are
+  // currently valid, most recently issued first. If none is currently
+  // valid, fall back to the most recently expired one so expiry shows.
+  const covers = c => (c.name_value || '').split(/\n|,/).map(s => s.trim().toLowerCase())
+    .some(n => n === domain || (n.startsWith('*.') && domain.endsWith(n.slice(1)) && domain.split('.').length === n.split('.').length));
+  const pool = certs.filter(covers).length ? certs.filter(covers) : certs;
+  const now = Date.now();
+  const validNow = pool.filter(c => {
+    const nb = toUtcDate(c.not_before), na = toUtcDate(c.not_after);
+    return nb && na && nb.getTime() <= now && now < na.getTime();
+  });
+  const byIssuedDesc = (a, b) => (toUtcDate(b.not_before)?.getTime() || 0) - (toUtcDate(a.not_before)?.getTime() || 0);
+  const byExpiryDesc = (a, b) => (toUtcDate(b.not_after)?.getTime() || 0) - (toUtcDate(a.not_after)?.getTime() || 0);
+  const latest = validNow.length ? validNow.sort(byIssuedDesc)[0] : [...pool].sort(byExpiryDesc)[0];
+  // SANs from the selected certificate only
+  const allNames = [...new Set(
+    (latest.name_value || '').split(/\n|,/).map(s => s.trim()).filter(Boolean)
+  )].slice(0, 30);
+  return {
+    commonName: latest.common_name || latest.name_value?.split('\n')[0] || domain,
+    issuer: latest.issuer_name || '—',
+    notBefore: latest.not_before,
+    notAfter: latest.not_after,
+    dnsNames: allNames,
+    serial: latest.serial_number || '',
+    id: latest.id
+  };
+}
+
+// crt.sh returns not_before/not_after as e.g. "2026-10-28T06:30:21" — no
+// timezone suffix, but the underlying values are always UTC. A bare
+// "T...:00" string with no designator is parsed by JS as LOCAL time, so
+// without forcing UTC here, every date/countdown is off by the viewer's
+// UTC offset (verified against a live crt.sh response: a cert expiring
+// 2026-10-28T06:30:21 UTC displayed as 2026-10-27 for a KST browser).
+function toUtcDate(dateStr) {
+  if (!dateStr) return null;
+  const s = /Z$|[+-]\d{2}:?\d{2}$/.test(dateStr) ? dateStr : dateStr + 'Z';
+  const d = new Date(s);
+  return isNaN(d) ? null : d;
+}
+
+function daysUntil(dateStr) {
+  const d = toUtcDate(dateStr);
+  if (!d) return null;
+  return Math.ceil((d - Date.now()) / 86400000);
+}
+
+function formatDate(dateStr) {
+  const d = toUtcDate(dateStr);
+  if (!d) return dateStr || '—';
+  return d.toISOString().split('T')[0];
+}
+
+function showLoading(show) {
+  document.getElementById('loadingDiv').classList.toggle('hidden', !show);
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorDiv');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  document.getElementById('resultsSection').classList.add('hidden');
+}
+
+function hideError() {
+  document.getElementById('errorDiv').classList.add('hidden');
+}
+
+function renderResults(info) {
+  const t = _i18n[currentLang] || _i18n.ko;
+  const days = daysUntil(info.notAfter);
+  const now = new Date();
+  const expiry = toUtcDate(info.notAfter);
+  const isExpired = expiry ? expiry < now : false;
+
+  // Status banner
+  const banner = document.getElementById('statusBanner');
+  let bannerClass, iconText, labelClass, labelText, pillClass = '', pillText = '';
+  if (isExpired) {
+    bannerClass = 'status-expired'; iconText = '✗'; labelClass = 'status-label-expired';
+    labelText = t.labelExpiredCert || 'Expired';
+    pillClass = 'pill-red'; pillText = `${Math.abs(days)}d ${t.ago || 'ago'}`;
+  } else if (days < 30) {
+    bannerClass = 'status-warn'; iconText = '⚠'; labelClass = 'status-label-warn';
+    labelText = t.labelValidCert || 'Valid';
+    pillClass = 'pill-red'; pillText = `${days}d ${t.left || 'left'}`;
+  } else if (days < 90) {
+    bannerClass = 'status-warn'; iconText = '✓'; labelClass = 'status-label-warn';
+    labelText = t.labelValidCert || 'Valid';
+    pillClass = 'pill-yellow'; pillText = `${days}d ${t.left || 'left'}`;
+  } else {
+    bannerClass = 'status-valid'; iconText = '✓'; labelClass = 'status-label-valid';
+    labelText = t.labelValidCert || 'Valid';
+    pillClass = 'pill-green'; pillText = `${days}d ${t.left || 'left'}`;
+  }
+  banner.className = `status-banner ${bannerClass}`;
+  banner.innerHTML = `<div class="status-icon">${iconText}</div><div class="status-text"><span class="status-label ${labelClass}">${labelText}</span><span class="days-pill ${pillClass}">${pillText}</span></div>`;
+
+  // Extract issuer CN
+  const issuerMatch = info.issuer.match(/CN=([^,]+)/);
+  const issuerCn = issuerMatch ? issuerMatch[1] : info.issuer;
+
+  document.getElementById('infoGrid').innerHTML = `
+    <div class="info-card">
+      <div class="info-label" data-i18n-text="labelCn">${t.labelCn || 'Common Name'}</div>
+      <div class="info-value">${escHtml(info.commonName)}</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">${t.labelIssuer || 'Issuer'}</div>
+      <div class="info-value">${escHtml(issuerCn)}</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">${t.labelValidFrom || 'Valid From'}</div>
+      <div class="info-value">${formatDate(info.notBefore)}</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">${t.labelExpiry || 'Expires'}</div>
+      <div class="info-value">${formatDate(info.notAfter)}</div>
+    </div>
+  `;
+
+  const sanList = document.getElementById('sanList');
+  if (info.dnsNames.length > 0) {
+    sanList.innerHTML = info.dnsNames.map(n => `<span class="san-tag">${escHtml(n)}</span>`).join('');
+  } else {
+    sanList.innerHTML = `<span style="font-size:12px;color:var(--text-dim);">—</span>`;
+  }
+
+  document.getElementById('resultsSection').classList.remove('hidden');
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function doCheck() {
+  const raw = document.getElementById('domainInput').value;
+  if (!raw.trim()) return;
+  const domain = normalizeDomain(raw);
+  hideError();
+  showLoading(true);
+  document.getElementById('resultsSection').classList.add('hidden');
+  try {
+    const info = await checkSsl(domain);
+    showLoading(false);
+    _lastInfo = info; _lastErr = null;
+    renderResults(info);
+  } catch(e) {
+    showLoading(false);
+    const t = _i18n[currentLang] || _i18n.ko;
+    _lastInfo = null;
+    if (e.message === 'NOT_FOUND') { _lastErr = 'errNotFound'; showError(t.errNotFound || 'No SSL certificate found for this domain.'); }
+    else { _lastErr = 'errNetwork'; showError(t.errNetwork); }
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target === document.getElementById('domainInput') && e.key === 'Enter') doCheck();
+});
+
+const _i18n = {
+  ko: {domainLabel:'예: google.com',
+    pageTitle: 'SSL 검사기 — 모두의 툴',
+    h1: 'SSL <span>검사기</span>',
+    sub: '도메인 SSL 인증서 유효성·만료일·발급자 확인',
+    backLink: '← 모두의 툴', langBtn: '🌐 EN',
+    btnCheck: '검사',
+    labelCn: 'Common Name', labelIssuer: '발급자 (CA)', labelValidFrom: '유효 시작일',
+    labelExpiry: '만료일', labelDaysLeft: '남은 일수', labelSan: 'Subject Alternative Names',
+    labelValidCert: '유효', labelExpiredCert: '만료됨',
+    left: '일 남음', ago: '일 경과',
+    loading: '검사 중...',
+    noteSource: '데이터 출처: crt.sh (인증서 투명성 로그). 현재 유효한 인증서 중 가장 최근에 발급된 것을 기준으로 표시합니다(실서버에 실제 설치된 인증서와 다를 수 있습니다).',
+    errNotFound: '해당 도메인의 SSL 인증서를 찾을 수 없습니다.',
+    errNetwork: '검사에 실패했습니다. 도메인을 확인하고 다시 시도하세요.',
+    seoHtml:`<h2>SSL이란 무엇인가요?</h2><p><strong>SSL(Secure Sockets Layer)/TLS(Transport Layer Security)</strong>은 인터넷 통신을 암호화하여 데이터를 보호하는 보안 프로토콜입니다. HTTPS 웹사이트는 SSL/TLS 인증서를 사용하여 브라우저와 서버 간의 통신을 암호화합니다. 이 도구는 실제로 서버에 접속해 TLS 핸드셰이크를 수행하는 대신, crt.sh 인증서 투명성(Certificate Transparency) 로그를 조회해, 현재 유효한 인증서 중 가장 최근에 발급된 인증서의 상태·만료일·발급자(CA)·SAN 도메인을 확인합니다. 만료일이 가장 늦은 인증서를 고르면 아직 설치되지 않은 장기 인증서가 잡힐 수 있어 그렇게 하지 않으며, 표시되는 인증서가 실서버에 설치된 것과 다를 수 있습니다. crt.sh가 반환하는 날짜는 시간대 표기가 없지만 실제로는 UTC 기준이므로, 이 도구는 브라우저 로컬 시간대로 잘못 해석되지 않도록 명시적으로 UTC로 변환해 만료일과 남은 일수를 계산합니다. crt.sh는 공개 무료 서비스라 조회량이 많은 도메인에서는 JSON 응답이 간헐적으로 지연되거나 실패할 수 있습니다.</p><h2 class="seo-sub">자주 묻는 질문</h2><details class="faq-item"><summary>Q. SSL이란 무엇인가요?</summary><p>A. SSL(Secure Sockets Layer)은 인터넷 통신을 암호화하는 보안 프로토콜입니다. 현재는 TLS(Transport Layer Security)로 대체되었지만 관습적으로 SSL이라 부릅니다. HTTPS 웹사이트에서 자물쇠 아이콘이 SSL/TLS 인증서를 의미합니다.</p></details><details class="faq-item"><summary>Q. TLS와 SSL의 차이는?</summary><p>A. SSL은 더 이상 사용되지 않는 구 버전의 프로토콜이며, TLS가 현재 사용되는 표준입니다. TLS 1.3이 가장 최신 버전으로 가장 안전합니다. 일반적으로 둘을 혼용해서 SSL/TLS로 표현합니다.</p></details><details class="faq-item"><summary>Q. DV, OV, EV 인증서의 차이는?</summary><p>A. DV(Domain Validation): 도메인 소유권만 확인, 가장 빠르고 저렴. OV(Organization Validation): 조직 정보도 검증, 기업용. EV(Extended Validation): 엄격한 기업 실사, 브라우저 주소창에 회사명 표시(일부 브라우저에서). EV가 가장 신뢰도 높습니다.</p></details><details class="faq-item"><summary>Q. 무료 SSL Let's Encrypt란?</summary><p>A. Let's Encrypt는 ISRG(Internet Security Research Group)에서 운영하는 무료 CA(인증기관)입니다. DV 인증서를 무료로 발급하며 자동 갱신을 지원합니다. 현재 수억 개의 웹사이트가 사용 중입니다.</p></details><details class="faq-item"><summary>Q. SSL 인증서 만료 시 어떤 영향이 있나요?</summary><p>A. 인증서가 만료되면 브라우저가 "연결이 안전하지 않음" 경고를 표시하고 사용자가 차단됩니다. SEO 순위가 떨어지고 Google 검색에서 불이익을 받습니다. 만료 30일 전부터 갱신 준비를 권장합니다.</p></details><details class="faq-item"><summary>Q. HTTPS 전환이 SEO에 미치는 영향은?</summary><p>A. Google은 HTTPS를 공식 순위 요소로 사용합니다. HTTP 사이트보다 HTTPS 사이트가 검색 순위에서 우대받습니다. 또한 크롬은 HTTP 사이트에 "주의 요함" 경고를 표시하여 사용자 이탈을 유발합니다.</p></details><details class="faq-item"><summary>Q. 인증서 체인이란 무엇인가요?</summary><p>A. 인증서 체인은 서버 인증서 → 중간 CA 인증서 → 루트 CA 인증서로 이어지는 신뢰 체계입니다. 브라우저는 루트 CA까지의 신뢰 체인을 검증합니다. 중간 인증서가 누락되면 일부 환경에서 오류가 발생합니다.</p></details><details class="faq-item"><summary>Q. Wildcard 인증서란?</summary><p>A. Wildcard(와일드카드) 인증서는 *.example.com 형태로 한 도메인의 모든 서브도메인에 적용됩니다. www, api, mail 등 여러 서브도메인을 하나의 인증서로 커버할 수 있습니다. 단, 두 단계 이상의 서브도메인(a.b.example.com)에는 적용되지 않습니다.</p></details>`
+  },
+  en: {domainLabel:'e.g. google.com',
+    pageTitle: 'SSL Checker — Modoo Tool',
+    h1: 'SSL <span>Checker</span>',
+    sub: 'Check SSL certificate validity, expiry, issuer, and SANs',
+    backLink: '← All Tools', langBtn:'🌐 한국어',
+    btnCheck: 'Check',
+    labelCn: 'Common Name', labelIssuer: 'Issuer (CA)', labelValidFrom: 'Valid From',
+    labelExpiry: 'Expires', labelDaysLeft: 'Days Left', labelSan: 'Subject Alternative Names',
+    labelValidCert: 'Valid', labelExpiredCert: 'Expired',
+    left: 'days left', ago: 'days ago',
+    loading: 'Checking...',
+    noteSource: 'Data source: crt.sh (Certificate Transparency logs). Shows the most recently issued currently-valid certificate (which may differ from the one actually installed on the server).',
+    errNotFound: 'No SSL certificate found for this domain.',
+    errNetwork: 'Check failed. Please verify the domain and try again.',
+    seoHtml:`<h2>What is an SSL Certificate Checker?</h2><p>An <strong>SSL certificate checker</strong> lets you verify whether a domain has a valid SSL/TLS certificate, when it expires, who issued it (the Certificate Authority), and which domains it covers (SANs). Rather than performing a live TLS handshake with the server (which browsers can't do from client-side JS), this tool queries the <strong>crt.sh Certificate Transparency log</strong> — a public database of all issued certificates — and shows the most recently issued certificate that is currently valid, rather than the one expiring last (which could be a long-lived cert that was never deployed). The certificate shown may differ from the one actually installed on the server. crt.sh's timestamps arrive with no timezone suffix but are always UTC, so this tool explicitly converts them to UTC before computing the expiry date and days remaining, rather than letting the browser misinterpret them in the viewer's local timezone. Because crt.sh is a free public service, its JSON endpoint can occasionally be slow or fail for high-traffic domains.</p><h2 class="seo-sub">FAQ</h2><details class="faq-item"><summary>Q. What is SSL?</summary><p>A. SSL (Secure Sockets Layer) is a security protocol that encrypts internet communications. It has been superseded by TLS (Transport Layer Security), but the term SSL is still widely used. HTTPS websites use SSL/TLS certificates, shown by the padlock icon in browsers.</p></details><details class="faq-item"><summary>Q. What is the difference between TLS and SSL?</summary><p>A. SSL is an older, deprecated protocol. TLS is its modern successor and what actually runs on the internet today. TLS 1.3 is the current standard. The terms are often used interchangeably as "SSL/TLS."</p></details><details class="faq-item"><summary>Q. What are DV, OV, and EV certificates?</summary><p>A. DV (Domain Validation) only verifies domain ownership — fastest and cheapest. OV (Organization Validation) also verifies the organization&apos;s identity. EV (Extended Validation) requires the most rigorous vetting and shows the company name in some browsers. Higher validation = more trust.</p></details><details class="faq-item"><summary>Q. What is Let&apos;s Encrypt (free SSL)?</summary><p>A. Let&apos;s Encrypt is a free, automated Certificate Authority run by the ISRG nonprofit. It issues free DV certificates with 90-day validity and supports auto-renewal via ACME protocol. Used by hundreds of millions of websites.</p></details><details class="faq-item"><summary>Q. What happens when an SSL certificate expires?</summary><p>A. Browsers show a "Not Secure" or "Your connection is not private" warning, blocking most users. SEO rankings drop, and Google may demote the site. Always renew at least 30 days before expiry.</p></details><details class="faq-item"><summary>Q. Does switching to HTTPS improve SEO?</summary><p>A. Yes. Google officially uses HTTPS as a ranking signal. HTTP sites receive a "Not Secure" warning in Chrome, increasing bounce rates. HTTPS is now considered a basic requirement for any website.</p></details><details class="faq-item"><summary>Q. What is a certificate chain?</summary><p>A. A certificate chain is the hierarchy from your server certificate → intermediate CA certificate(s) → root CA certificate. Browsers verify this chain of trust up to a trusted root CA. Missing intermediate certificates cause errors in some environments.</p></details><details class="faq-item"><summary>Q. What is a Wildcard certificate?</summary><p>A. A wildcard certificate (*.example.com) covers all first-level subdomains of a domain — www, api, mail, etc. — with a single certificate. It doesn&apos;t cover second-level subdomains (a.b.example.com) or the root domain itself unless explicitly included.</p></details>`
+  },
+};
+
+let currentLang = detectLang();
+let _lastInfo = null, _lastErr = null;
+function detectLang(){
+  const p=new URLSearchParams(location.search).get('lang');
+  if(p&&_i18n[p])return p;
+  const s=localStorage.getItem('modoo_lang');
+  if(s&&_i18n[s])return s;
+  const n=navigator.language||'';
+  if(n.startsWith('zh'))return 'en';
+  if(n.startsWith('ja'))return 'en';
+  if(n.startsWith('ko'))return 'ko';
+  return 'en';
+}
+function applyLang(l){
+  const t=_i18n[l]||_i18n.ko;
+  document.documentElement.lang=l;
+  document.title=t.pageTitle;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const v=t[el.dataset.i18n];
+    if(v!==undefined)el.innerHTML=v;
+  });
+  const inp=document.getElementById('domainInput');
+  if(inp)inp.placeholder=l==='ko'?'예: google.com':'e.g. google.com';
+  document.getElementById('seoArea').innerHTML=t.seoHtml;
+  if(_lastInfo){try{renderResults(_lastInfo);}catch(e){}}
+  else if(_lastErr){showError(t[_lastErr]);}
+}
+function toggleLang(){
+  const order=['ko','en'];
+  const next=order[(order.indexOf(currentLang)+1)%order.length];
+  currentLang=next;
+  localStorage.setItem('modoo_lang',next);
+  const url=new URL(location.href);
+  url.searchParams.set('lang',next);
+  history.replaceState(null,'',url);
+  applyLang(next);
+}
+document.addEventListener('DOMContentLoaded',()=>applyLang(currentLang));
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<div class="guide-links" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/ssl-checker-certificate-transparency-logs-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 Why Your SSL Checker Never Actually Connects to the Server — How Certificate Transparency Logs Work →</a></div>
+<div class="guide-links-en" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/ssl-checker-certificate-transparency-logs-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 Read the guide: Why Your SSL Checker Never Actually Connects to the Server →</a></div>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

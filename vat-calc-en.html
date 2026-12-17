@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VAT Calculator - Supply Price ↔ VAT-Inclusive Price</title>
+<meta name="description" content="VAT calculator. Add 10% VAT to a supply price, or work backwards from a VAT-inclusive price to the supply price and VAT. Useful for checking amounts before issuing a tax invoice.">
+<meta name="keywords" content="부가세 계산기, VAT 계산기, 부가가치세, 공급가액, 세금계산서, 부가세 역산">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+.quick-btns{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;}
+.qbtn{background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:5px; padding:4px 10px; font-size:12px; color:var(--text-muted); cursor:pointer; font-family:var(--mono);}
+.qbtn:hover{border-color:var(--cyan); color:var(--cyan);}
+.result{border-radius:16px; padding:28px; margin-bottom:24px; display:none; background:rgba(139,124,250,0.08); border:1px solid rgba(139,124,250,0.35);}
+.result.show{display:block;}
+.result-tag{font-size:12px; color:var(--violet); letter-spacing:0.1em; margin-bottom:20px;}
+.result-rows{display:flex; flex-direction:column; gap:0;}
+.result-row{display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--glass-border);}
+.result-row:last-child{border-bottom:none;}
+.result-row.main{padding:16px 0;}
+.result-label{font-size:14px; color:var(--text-muted);}
+.result-value{font-family:var(--mono); font-weight:700;}
+.result-value.big{font-size:26px; background:linear-gradient(135deg,var(--violet),var(--cyan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;}
+.result-value.mid{font-size:18px; color:var(--text);}
+.result-value.tax{font-size:18px; color:var(--danger);}
+.quick-table{margin-bottom:40px;}
+.quick-table-title{font-size:12px; color:var(--text-muted); letter-spacing:0.08em; margin-bottom:14px;}
+table{width:100%; border-collapse:collapse; font-size:13px;}
+th{color:var(--text-dim); font-weight:500; padding:6px 0; text-align:right; border-bottom:1px solid var(--glass-border);}
+th:first-child{text-align:left;}
+td{padding:7px 0; border-bottom:1px solid var(--glass-border); color:var(--text-muted); text-align:right; font-family:var(--mono);}
+td:first-child{text-align:left; color:var(--text-dim);}
+tr:last-child td{border-bottom:none;}
+</style>
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});
+  gtag('js', new Date());
+  gtag('config', 'G-NR6VJF0534');
+</script>
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/vat-calc-en.html">
+<meta property="og:title" content="VAT Calculator - Supply Price ↔ VAT-Inclusive Price">
+<meta property="og:description" content="VAT calculator. Add 10% VAT to a supply price, or work backwards from a VAT-inclusive price to the supply price and VAT. Useful for checking amounts before issuing a tax invoice.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="VAT Calculator - Supply Price ↔ VAT-Inclusive Price">
+<meta name="twitter:description" content="VAT calculator. Add 10% VAT to a supply price, or work backwards from a VAT-inclusive price to the supply price and VAT. Useful for checking amounts before issuing a tax invoice.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<link rel="canonical" href="https://modoohub.com/vat-calc-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/vat-calc.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/vat-calc-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/vat-calc.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"VAT Calculator - Supply Price ↔ VAT-Inclusive Price","url":"https://modoohub.com/vat-calc-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"VAT calculator. Add 10% VAT to a supply price, or work backwards from a VAT-inclusive price to the supply price and VAT. Useful for checking amounts before issuing a tax invoice."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"How do I reverse-calculate the supply price from a VAT-inclusive price?","acceptedAnswer":{"@type":"Answer","text":"Supply price = VAT-inclusive amount ÷ 1.1. Example: ₩110,000 ÷ 1.1 = supply price ₩100,000, VAT ₩10,000. Use the “reverse” mode here."}},{"@type":"Question","name":"When does the 0% (zero) rate apply?","acceptedAnswer":{"@type":"Answer","text":"To exports, foreign-currency earnings, and similar. VAT is 0%, so invoices show only the supply price, and input VAT can still be refunded."}},{"@type":"Question","name":"Is VAT different for simplified taxpayers?","acceptedAnswer":{"@type":"Answer","text":"Yes. Simplified taxpayers use an industry value-added ratio (1.5–4%), so their burden is lower than the 10% standard rate. It applies to businesses with annual sales of ₩104M or less."}},{"@type":"Question","name":"Does VAT apply to private sales between individuals?","acceptedAnswer":{"@type":"Answer","text":"No — VAT applies only when a business supplies goods or services. Private second-hand sales and non-business transactions are not taxable."}},{"@type":"Question","name":"When is VAT filed?","acceptedAnswer":{"@type":"Answer","text":"Standard taxpayers file twice a year (January and July). Simplified taxpayers file once a year (January); under ₩48M annual sales there is no payment duty."}},{"@type":"Question","name":"How are fractions of a won handled?","acceptedAnswer":{"@type":"Answer","text":"Amounts are rounded to the nearest won. The NTS truncates fractions on real tax invoices, so small differences can occur — re-check final amounts on HomeTax or in tax software."}},{"@type":"Question","name":"What does the quick reference table show?","acceptedAnswer":{"@type":"Answer","text":"VAT and totals for common amounts from ₩100K to ₩100M at the selected rate (10%/0%). Changing the rate toggle updates the table too."}},{"@type":"Question","name":"What is VAT-exempt?","acceptedAnswer":{"@type":"Answer","text":"Basic foodstuffs (rice, vegetables), medical and education services, finance and insurance, land, and books/newspapers. No tax invoice is required for these."}}]}</script>
+<script src="/consent.js"></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backBtn">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='vat-calc.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav can-scroll-right" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators" aria-current="page">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Finance · Calculator">Finance · Calculator</div>
+  <h1>VAT<br><span>Calculator</span></h1>
+  <p class="subtitle">VAT calculation · supply price → VAT · VAT-inclusive price → supply price (reverse)</p>
+
+  <div class="rbtn-row" style="margin-bottom:20px;" role="group" aria-label="Options">
+    <div class="rbtn on" data-mode="add" onclick="switchMode('add')" tabindex="0" role="button" aria-pressed="true">Add VAT</div>
+    <div class="rbtn" data-mode="extract" onclick="switchMode('extract')" tabindex="0" role="button" aria-pressed="false">Remove VAT (reverse)</div>
+  </div>
+
+  <div class="rbtn-row" style="margin-bottom:14px;" role="group" aria-label="Options">
+    <div class="rbtn on" data-rate="10" onclick="selectRate(10)" tabindex="0" role="button" aria-pressed="true">10% (standard)</div>
+    <div class="rbtn" data-rate="0" onclick="selectRate(0)" tabindex="0" role="button" aria-pressed="false">0% (zero-rated)</div>
+  </div>
+
+  <div class="card" id="inputCard">
+    <label class="field-label" for="amount" id="inputLabel">Supply price (excl. VAT)</label>
+    <div class="input-wrap">
+      <input type="number" id="amount" placeholder="1000000" oninput="calc()" inputmode="numeric">
+      <span class="unit">KRW</span>
+    </div>
+    <div class="quick-btns">
+      <button class="qbtn" onclick="setAmt(100000)">₩100K</button>
+      <button class="qbtn" onclick="setAmt(500000)">₩500K</button>
+      <button class="qbtn" onclick="setAmt(1000000)">₩1M</button>
+      <button class="qbtn" onclick="setAmt(5000000)">₩5M</button>
+      <button class="qbtn" onclick="setAmt(10000000)">₩10M</button>
+      <button class="qbtn" onclick="setAmt(100000000)">₩100M</button>
+    </div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="result-tag" id="resultTag">✓ VAT result</div>
+    <div class="result-rows">
+      <div class="result-row">
+        <span class="result-label" id="r1Label">Supply price</span>
+        <span class="result-value mid" id="r1Value"></span>
+      </div>
+      <div class="result-row main">
+        <span class="result-label" id="vatLabel">VAT (10%)</span>
+        <span class="result-value big" id="vatValue"></span>
+      </div>
+      <div class="result-row">
+        <span class="result-label" id="r2Label">Total (incl. VAT)</span>
+        <span class="result-value mid" id="r2Value"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 빠른 참고표 -->
+  <div class="quick-table">
+    <div class="quick-table-title">Quick VAT reference for common amounts</div>
+    <div class="tbl-scroll" tabindex="0" role="region" aria-label="Table (scrollable)"><table>
+      <thead>
+        <tr><th>Supply price</th><th>VAT</th><th>Total</th></tr>
+      </thead>
+      <tbody id="refTable"><tr><td>100,000 KRW</td><td>10,000 KRW</td><td>110,000 KRW</td></tr><tr><td>500,000 KRW</td><td>50,000 KRW</td><td>550,000 KRW</td></tr><tr><td>1,000,000 KRW</td><td>100,000 KRW</td><td>1,100,000 KRW</td></tr><tr><td>3,000,000 KRW</td><td>300,000 KRW</td><td>3,300,000 KRW</td></tr><tr><td>5,000,000 KRW</td><td>500,000 KRW</td><td>5,500,000 KRW</td></tr><tr><td>10,000,000 KRW</td><td>1,000,000 KRW</td><td>11,000,000 KRW</td></tr><tr><td>30,000,000 KRW</td><td>3,000,000 KRW</td><td>33,000,000 KRW</td></tr><tr><td>100,000,000 KRW</td><td>10,000,000 KRW</td><td>110,000,000 KRW</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <p class="data-source" style="text-align:center;font-size:12px;color:var(--text-dim);line-height:1.7;margin-top:16px;padding:0 24px;">📌 Under the Value-Added Tax Act, 2026 (last checked: Dec 2026)<br>· Sources: National Tax Service, Value-Added Tax Act · National Tax Law Information System · HomeTax<br>· Results are for reference only; confirm actual filing and invoice amounts with a tax professional.</p>
+
+  <div class="seo"><h2>What is the VAT calculator?</h2><p>Value-added tax (VAT) is charged on goods and services, normally 10% of the supply price. “Add VAT” mode takes a supply price and computes the VAT and the total; “Remove VAT (reverse)” mode takes a VAT-inclusive amount and divides by 1.1 to recover the supply price and VAT. The rate can be 10% (standard) or 0% (zero-rated), and amounts are rounded to the nearest won. Quick buttons from ₩100K to ₩100M fill in common amounts, and the reference table below updates with the selected rate.</p><h2 class="seo-sub">FAQ</h2><details class="faq-item"><summary>Q. How do I reverse-calculate the supply price from a VAT-inclusive price?</summary><p>A. Supply price = VAT-inclusive amount ÷ 1.1. Example: ₩110,000 ÷ 1.1 = supply price ₩100,000, VAT ₩10,000. Use the “reverse” mode here.</p></details><details class="faq-item"><summary>Q. When does the 0% (zero) rate apply?</summary><p>A. To exports, foreign-currency earnings, and similar. VAT is 0%, so invoices show only the supply price, and input VAT can still be refunded.</p></details><details class="faq-item"><summary>Q. Is VAT different for simplified taxpayers?</summary><p>A. Yes. Simplified taxpayers use an industry value-added ratio (1.5–4%), so their burden is lower than the 10% standard rate. It applies to businesses with annual sales of ₩104M or less.</p></details><details class="faq-item"><summary>Q. Does VAT apply to private sales between individuals?</summary><p>A. No — VAT applies only when a business supplies goods or services. Private second-hand sales and non-business transactions are not taxable.</p></details><details class="faq-item"><summary>Q. When is VAT filed?</summary><p>A. Standard taxpayers file twice a year (January and July). Simplified taxpayers file once a year (January); under ₩48M annual sales there is no payment duty.</p></details><details class="faq-item"><summary>Q. How are fractions of a won handled?</summary><p>A. Amounts are rounded to the nearest won. The NTS truncates fractions on real tax invoices, so small differences can occur — re-check final amounts on HomeTax or in tax software.</p></details><details class="faq-item"><summary>Q. What does the quick reference table show?</summary><p>A. VAT and totals for common amounts from ₩100K to ₩100M at the selected rate (10%/0%). Changing the rate toggle updates the table too.</p></details><details class="faq-item"><summary>Q. What is VAT-exempt?</summary><p>A. Basic foodstuffs (rice, vegetables), medical and education services, finance and insurance, land, and books/newspapers. No tax invoice is required for these.</p></details></div>
+  <footer>Based on the Value-Added Tax Act · Consult a tax accountant for actual tax matters · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+  <p class="trust-note" style="font-size:12px;color:var(--text-dim);text-align:center;margin:24px 0 0;">Basis: 10% VAT rate under the Value-Added Tax Act (2026). Results are for reference; confirm with a tax professional before filing.</p>
+</main>
+<script>
+function fmt(n) { return Math.round(n).toLocaleString('ko-KR') + (window._modooLang==='en'?' KRW':'원'); }
+function fmtShort(n) { return Math.round(n).toLocaleString(window._modooLang==='en'?'en-US':'ko-KR') + (window._modooLang==='en'?' KRW':'원'); }
+
+let mode = 'add';
+let vatRate = 10;
+
+function setAmt(v) { document.getElementById('amount').value = v; calc(); }
+
+function switchMode(m) {
+  mode = m;
+  document.querySelectorAll('.rbtn[data-mode]').forEach(t => t.classList.toggle('on', t.dataset.mode === m));
+  document.getElementById('inputLabel').textContent = m === 'add' ? '공급가액 (부가세 제외)' : '부가세 포함 금액';
+  document.getElementById('amount').placeholder = m === 'add' ? '1000000' : '1100000';
+  calc();
+}
+
+function selectRate(r) {
+  vatRate = r;
+  document.querySelectorAll('.rbtn[data-rate]').forEach(b => b.classList.toggle('on', parseInt(b.dataset.rate) === r));
+  calc();
+}
+
+function calc() {
+  const amt = parseFloat(document.getElementById('amount').value) || 0;
+  const resultEl = document.getElementById('result');
+  if (!amt) { resultEl.classList.remove('show'); return; }
+
+  let supply, vat, total;
+  if (mode === 'add') {
+    supply = amt;
+    vat = Math.round(amt * vatRate / 100);
+    total = supply + vat;
+  } else {
+    total = amt;
+    supply = Math.round(amt / (1 + vatRate/100));
+    vat = total - supply;
+  }
+
+  resultEl.classList.add('show');
+  document.getElementById('resultTag').textContent = mode==='add' ? '✓ 부가세 계산 결과' : '✓ 부가세 역산 결과';
+  document.getElementById('r1Label').textContent = '공급가액';
+  document.getElementById('r1Value').textContent = fmt(supply);
+  document.getElementById('vatLabel').textContent = `부가세 (${vatRate}%)`;
+  document.getElementById('vatValue').textContent = fmt(vat);
+  document.getElementById('r2Label').textContent = '합계 (부가세 포함)';
+  document.getElementById('r2Value').textContent = fmt(total);
+
+  // 참고표
+  const refs = [100000,500000,1000000,3000000,5000000,10000000,30000000,100000000];
+  document.getElementById('refTable').innerHTML = refs.map(v => {
+    const t = Math.round(v * vatRate / 100);
+    return `<tr><td>${fmtShort(v)}</td><td>${fmtShort(t)}</td><td>${fmtShort(v+t)}</td></tr>`;
+  }).join('');
+}
+
+// 초기 참고표
+calc();
+function buildRefTable(){document.getElementById('refTable').innerHTML = [100000,500000,1000000,3000000,5000000,10000000,30000000,100000000].map(v => {
+  const t = Math.round(v * 10 / 100);
+  return `<tr><td>${fmtShort(v)}</td><td>${fmtShort(t)}</td><td>${fmtShort(v+t)}</td></tr>`;
+}).join('');}
+buildRefTable();
+</script>
+<script>
+/* i18n ko/en — finance upgrade 2026-12-13. Calc logic untouched; only visible text is localised. */
+const _i18n={ko:{pageTitle:"VAT 계산기(부가세 계산기) - 공급가액↔포함가 바로 계산",langBtn:'🌐 EN',backBtn:'← 모두의 툴',seoHtml:''},en:{pageTitle:"VAT Calculator - Supply Price ↔ VAT-Inclusive Price",langBtn:'🌐 한국어',backBtn:'← All Tools',seoHtml:"<h2>What is the VAT calculator?</h2><p>Value-added tax (VAT) is charged on goods and services, normally 10% of the supply price. “Add VAT” mode takes a supply price and computes the VAT and the total; “Remove VAT (reverse)” mode takes a VAT-inclusive amount and divides by 1.1 to recover the supply price and VAT. The rate can be 10% (standard) or 0% (zero-rated), and amounts are rounded to the nearest won. Quick buttons from ₩100K to ₩100M fill in common amounts, and the reference table below updates with the selected rate.</p><h2 class=\"seo-sub\">FAQ</h2><details class=\"faq-item\"><summary>Q. How do I reverse-calculate the supply price from a VAT-inclusive price?</summary><p>A. Supply price = VAT-inclusive amount ÷ 1.1. Example: ₩110,000 ÷ 1.1 = supply price ₩100,000, VAT ₩10,000. Use the “reverse” mode here.</p></details><details class=\"faq-item\"><summary>Q. When does the 0% (zero) rate apply?</summary><p>A. To exports, foreign-currency earnings, and similar. VAT is 0%, so invoices show only the supply price, and input VAT can still be refunded.</p></details><details class=\"faq-item\"><summary>Q. Is VAT different for simplified taxpayers?</summary><p>A. Yes. Simplified taxpayers use an industry value-added ratio (1.5–4%), so their burden is lower than the 10% standard rate. It applies to businesses with annual sales of ₩104M or less.</p></details><details class=\"faq-item\"><summary>Q. Does VAT apply to private sales between individuals?</summary><p>A. No — VAT applies only when a business supplies goods or services. Private second-hand sales and non-business transactions are not taxable.</p></details><details class=\"faq-item\"><summary>Q. When is VAT filed?</summary><p>A. Standard taxpayers file twice a year (January and July). Simplified taxpayers file once a year (January); under ₩48M annual sales there is no payment duty.</p></details><details class=\"faq-item\"><summary>Q. How are fractions of a won handled?</summary><p>A. Amounts are rounded to the nearest won. The NTS truncates fractions on real tax invoices, so small differences can occur — re-check final amounts on HomeTax or in tax software.</p></details><details class=\"faq-item\"><summary>Q. What does the quick reference table show?</summary><p>A. VAT and totals for common amounts from ₩100K to ₩100M at the selected rate (10%/0%). Changing the rate toggle updates the table too.</p></details><details class=\"faq-item\"><summary>Q. What is VAT-exempt?</summary><p>A. Basic foodstuffs (rice, vegetables), medical and education services, finance and insurance, land, and books/newspapers. No tax invoice is required for these.</p></details>"}};
+const _i18nText={"0% (영세율)": "0% (zero-rated)", "10% (일반)": "10% (standard)", "1000만": "₩10M", "100만": "₩1M", "10만": "₩100K", "1억": "₩100M", "500만": "₩5M", "50만": "₩500K", "VAT(부가세) 계산 · 공급가액 → 부가세 계산 · 부가세 포함가 → 공급가액 역산": "VAT calculation · supply price → VAT · VAT-inclusive price → supply price (reverse)", "· 본 계산 결과는 참고용이며, 실제 신고·계산서 발행 금액은 세무 전문가 확인을 거치세요.": "· Results are for reference only; confirm actual filing and invoice amounts with a tax professional.", "· 출처: 국세청 「부가가치세법」·국세법령정보시스템·홈택스": "· Sources: National Tax Service, Value-Added Tax Act · National Tax Law Information System · HomeTax", "✓ 부가세 계산 결과": "✓ VAT result", "✓ 부가세 역산 결과": "✓ VAT reverse-calculation result", "계산기": "Calculator", "공급가액": "Supply price", "공급가액 (부가세 제외)": "Supply price (excl. VAT)", "금융 · 계산기": "Finance · Calculator", "기준: 부가가치세법상 부가세율 10% (2026년). 계산 결과는 참고용이며 세무 신고 전 세무 전문가 확인이 필요합니다.": "Basis: 10% VAT rate under the Value-Added Tax Act (2026). Results are for reference; confirm with a tax professional before filing.", "부가세": "VAT", "부가세 (10%)": "VAT (10%)", "부가세 (0%)": "VAT (0%)", "부가세 더하기": "Add VAT", "부가세 빼기 (역산)": "Remove VAT (reverse)", "부가세 포함 금액": "VAT-inclusive amount", "원": "KRW", "자주 쓰는 금액 부가세 참고표": "Quick VAT reference for common amounts", "합계": "Total", "합계 (부가세 포함)": "Total (incl. VAT)", "📌 2026년 부가가치세법 기준 (최종 확인: 2026.12)": "📌 Under the Value-Added Tax Act, 2026 (last checked: Dec 2026)"};
+const _i18nPh={};
+let _lang='ko';const LANGS=['ko','en'];
+const _origText=new WeakMap();const _phOrig={};let _seoOrig=null;let _localizing=false;
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=navigator.language?.slice(0,2);return n==='ko'?'ko':'en';}
+function cycleLang(){const idx=LANGS.indexOf(_lang);_lang=LANGS[(idx+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const url=new URL(location.href);url.searchParams.set('lang',_lang);history.replaceState({},'',url);applyLang();}
+function _localizeText(){const host=document.querySelector('main');if(!host)return;const walker=document.createTreeWalker(host,NodeFilter.SHOW_TEXT);const nodes=[];let n;while((n=walker.nextNode()))nodes.push(n);for(const node of nodes){const el=node.parentElement;if(!el)continue;if(el.closest('.seo')||el.closest('.guide-links')||el.closest('footer')||el.closest('script')||el.closest('style'))continue;if(!_origText.has(node)&&!/[가-힣]/.test(node.nodeValue))continue;if(!_origText.has(node))_origText.set(node,node.nodeValue);const original=_origText.get(node);const m=original.match(/^(\s*)([\s\S]*?)(\s*)$/);const core=m?m[2].replace(/\s+/g,' '):original;let next=original;if(_lang==='en'&&_i18nText[core]!==undefined)next=m?m[1]+_i18nText[core]+m[3]:_i18nText[core];if(node.nodeValue!==next)node.nodeValue=next;}}
+function applyLang(){const t=_i18n[_lang];window._modooLang=_lang;document.documentElement.lang=_lang;document.title=t.pageTitle;const lb=document.getElementById('langBtn');if(lb)lb.textContent=t.langBtn;const bb=document.getElementById('backBtn');if(bb)bb.innerHTML=t.backBtn;for(const id of Object.keys(_i18nPh)){const el=document.getElementById(id);if(!el)continue;if(!(_phOrig[id]))_phOrig[id]=el.placeholder;el.placeholder=_lang==='en'?_i18nPh[id]:_phOrig[id];}const seo=document.querySelector('.seo');if(seo){if(_seoOrig===null)_seoOrig=seo.innerHTML;seo.innerHTML=_lang==='en'&&t.seoHtml?t.seoHtml:_seoOrig;}try{if(typeof calc==='function')calc();if(typeof buildRefTable==='function')buildRefTable();}catch(e){}_localizeText();}
+_lang=detectLang();applyLang();
+if(typeof MutationObserver!=='undefined'){const _obs=new MutationObserver(()=>{if(_localizing)return;_localizing=true;try{_localizeText();}finally{_localizing=false;}});const _host=document.querySelector('main');if(_host)_obs.observe(_host,{childList:true,subtree:true,characterData:true});}
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

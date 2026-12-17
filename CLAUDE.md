@@ -8,6 +8,7 @@
 - **sitemap.xml**: 766 URL 항목 (루트 334 + 가이드 431 + 홈 1, 2026-12-11 실측)
 - **카테고리 허브**: /category/ 디렉토리, 11개 HTML (category-i18n.js는 2026-12-13 삭제됨 — 어느 파일도 로드하지 않는 데드 파일이었음)
 - **카테고리 허브 영어판**: `/category/SLUG-en.html` 11개 (2026-12-17). 한국어 허브는 `mh-i18n.js` + 인라인 `_i18n`/`CARD_EN`로 페이지 안 전환, 영어판은 정적 영어 + hreflang ko/en/x-default. 도구 카드 영어 이름·설명은 `index.html`의 en 사전(`toolXxxName/Desc`)을 재사용. 허브 문구를 고치면 ko·en 두 파일을 같이 수정.
+- **도구 영어 정적 페이지**: `/SLUG-en.html` 310개 (2026-12-17). 한국어 `SLUG.html`을 `?lang=en`으로 렌더링해 저장한 것이라 **한국어 페이지를 고치면 영어판도 `scripts/en-tools/README.md` 절차로 재생성**해야 한다. 한·영 양쪽에 hreflang ko/en/x-default, sitemap 등재. 예외: `loan-calc`는 기존 `loan-calculator-en`과 쌍. `related.js`는 `SLUG-en`을 `SLUG`로 인식(자체 키가 있으면 그대로). 영어판 언어 버튼은 한국어 페이지(`?lang=ko`)로 이동.
 
 ## 필수 코드 (모든 새 HTML 파일에 공통)
 
@@ -54,7 +55,7 @@ Google Fonts 외부 로드 전면 폐지(EU IP 전송 이슈). `/fonts.css` + `/
 
 ### SEO 메타/hreflang (SLUG 교체)
 
-한국어 단일 문서 페이지(대부분의 툴·카테고리·법적 고지)는 canonical만 둔다. `?lang=en`은 JS가 문구를 바꾸는 같은 문서이므로 hreflang으로 선언하지 않는다.
+한국어 단일 문서 페이지(법적 고지 등 영문 정적판이 없는 것)는 canonical만 둔다. 툴·카테고리 허브는 2026-12-17부터 `-en` 정적판이 있어 hreflang 세트를 둔다. `?lang=en`은 JS가 문구를 바꾸는 같은 문서이므로 hreflang으로 선언하지 않는다.
 ```html
 <link rel="canonical" href="https://modoohub.com/SLUG.html">
 ```

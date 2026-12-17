@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Response Viewer | MODOO HUB</title>
+<meta name="description" content="Format and analyze JSON, XML and text API responses in four views: Pretty, Tree, Raw and Info. Includes HTTP status code explanations. Free online API response viewer.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/api-response-viewer-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/api-response-viewer.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/api-response-viewer-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/api-response-viewer.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;}
+.back-link:hover{color:var(--text-muted);}
+main{max-width:1000px;margin:0 auto;padding:36px 20px 60px;}
+h1{font-size:clamp(22px,4vw,32px);font-weight:900;margin-bottom:6px;}
+h1 span{color:var(--violet);}
+.sub{font-size:13px;color:var(--text-muted);margin-bottom:16px;}
+.tabs{display:flex;gap:0;margin-bottom:14px;border:1px solid var(--glass-border);border-radius:8px;overflow:hidden;width:fit-content;}
+.tab{padding:6px 16px;font-size:12px;cursor:pointer;background:none;border:none;color:var(--text-dim);font-family:var(--sans);}
+.tab.active{background:var(--glass);color:var(--cyan);}
+.tab:hover:not(.active){color:var(--text-muted);}
+.status-row{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
+.status-inp{background:var(--glass);border:1px solid var(--glass-border);border-radius:6px;padding:5px 10px;color:var(--text);font-size:12px;font-family:'DM Mono',monospace;width:80px;outline:none;}
+.status-inp:focus{border-color:var(--violet);}
+.status-badge{padding:3px 10px;border-radius:4px;font-size:11px;font-weight:700;font-family:var(--sans);}
+.s2xx{background:rgba(74,222,128,.2);color:var(--good);}
+.s3xx{background:rgba(96,165,250,.2);color:var(--info);}
+.s4xx{background:rgba(251,191,36,.2);color:var(--violet);}
+.s5xx{background:rgba(248,113,113,.2);color:var(--danger);}
+textarea{width:100%;background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;padding:12px;color:var(--text);font-size:12px;font-family:'DM Mono',monospace;min-height:200px;resize:vertical;outline:none;margin-bottom:10px;}
+textarea:focus{border-color:var(--violet);}
+.btn-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.btn{padding:7px 16px;border-radius:7px;border:none;cursor:pointer;font-size:12px;font-weight:700;font-family:'Noto Sans KR',sans-serif;}
+.btn-primary{background:linear-gradient(135deg,var(--violet),var(--cyan));color:#0B0E13;}
+.btn-primary:hover{opacity:.9;}
+.btn-sec{background:var(--glass);color:var(--text-muted);border:1px solid var(--glass-border);}
+.btn-sec:hover{border-color:var(--violet);}
+.view-tabs{display:flex;gap:0;margin-bottom:10px;border:1px solid var(--glass-border);border-radius:8px;overflow:hidden;width:fit-content;}
+.vtab{padding:5px 14px;font-size:12px;cursor:pointer;background:none;border:none;color:var(--text-dim);font-family:'DM Mono',monospace;}
+.vtab.active{background:var(--glass);color:var(--cyan);}
+.output-panel{background:var(--glass);border:1px solid var(--glass-border);border-radius:16px;padding:16px;min-height:300px;max-height:500px;overflow:auto;font-size:12px;font-family:'DM Mono',monospace;box-shadow:0 1px 0 var(--glass-hi) inset;}
+.json-key{color:var(--info);}
+.json-str{color:var(--good);}
+.json-num{color:var(--violet);}
+.json-bool{color:var(--violet);}
+.json-null{color:var(--text-dim);}
+.tree-item{line-height:1.9;}
+.tree-toggle{cursor:pointer;color:var(--text-dim);user-select:none;}
+.tree-children{margin-left:16px;border-left:1px solid var(--glass-border);padding-left:10px;}
+.path-bar{background:var(--glass);border:1px solid var(--glass-border);border-radius:6px;padding:6px 10px;font-size:12px;font-family:'DM Mono',monospace;color:var(--cyan);margin-bottom:8px;cursor:pointer;}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;}
+.info-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:8px;padding:10px 12px;}
+.info-label{font-size:12px;color:var(--text-dim);margin-bottom:3px;}
+.info-val{font-size:12px;font-family:'DM Mono',monospace;color:var(--text-muted);}
+.err-msg{color:var(--danger);font-size:12px;font-family:var(--sans);padding:8px 12px;background:rgba(248,113,113,.08);border-radius:6px;margin-bottom:8px;display:none;}
+details.faq-item{border:1px solid var(--glass-border);border-radius:6px;margin-bottom:8px;}
+details.faq-item summary{padding:10px 14px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-muted);list-style:none;}
+details.faq-item summary::-webkit-details-marker{display:none;}
+details.faq-item[open] summary{border-bottom:1px solid var(--glass-border);}
+details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-height:1.8;}
+
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"API Response Viewer","url":"https://modoohub.com/api-response-viewer-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Format and analyze JSON, XML and text API responses in four views: Pretty, Tree, Raw and Info. Includes HTTP status code explanations. Free online API response viewer."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What response formats are supported?","acceptedAnswer":{"@type":"Answer","text":"Three: JSON, XML, and plain text. In auto-detect mode, a leading { or [ is treated as JSON and a leading < as XML; anything else is treated as text. If auto-detection guesses wrong, you can force the type from the \"Type\" dropdown above the input."}},{"@type":"Question","name":"How does tree view work?","acceptedAnswer":{"@type":"Answer","text":"It's only available once JSON parses successfully, and shows the object/array nesting as an indented tree. Click the ▾ icon before any node to collapse or expand its children — handy for jumping straight to the part you care about in a deeply nested response. XML and text inputs don't get a tree view; they fall back to Raw."}},{"@type":"Question","name":"Are HTTP status codes interpreted?","acceptedAnswer":{"@type":"Answer","text":"Yes — typing a number into the status field shows a badge for around 18 common codes (200 OK, 404 Not Found, etc.). Less common codes not on that list (like 418 or 451) will just show the bare number with no label."}},{"@type":"Question","name":"Can I send API requests from here?","acceptedAnswer":{"@type":"Answer","text":"No — this tool only analyzes a response you already have; it has no network-request functionality of its own. A typical pairing is building and firing the request with a tool like cURL Generator or API Tester, then pasting the result here to analyze it."}},{"@type":"Question","name":"Can it handle large JSON responses?","acceptedAnswer":{"@type":"Answer","text":"Syntax highlighting runs via a regex pass in-browser, so rendering can get slow on very large responses (several MB or more). Also, if a JSON integer exceeds 2^53-1 (~9.007 quadrillion), JavaScript's number precision limit means the last few digits can get rounded during parsing — that's standard JSON.parse behavior, not something specific to this tool."}},{"@type":"Question","name":"Can I copy the formatted result?","acceptedAnswer":{"@type":"Answer","text":"For JSON, \"Copy formatted\" copies the 2-space-indented JSON.stringify output to your clipboard. For XML or text responses, though, it copies the raw input as-is with no reformatting — use a dedicated XML tool if you need that pretty-printed."}},{"@type":"Question","name":"Is data sent to a server?","acceptedAnswer":{"@type":"Answer","text":"No — whatever you paste is parsed and rendered entirely in browser memory and never sent anywhere. Refreshing the page clears it, which also makes it reasonably safe to use with real, sensitive production responses during debugging."}},{"@type":"Question","name":"How does this fit into a broader API debugging workflow?","acceptedAnswer":{"@type":"Answer","text":"Typical flow: build and fire the request with the cURL Generator → paste the resulting API response here to inspect its structure and status code → hand the cleaned-up JSON to the JSON Formatter for final indentation and validation. Chaining these three tools speeds up API debugging significantly."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/api-response-viewer-en.html">
+<meta property="og:title" content="API Response Viewer | MODOO HUB">
+<meta property="og:description" content="Format and analyze JSON, XML and text API responses in four views: Pretty, Tree, Raw and Info. Includes HTTP status code explanations. Free online API response viewer.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="API Response Viewer | MODOO HUB">
+<meta name="twitter:description" content="Format and analyze JSON, XML and text API responses in four views: Pretty, Tree, Raw and Info. Includes HTTP status code explanations. Free online API response viewer.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='api-response-viewer.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav can-scroll-right" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools" aria-current="page">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Dev · Instrument">Dev · Instrument</div>
+  <h1>API <span id="h1Accent">Response Viewer</span></h1>
+  <p class="sub" id="subEl">Paste API responses to format and analyze their structure</p>
+  <div class="status-row">
+    <label style="font-size:12px;color:var(--text-muted);" id="lblStatus" for="statusIn">Status:</label><input class="status-inp" id="statusIn" placeholder="200" type="number" oninput="updateStatus()" inputmode="numeric">
+    <span class="status-badge" id="statusBadge"></span>
+    <label style="font-size:12px;color:var(--text-muted);" id="lblType" for="typeSel">Type:</label><select style="background:var(--glass);border:1px solid var(--glass-border);border-radius:6px;padding:4px 8px;color:var(--text);font-size:12px;font-family:'DM Mono',monospace;outline:none;" id="typeSel">
+      <option value="auto">Auto-detect</option>
+      <option value="json">JSON</option>
+      <option value="xml">XML</option>
+      <option value="text">Text</option>
+    </select>
+  </div>
+  <label class="vh" for="bodyIn" data-vh="in">Input</label><textarea id="bodyIn" placeholder="Paste the API response body here..." oninput="autoView()"></textarea>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="viewResponse()" id="btnView">Analyze</button>
+    <button class="btn btn-sec" onclick="copyFormatted()" id="btnCopy">Copy formatted</button>
+    <button class="btn btn-sec" onclick="loadSampleJson()" id="btnSampleJson">JSON sample</button>
+    <button class="btn btn-sec" onclick="clearAll()" id="btnClear">Clear</button>
+  </div>
+  <div id="errMsg" class="err-msg"></div>
+  <div class="view-tabs" id="viewTabsEl">
+    <button class="vtab active" id="vt-pretty" onclick="setVTab('pretty')">Pretty</button>
+    <button class="vtab" id="vt-tree" onclick="setVTab('tree')">Tree</button>
+    <button class="vtab" id="vt-raw" onclick="setVTab('raw')">Raw</button>
+    <button class="vtab" id="vt-info" onclick="setVTab('info')">Info</button>
+  </div>
+  <div class="output-panel" id="outPanel"></div>
+  <div class="seo" id="seoDiv"><p style="font-size:13px;margin-bottom:16px;"><a href="guides/api-response-viewer-large-integer-rounding-en.html" style="color:var(--cyan);">📖 Why the API Viewer Rounds Large Integers →</a></p><h2>API Response Viewer — Analyze JSON, XML, and Text Structure</h2><p>Paste any API response and it auto-detects the format, then shows it four ways: Pretty (indented with syntax highlighting), Tree (a collapsible hierarchy view), Raw (unmodified), and Info (byte size, line count, top-level key count, nesting depth). Auto-detection only looks at the first character — { or [ means JSON, &lt; means XML, anything else is treated as plain text — and you can override it manually from the dropdown above. Everything runs in your browser; nothing is ever sent to a server.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>What response formats are supported?</summary><p>Three: JSON, XML, and plain text. In auto-detect mode, a leading { or [ is treated as JSON and a leading &lt; as XML; anything else is treated as text. If auto-detection guesses wrong, you can force the type from the "Type" dropdown above the input.</p></details>
+<details class="faq-item"><summary>How does tree view work?</summary><p>It's only available once JSON parses successfully, and shows the object/array nesting as an indented tree. Click the ▾ icon before any node to collapse or expand its children — handy for jumping straight to the part you care about in a deeply nested response. XML and text inputs don't get a tree view; they fall back to Raw.</p></details>
+<details class="faq-item"><summary>Are HTTP status codes interpreted?</summary><p>Yes — typing a number into the status field shows a badge for around 18 common codes (200 OK, 404 Not Found, etc.). Less common codes not on that list (like 418 or 451) will just show the bare number with no label.</p></details>
+<details class="faq-item"><summary>Can I send API requests from here?</summary><p>No — this tool only analyzes a response you already have; it has no network-request functionality of its own. A typical pairing is building and firing the request with a tool like cURL Generator or API Tester, then pasting the result here to analyze it.</p></details>
+<details class="faq-item"><summary>Can it handle large JSON responses?</summary><p>Syntax highlighting runs via a regex pass in-browser, so rendering can get slow on very large responses (several MB or more). Also, if a JSON integer exceeds 2^53-1 (~9.007 quadrillion), JavaScript's number precision limit means the last few digits can get rounded during parsing — that's standard JSON.parse behavior, not something specific to this tool.</p></details>
+<details class="faq-item"><summary>Can I copy the formatted result?</summary><p>For JSON, "Copy formatted" copies the 2-space-indented JSON.stringify output to your clipboard. For XML or text responses, though, it copies the raw input as-is with no reformatting — use a dedicated XML tool if you need that pretty-printed.</p></details>
+<details class="faq-item"><summary>Is data sent to a server?</summary><p>No — whatever you paste is parsed and rendered entirely in browser memory and never sent anywhere. Refreshing the page clears it, which also makes it reasonably safe to use with real, sensitive production responses during debugging.</p></details>
+<details class="faq-item"><summary>How does this fit into a broader API debugging workflow?</summary><p>Typical flow: build and fire the request with the <a href="curl-generator.html">cURL Generator</a> → paste the resulting API response here to inspect its structure and status code → hand the cleaned-up JSON to the <a href="json-formatter.html">JSON Formatter</a> for final indentation and validation. Chaining these three tools speeds up API debugging significantly.</p></details></div>
+</main>
+<script>
+const LANGS=['ko','en'];let _lang='ko';let _parsed=null;let _rawStr='';let _vTab='pretty';let _type='auto';
+const HTTP_STATUS={200:'OK',201:'Created',204:'No Content',301:'Moved Permanently',302:'Found',304:'Not Modified',400:'Bad Request',401:'Unauthorized',403:'Forbidden',404:'Not Found',405:'Method Not Allowed',409:'Conflict',422:'Unprocessable Entity',429:'Too Many Requests',500:'Internal Server Error',502:'Bad Gateway',503:'Service Unavailable',504:'Gateway Timeout'};
+const _i18n={
+  ko:{phBody:'API 응답 바디를 여기에 붙여넣으세요...',typeOpts:['자동 감지','JSON','XML','텍스트'],h1Accent:'응답 뷰어',sub:'API 응답을 붙여넣어 포맷팅하고 구조를 분석합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',lblStatus:'상태코드:',lblType:'타입:',btnView:'분석',btnCopy:'포맷 복사',btnSampleJson:'JSON 샘플',btnClear:'초기화',copied:'복사됨!',
+    infoLabels:{type:'타입',size:'크기',lines:'줄 수',keys:'최상위 키',depth:'깊이'},
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/api-response-viewer-large-integer-rounding.html" style="color:var(--cyan);">📖 API 뷰어가 큰 정수를 반올림하는 이유 가이드 보기</a></p><h2>API 응답 뷰어 — JSON·XML·텍스트 구조 분석</h2><p>API 응답을 붙여넣으면 형식을 자동으로 판별해 Pretty(들여쓰기+구문 강조), Tree(접고 펼 수 있는 계층 트리), Raw(원본 그대로), Info(크기·줄 수·최상위 키 개수·중첩 깊이) 4가지 방식으로 보여줍니다. 형식 자동 감지는 입력값의 첫 글자만 보고 판단합니다 — {나 [로 시작하면 JSON, &lt;로 시작하면 XML, 그 외에는 일반 텍스트로 처리하며, 상단 드롭다운에서 수동으로 강제 지정할 수도 있습니다. 모든 처리는 브라우저 안에서만 이루어지고 서버로 전송되는 데이터는 없습니다.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>어떤 응답 형식을 지원하나요?</summary><p>JSON, XML, 일반 텍스트 3가지를 지원합니다. 자동 감지 모드에서는 첫 글자가 {나 [면 JSON, &lt;면 XML로 판단하며 그 외에는 텍스트로 처리합니다. 자동 감지가 틀리게 판단할 것 같으면 상단 '타입' 드롭다운에서 직접 지정할 수 있습니다.</p></details>
+<details class="faq-item"><summary>트리 뷰는 어떻게 작동하나요?</summary><p>JSON이 정상 파싱된 경우에만 사용 가능하며, 객체·배열의 중첩 구조를 들여쓰기된 트리로 표시합니다. 각 노드 앞의 ▾ 아이콘을 클릭하면 하위 항목을 접고 펼 수 있어 깊게 중첩된 응답에서 원하는 부분만 볼 때 유용합니다. XML이나 텍스트 입력에는 트리 뷰가 적용되지 않고 Raw 형태로만 표시됩니다.</p></details>
+<details class="faq-item"><summary>HTTP 상태 코드를 해석해주나요?</summary><p>네, 상단 상태코드 입력란에 숫자를 넣으면 200 OK, 404 Not Found처럼 자주 쓰이는 약 18개 코드의 의미를 뱃지로 표시합니다. 다만 이 목록에 없는 드문 상태 코드(예: 418, 451)를 입력하면 숫자만 표시되고 별도 설명은 나오지 않습니다.</p></details>
+<details class="faq-item"><summary>API 요청을 직접 보낼 수 있나요?</summary><p>아니요, 이 도구는 이미 받은 응답을 분석하는 용도로만 작동하며 실제 네트워크 요청 기능은 없습니다. 요청을 직접 만들고 실행하려면 cURL 생성기나 API Tester 같은 별도 도구를 사용한 뒤, 그 결과를 이 도구에 붙여넣어 분석하는 방식으로 조합하는 것을 권장합니다.</p></details>
+<details class="faq-item"><summary>큰 JSON 응답도 처리할 수 있나요?</summary><p>브라우저 메모리 내에서 정규식 기반으로 구문을 강조하기 때문에 수 MB 이상의 매우 큰 응답에서는 렌더링이 느려질 수 있습니다. 또한 JSON에 2^53-1(약 9,007조)을 넘는 큰 정수가 포함되어 있으면 JavaScript 숫자 정밀도 한계로 파싱 과정에서 마지막 몇 자리가 반올림될 수 있는데, 이는 이 도구만의 문제가 아니라 JSON.parse의 표준 동작입니다.</p></details>
+<details class="faq-item"><summary>포맷팅된 결과를 복사할 수 있나요?</summary><p>JSON 응답인 경우 "포맷 복사" 버튼이 2칸 들여쓰기된 JSON.stringify 결과를 클립보드에 복사합니다. 다만 XML이나 텍스트 응답일 때는 별도 정렬 없이 원본 그대로 복사되므로, XML을 보기 좋게 정렬하려면 XML 전용 도구를 이용하는 편이 낫습니다.</p></details>
+<details class="faq-item"><summary>서버로 데이터가 전송되나요?</summary><p>아니오, 붙여넣은 응답은 브라우저 메모리에서만 파싱·렌더링되고 어떤 서버로도 전송되지 않습니다. 페이지를 새로고침하면 입력했던 내용은 사라지므로 민감한 실제 프로덕션 응답을 테스트할 때도 비교적 안전하게 쓸 수 있습니다.</p></details>
+<details class="faq-item"><summary>이 도구를 다른 도구와 어떻게 함께 쓰나요?</summary><p>일반적인 워크플로: <a href="curl-generator.html">cURL 생성기</a>로 요청을 만들어 실행 → 받은 API 응답을 이 도구에 붙여넣어 구조 분석 및 상태 코드 확인 → 정리된 JSON을 <a href="json-formatter.html">JSON 포맷터</a>로 넘겨 들여쓰기·검증까지 마무리하는 순서로 사용하면 API 디버깅이 빨라집니다.</p></details>`
+  },
+  en:{phBody:'Paste the API response body here...',typeOpts:['Auto-detect','JSON','XML','Text'],h1Accent:'Response Viewer',sub:'Paste API responses to format and analyze their structure',backLink:'← All Tools',langBtn:'🌐 한국어',lblStatus:'Status:',lblType:'Type:',btnView:'Analyze',btnCopy:'Copy formatted',btnSampleJson:'JSON sample',btnClear:'Clear',copied:'Copied!',
+    infoLabels:{type:'Type',size:'Size',lines:'Lines',keys:'Top-level keys',depth:'Depth'},
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/api-response-viewer-large-integer-rounding-en.html" style="color:var(--cyan);">📖 Why the API Viewer Rounds Large Integers →</a></p><h2>API Response Viewer — Analyze JSON, XML, and Text Structure</h2><p>Paste any API response and it auto-detects the format, then shows it four ways: Pretty (indented with syntax highlighting), Tree (a collapsible hierarchy view), Raw (unmodified), and Info (byte size, line count, top-level key count, nesting depth). Auto-detection only looks at the first character — { or [ means JSON, &lt; means XML, anything else is treated as plain text — and you can override it manually from the dropdown above. Everything runs in your browser; nothing is ever sent to a server.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>What response formats are supported?</summary><p>Three: JSON, XML, and plain text. In auto-detect mode, a leading { or [ is treated as JSON and a leading &lt; as XML; anything else is treated as text. If auto-detection guesses wrong, you can force the type from the "Type" dropdown above the input.</p></details>
+<details class="faq-item"><summary>How does tree view work?</summary><p>It's only available once JSON parses successfully, and shows the object/array nesting as an indented tree. Click the ▾ icon before any node to collapse or expand its children — handy for jumping straight to the part you care about in a deeply nested response. XML and text inputs don't get a tree view; they fall back to Raw.</p></details>
+<details class="faq-item"><summary>Are HTTP status codes interpreted?</summary><p>Yes — typing a number into the status field shows a badge for around 18 common codes (200 OK, 404 Not Found, etc.). Less common codes not on that list (like 418 or 451) will just show the bare number with no label.</p></details>
+<details class="faq-item"><summary>Can I send API requests from here?</summary><p>No — this tool only analyzes a response you already have; it has no network-request functionality of its own. A typical pairing is building and firing the request with a tool like cURL Generator or API Tester, then pasting the result here to analyze it.</p></details>
+<details class="faq-item"><summary>Can it handle large JSON responses?</summary><p>Syntax highlighting runs via a regex pass in-browser, so rendering can get slow on very large responses (several MB or more). Also, if a JSON integer exceeds 2^53-1 (~9.007 quadrillion), JavaScript's number precision limit means the last few digits can get rounded during parsing — that's standard JSON.parse behavior, not something specific to this tool.</p></details>
+<details class="faq-item"><summary>Can I copy the formatted result?</summary><p>For JSON, "Copy formatted" copies the 2-space-indented JSON.stringify output to your clipboard. For XML or text responses, though, it copies the raw input as-is with no reformatting — use a dedicated XML tool if you need that pretty-printed.</p></details>
+<details class="faq-item"><summary>Is data sent to a server?</summary><p>No — whatever you paste is parsed and rendered entirely in browser memory and never sent anywhere. Refreshing the page clears it, which also makes it reasonably safe to use with real, sensitive production responses during debugging.</p></details>
+<details class="faq-item"><summary>How does this fit into a broader API debugging workflow?</summary><p>Typical flow: build and fire the request with the <a href="curl-generator.html">cURL Generator</a> → paste the resulting API response here to inspect its structure and status code → hand the cleaned-up JSON to the <a href="json-formatter.html">JSON Formatter</a> for final indentation and validation. Chaining these three tools speeds up API debugging significantly.</p></details>`
+  },
+};
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
+function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+function applyLang(){
+  const t=_i18n[_lang];document.documentElement.lang=_lang;
+  ['h1Accent','subEl','backLink','langBtn','lblStatus','lblType','btnView','btnCopy','btnSampleJson','btnClear'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id==='subEl'?'sub':id]||el.textContent;});
+    var _el=document.getElementById('bodyIn');if(_el&&t.phBody!==undefined)_el.placeholder=t.phBody;
+  var _sel=document.getElementById('typeSel');if(_sel&&t.typeOpts)[..._sel.options].forEach((o,i)=>{if(t.typeOpts[i]!==undefined)o.textContent=t.typeOpts[i];});
+document.getElementById('seoDiv').innerHTML=t.seoHtml;
+}
+function updateStatus(){
+  const v=parseInt(document.getElementById('statusIn').value);const badge=document.getElementById('statusBadge');
+  if(!v){badge.textContent='';badge.className='status-badge';return;}
+  const cls=v<300?'s2xx':v<400?'s3xx':v<500?'s4xx':'s5xx';
+  badge.textContent=v+(HTTP_STATUS[v]?' — '+HTTP_STATUS[v]:'');badge.className='status-badge '+cls;
+}
+function setVTab(t){_vTab=t;document.querySelectorAll('.vtab').forEach(e=>e.classList.remove('active'));document.getElementById('vt-'+t).classList.add('active');renderView();}
+function detectType(s){if(!s.trim())return 'text';if(s.trimStart()[0]==='{')return 'json';if(s.trimStart()[0]==='[')return 'json';if(s.trimStart()[0]==='<')return 'xml';return 'text';}
+function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function colorize(obj,indent=2){return JSON.stringify(obj,null,indent).replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,m=>{let cls='json-num';if(/^"/.test(m)){if(/:$/.test(m))cls='json-key';else cls='json-str';}else if(/true|false/.test(m))cls='json-bool';else if(/null/.test(m))cls='json-null';return`<span class="${cls}">${escH(m.slice(0,m.endsWith(':')?-1:undefined))}</span>${m.endsWith(':')?':':''}`;}).replace(/\n/g,'<br>').replace(/ {2}/g,'&nbsp;&nbsp;');}
+function getDepth(obj,d=0){if(typeof obj!=='object'||obj===null)return d;return Math.max(...Object.values(obj).map(v=>getDepth(v,d+1)),d);}
+function buildTree(val,key){
+  const id='t'+Math.random().toString(36).slice(2,8);
+  if(typeof val==='object'&&val!==null){
+    const isArr=Array.isArray(val);const keys=Object.keys(val);
+    const toggle=`<span class="tree-toggle" onclick="toggleTree('${id}')">▾</span> `;
+    const label=key!==null?`<span class="json-key">"${escH(key)}"</span>: `:'';
+    const open=isArr?'[':'{';const close=isArr?']':'}';
+    const children=keys.map(k=>buildTree(val[k],k)).join('');
+    return`<div class="tree-item">${toggle}${label}<span>${open}</span><div class="tree-children" id="${id}">${children}</div><span>${close}</span></div>`;
+  }
+  const keyHtml=key!==null?`<span class="json-key">"${escH(key)}"</span>: `:'';
+  const valHtml=typeof val==='string'?`<span class="json-str">"${escH(val)}"</span>`:typeof val==='boolean'?`<span class="json-bool">${val}</span>`:val===null?`<span class="json-null">null</span>`:`<span class="json-num">${val}</span>`;
+  return`<div class="tree-item">${keyHtml}${valHtml}</div>`;
+}
+function toggleTree(id){const el=document.getElementById(id);if(el)el.style.display=el.style.display==='none'?'':'none';}
+function renderView(){
+  const t=_i18n[_lang];const panel=document.getElementById('outPanel');
+  if(!_rawStr){panel.innerHTML='';return;}
+  const type=document.getElementById('typeSel').value==='auto'?detectType(_rawStr):document.getElementById('typeSel').value;
+  if(_vTab==='raw'){panel.textContent=_rawStr;return;}
+  if(_vTab==='info'){
+    const lines=_rawStr.split('\n').length;const size=new Blob([_rawStr]).size;
+    const lbl=t.infoLabels;
+    const topKeys=_parsed&&typeof _parsed==='object'?Object.keys(_parsed).length:'—';
+    const depth=_parsed&&typeof _parsed==='object'?getDepth(_parsed):'—';
+    panel.innerHTML=`<div class="info-grid"><div class="info-card"><div class="info-label">${lbl.type}</div><div class="info-val">${type.toUpperCase()}</div></div><div class="info-card"><div class="info-label">${lbl.size}</div><div class="info-val">${size<1024?size+'B':Math.round(size/1024)+'KB'}</div></div><div class="info-card"><div class="info-label">${lbl.lines}</div><div class="info-val">${lines}</div></div><div class="info-card"><div class="info-label">${lbl.keys}</div><div class="info-val">${topKeys}</div></div><div class="info-card"><div class="info-label">${lbl.depth}</div><div class="info-val">${depth}</div></div></div>`;
+    return;
+  }
+  if(type==='json'){
+    if(!_parsed){panel.innerHTML=`<span style="color:var(--danger)">Invalid JSON</span>`;return;}
+    if(_vTab==='tree'){panel.innerHTML=buildTree(_parsed,null);return;}
+    panel.innerHTML=`<pre style="white-space:pre-wrap;word-break:break-all;">${colorize(_parsed)}</pre>`;
+  }else if(type==='xml'){
+    try{const p=new DOMParser();const d=p.parseFromString(_rawStr,'application/xml');const e=d.querySelector('parsererror');if(e){panel.innerHTML=`<span style="color:var(--danger)">XML parse error</span>`;return;}const s=new XMLSerializer();let out=s.serializeToString(d);panel.textContent=out;}catch{panel.textContent=_rawStr;}
+  }else{panel.textContent=_rawStr;}
+}
+function viewResponse(){
+  const raw=document.getElementById('bodyIn').value;
+  document.getElementById('errMsg').style.display='none';_rawStr=raw;_parsed=null;
+  const type=document.getElementById('typeSel').value==='auto'?detectType(raw):document.getElementById('typeSel').value;
+  if(type==='json'){try{_parsed=JSON.parse(raw);}catch(e){document.getElementById('errMsg').textContent=e.message;document.getElementById('errMsg').style.display='block';}}
+  renderView();
+}
+let _autoT=null;function autoView(){clearTimeout(_autoT);_autoT=setTimeout(viewResponse,400);}
+function copyFormatted(){const t=_i18n[_lang];const txt=_parsed?JSON.stringify(_parsed,null,2):_rawStr;navigator.clipboard.writeText(txt).then(()=>{const btn=document.getElementById('btnCopy');const o=btn.textContent;btn.textContent=t.copied;setTimeout(()=>btn.textContent=t.btnCopy,1500);});}
+function loadSampleJson(){document.getElementById('statusIn').value='200';updateStatus();document.getElementById('typeSel').value='json';document.getElementById('bodyIn').value='{"user":{"id":"550e8400-e29b-41d4-a716-446655440000","name":"Alice","email":"alice@example.com","roles":["admin","editor"],"profile":{"age":30,"location":"Seoul","verified":true}},"meta":{"timestamp":1718236800,"version":"2.1","total":1}}';viewResponse();}
+function clearAll(){document.getElementById('bodyIn').value='';document.getElementById('statusIn').value='';document.getElementById('statusBadge').textContent='';_rawStr='';_parsed=null;document.getElementById('outPanel').innerHTML='';document.getElementById('errMsg').style.display='none';}
+_lang=detectLang();applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

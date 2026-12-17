@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canonical Tag Checker - Analyze rel=canonical &amp; Duplicate URLs | MODOO HUB</title>
+<meta name="description" content="Analyze canonical tags. Enter a URL or paste HTML to instantly check for rel=canonical, self-reference, multiple tags and errors.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/canonical-tag-checker-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/canonical-tag-checker.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/canonical-tag-checker-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/canonical-tag-checker.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:title" content="Canonical Tag Checker - Analyze rel=canonical &amp; Duplicate URLs | MODOO HUB">
+<meta property="og:description" content="Analyze canonical tags. Enter a URL or paste HTML to instantly check for rel=canonical, self-reference, multiple tags and errors.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Canonical Tag Checker - Analyze rel=canonical &amp; Duplicate URLs | MODOO HUB">
+<meta name="twitter:description" content="Analyze canonical tags. Enter a URL or paste HTML to instantly check for rel=canonical, self-reference, multiple tags and errors.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<meta property="og:url" content="https://modoohub.com/canonical-tag-checker-en.html">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+h1 span{color:var(--violet);}
+/* Tabs */
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.tab{padding:9px 18px;border:1px solid var(--glass-border);border-radius:10px;font-size:12.5px;cursor:pointer;font-family:var(--sans);background:rgba(255,255,255,0.02);color:var(--text-muted);transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,transform .2s,opacity .2s;}
+.tab:hover{border-color:rgba(255,255,255,0.22);}
+.tab.active{border-color:transparent;color:#fff;background:linear-gradient(135deg,var(--violet),var(--cyan));box-shadow:0 4px 16px rgba(139,124,250,0.35);font-weight:700;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+/* Panel (reuses .card glass surface) */
+.panel{background:var(--glass);border:1px solid var(--glass-border);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 0 var(--glass-hi) inset;}
+.field-input{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:13px;font-family:var(--mono);outline:none;transition:border-color .15s;}
+.field-input:focus{border-color:var(--cyan);}
+.field-ta{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:12px;font-family:var(--mono);resize:vertical;min-height:160px;outline:none;line-height:1.7;transition:border-color .15s;}
+.field-ta:focus{border-color:var(--cyan);}
+.cors-warn{font-size:12px;color:var(--warn);font-family:var(--sans);margin-top:6px;padding:8px 12px;background:rgba(232,193,85,.08);border:1px solid rgba(232,193,85,.3);border-radius:8px;}
+.btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.btn.primary{background:linear-gradient(135deg,var(--violet),var(--cyan));border-color:transparent;color:#0B0E13;font-weight:700;}
+.btn.primary:hover{opacity:.9;color:#0B0E13;}
+/* Results */
+.results{display:none;}
+.results.show{display:block;}
+.result-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:16px;padding:18px 20px;margin-bottom:12px;box-shadow:0 1px 0 var(--glass-hi) inset;}
+.result-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.status-icon{font-size:20px;line-height:1;}
+.result-title{font-size:14px;font-weight:700;}
+.result-count{font-size:12px;color:var(--text-dim);font-family:var(--mono);}
+.check-list{display:flex;flex-direction:column;gap:8px;}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--glass-border);}
+.check-item.pass{border-color:rgba(79,203,154,.3);background:rgba(79,203,154,.06);}
+.check-item.fail{border-color:rgba(242,114,94,.3);background:rgba(242,114,94,.06);}
+.check-item.warn{border-color:rgba(232,193,85,.3);background:rgba(232,193,85,.06);}
+.check-item.info{border-color:rgba(79,166,232,.3);background:rgba(79,166,232,.06);}
+.check-badge{font-size:11px;font-family:var(--sans);font-weight:700;min-width:42px;text-align:center;padding:2px 6px;border-radius:6px;flex-shrink:0;}
+.check-badge.pass{color:var(--good);}
+.check-badge.fail{color:var(--danger);}
+.check-badge.warn{color:var(--warn);}
+.check-badge.info{color:var(--info);}
+.check-text{font-size:12px;line-height:1.6;}
+.check-text strong{font-size:12px;font-family:var(--sans);display:block;margin-bottom:2px;}
+.check-text span{color:var(--text-muted);}
+.canonical-url{font-family:var(--mono);font-size:11px;color:var(--info);word-break:break-all;padding:6px 10px;background:rgba(255,255,255,0.03);border-radius:6px;margin-top:4px;border:1px solid var(--glass-border);}
+.section-label{font-size:12px;color:var(--text-dim);letter-spacing:.07em;text-transform:uppercase;font-family:var(--sans);margin-bottom:10px;}
+.score-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.score-circle{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;font-family:var(--mono);flex-shrink:0;}
+.score-circle.good{background:rgba(79,203,154,.12);border:2px solid var(--good);color:var(--good);}
+.score-circle.ok{background:rgba(232,193,85,.12);border:2px solid var(--warn);color:var(--warn);}
+.score-circle.bad{background:rgba(242,114,94,.12);border:2px solid var(--danger);color:var(--danger);}
+.score-desc{font-size:13px;color:var(--text-muted);line-height:1.5;}
+footer{position:relative;z-index:1;text-align:center;font-size:12px;color:var(--text-dim);margin-top:32px;}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Canonical Tag Checker","url":"https://modoohub.com/canonical-tag-checker-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Analyze canonical tags on any webpage. Check for missing, duplicate, or misconfigured rel=canonical tags to prevent SEO duplicate content issues."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What happens if there is no canonical tag?","acceptedAnswer":{"@type":"Answer","text":"Search engines will choose a canonical version themselves, often picking the wrong one. www vs non-www, http vs https, and URLs with query parameters may all be indexed separately, splitting link equity and potentially hurting rankings."}},{"@type":"Question","name":"What is a self-referencing canonical?","acceptedAnswer":{"@type":"Answer","text":"A self-referencing canonical means page A's canonical points to page A itself. This is a valid and recommended SEO practice — it explicitly declares the current URL as the canonical version, preventing any ambiguity from URL variations."}},{"@type":"Question","name":"Why are multiple canonical tags a problem?","acceptedAnswer":{"@type":"Answer","text":"If a page has two or more canonical tags, Google ignores all of them. This often happens due to CMS plugin conflicts or duplicate theme output. Always ensure exactly one canonical tag per page."}},{"@type":"Question","name":"Should canonical URLs use HTTPS?","acceptedAnswer":{"@type":"Answer","text":"Yes. If your site serves HTTPS, the canonical URL must also be HTTPS. Pointing to an HTTP canonical from an HTTPS page contradicts the actual URL and can harm SEO."}},{"@type":"Question","name":"What is the difference between canonical and 301 redirect?","acceptedAnswer":{"@type":"Answer","text":"A 301 redirect physically moves both browsers and search engines to the new URL. A canonical is a hint to search engines only about the preferred URL — the page remains accessible at the original URL. Use 301 when possible; use canonical when the same content must be served at multiple URLs."}},{"@type":"Question","name":"Are relative canonical URLs valid?","acceptedAnswer":{"@type":"Answer","text":"Google supports relative canonical URLs, but absolute URLs (e.g., https://example.com/page) are recommended. Absolute URLs eliminate ambiguity and work correctly for cross-domain canonical use cases."}},{"@type":"Question","name":"How do canonical tags relate to sitemaps?","acceptedAnswer":{"@type":"Answer","text":"Only include canonical URLs in your sitemap.xml. Including non-canonical URLs in sitemaps sends mixed signals to search engines. Keeping canonical tags and sitemaps in sync improves crawl efficiency."}},{"@type":"Question","name":"Does Google read JavaScript-injected canonical tags?","acceptedAnswer":{"@type":"Answer","text":"Google can process JavaScript-injected canonical tags, but there may be a crawl delay. For reliability, include canonical tags directly in the static HTML <head> via server-side rendering or static generation."}}]}</script>
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='canonical-tag-checker.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools" aria-current="page">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <h1>Canonical <span id="h1Span">Tag Checker</span></h1>
+  <p class="subtitle" id="subEl">Instantly check rel=canonical — presence, duplicates, HTTPS &amp; empty href</p>
+
+  <div class="tabs">
+    <button class="tab active" id="tabUrl" onclick="switchTab('url')">Analyze URL</button>
+    <button class="tab" id="tabHtml" onclick="switchTab('html')">Paste HTML</button>
+  </div>
+
+  <div class="tab-panel active" id="panelUrl">
+    <div class="panel">
+      <label class="field-label" for="urlInput" id="labelUrl">Webpage URL</label>
+      <input type="text" class="field-input" id="urlInput" placeholder="https://example.com/page" oninput="onUrlInput()">
+      <div class="cors-warn" id="corsWarn">⚠ CORS policy may block direct URL analysis. Use the Paste HTML tab if the request fails.</div>
+      <div class="btn-row">
+        <button class="btn primary" id="btnAnalyzeUrl" onclick="analyzeUrl()">Analyze</button>
+        <button class="btn" id="btnClearUrl" onclick="clearAll()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panelHtml">
+    <div class="panel">
+      <label class="field-label" for="htmlInput" id="labelHtml">Paste HTML Source</label>
+      <textarea class="field-ta" id="htmlInput" placeholder="Paste the &lt;head&gt;...&lt;/head&gt; section here"></textarea>
+      <div class="btn-row">
+        <button class="btn primary" id="btnAnalyzeHtml" onclick="analyzeHtml()">Analyze</button>
+        <button class="btn" id="btnClearHtml" onclick="clearAll()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="results" id="resultsArea">
+    <div class="result-card">
+      <div class="score-row">
+        <div class="score-circle" id="scoreCircle">–</div>
+        <div class="score-desc" id="scoreDesc"></div>
+      </div>
+      <div class="section-label" id="labelChecks">Checks</div>
+      <div class="check-list" id="checkList"></div>
+    </div>
+  </div>
+
+  <div class="seo" id="seoDiv"><p style="font-size:13px;margin-bottom:16px;"><a href="guides/canonical-tag-duplicate-google-ignores-both-en.html" style="color:var(--cyan);">📖 Two Canonical Tags? Google Ignores Both →</a></p><h2>What is a Canonical Tag?</h2><p>The <strong>rel=canonical</strong> tag tells search engines which URL is the preferred ("canonical") version of a page. When identical or similar content is accessible at multiple URLs, canonical tags <strong>prevent duplicate content issues</strong> and consolidate link equity into a single URL. Enter a URL directly and this tool fetches the page through a CORS-bypass proxy (allorigins.win); if the proxy is blocked, use the Paste HTML tab to analyze the &lt;head&gt; source directly instead. It checks five things automatically: presence, count (detecting multiple tags), the href value, HTTPS usage, and whether the path is relative or absolute plus trailing-slash consistency.</p>
+<h2 class="seo-sub">Frequently Asked Questions</h2>
+<details class="faq-item"><summary>What happens if there is no canonical tag?</summary><p>Search engines will choose a canonical version themselves, often picking the wrong one. www vs non-www, http vs https, and URLs with query parameters may all be indexed separately, splitting link equity and potentially hurting rankings.</p></details>
+<details class="faq-item"><summary>What is a self-referencing canonical?</summary><p>A self-referencing canonical means page A's canonical points to page A itself. This is a valid and recommended SEO practice — it explicitly declares the current URL as the canonical version, preventing any ambiguity from URL variations.</p></details>
+<details class="faq-item"><summary>Why are multiple canonical tags a problem?</summary><p>If a page has two or more canonical tags, Google ignores all of them. This often happens due to CMS plugin conflicts or duplicate theme output. Always ensure exactly one canonical tag per page.</p></details>
+<details class="faq-item"><summary>Should canonical URLs use HTTPS?</summary><p>Yes. If your site serves HTTPS, the canonical URL must also be HTTPS. Pointing to an HTTP canonical from an HTTPS page contradicts the actual URL and can harm SEO.</p></details>
+<details class="faq-item"><summary>What is the difference between canonical and 301 redirect?</summary><p>A 301 redirect physically moves both browsers and search engines to the new URL. A canonical is a hint to search engines only about the preferred URL — the page remains accessible at the original URL. Use 301 when possible; use canonical when the same content must be served at multiple URLs.</p></details>
+<details class="faq-item"><summary>Are relative canonical URLs valid?</summary><p>Google supports relative canonical URLs, but absolute URLs (e.g., https://example.com/page) are recommended. Absolute URLs eliminate ambiguity and work correctly for cross-domain canonical use cases.</p></details>
+<details class="faq-item"><summary>How do canonical tags relate to sitemaps?</summary><p>Only include canonical URLs in your sitemap.xml. Including non-canonical URLs in sitemaps sends mixed signals to search engines. Keeping canonical tags and sitemaps in sync improves crawl efficiency.</p></details>
+<details class="faq-item"><summary>Does Google read JavaScript-injected canonical tags?</summary><p>Google can process JavaScript-injected canonical tags, but there may be a crawl delay. For reliability, include canonical tags directly in the static HTML &lt;head&gt; via server-side rendering or static generation.</p></details></div>
+  <footer>Canonical Tag Checker · Free Online Tool · modoohub.com · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<div class="seo" id="seoTips"><h3 class="seo-sub">What Is a Canonical Tag?</h3><p>A canonical tag tells search engines which one of several pages with identical or similar content is the official URL. For example, when a URL has ?utm parameters, a print version, or mobile/desktop duplicates, you designate one official address. By default a canonical points to the page itself (self-canonical); pointing it at another page makes that page the one shown in search results. Note that search engines don't always follow a canonical, and may ignore it if the content differs too much. Using noindex and canonical together on the same page sends conflicting signals, so use only the one that fits your goal.</p></div>
+</main>
+<script>
+const _i18n={
+  ko:{seoTipsHtml:`<h3 class="seo-sub">캐노니컬 태그란 무엇인가</h3><p>캐노니컬(canonical) 태그는 내용이 같거나 비슷한 여러 페이지 중 어느 하나가 정식 주소인지 검색엔진에 알리는 태그입니다. 예를 들어 ?utm 파라미터가 붙은 URL, 인쇄용 페이지, 모바일·데스크톱 중복 페이지가 있을 때 정식 주소 하나를 지정합니다. 캐노니컬은 자기 자신(셀프 캐노니컬)을 가리키는 것이 기본이고, 다른 페이지를 가리키면 그 페이지가 검색 결과에 노출됩니다. 주의할 점은 캐노니컬이 지정돼도 검색엔진이 항상 따르는 것은 아니며, 내용이 많이 다르면 무시될 수 있다는 것입니다. noindex와 캐노니컬을 같은 페이지에 함께 쓰면 신호가 충돌하므로 목적에 맞게 하나만 쓰세요.</p>`,
+    pageTitle:'Canonical 태그 검사기 - 정규 URL 분석 & 중복 확인 | MODOO HUB',
+    h1Span:'태그 검사기',
+    sub:'rel=canonical 유무·자기참조·다중 태그 즉시 분석',
+    backLink:'← 모두의 툴',langBtn:'🌐 EN',
+    tabUrl:'URL 분석',tabHtml:'HTML 붙여넣기',
+    labelUrl:'웹페이지 URL',labelHtml:'HTML 소스 붙여넣기',
+    htmlPlaceholder:'<head>...</head> 부분을 붙여넣으세요',
+    btnAnalyze:'분석',btnClear:'초기화',
+    labelChecks:'검사 항목',
+    corsWarn:'⚠ CORS 정책으로 직접 URL 분석이 차단될 수 있습니다. 차단 시 HTML 붙여넣기 탭을 이용하세요.',
+    fetchError:'URL 가져오기 실패. HTML 탭을 이용해 소스를 직접 붙여넣으세요.',
+    loading:'분석 중...',
+    scoreGood:'정상',scoreOk:'주의',scoreBad:'오류',
+    descGood:'Canonical 태그가 올바르게 설정되어 있습니다.',
+    descOk:'일부 개선이 필요한 항목이 있습니다.',
+    descBad:'Canonical 태그에 심각한 문제가 발견되었습니다.',
+    descMissing:'Canonical 태그가 없습니다. 중복 콘텐츠 문제가 발생할 수 있습니다.',
+    trailYes:'후행 슬래시 있음',trailNo:'후행 슬래시 없음',
+    relativeLabel:'상대 경로',relativeDesc:'Canonical이 상대 경로(예: /page)입니다. Google이 지원하지만 모호성을 줄이려면 절대 URL 사용을 권장합니다.',
+    checks:{
+      present:{pass:'태그 존재',fail:'태그 없음',
+        passDesc:'rel=canonical 태그가 발견되었습니다.',
+        failDesc:'rel=canonical 태그가 없습니다. 중복 URL 문제를 방지하기 위해 추가를 권장합니다.'},
+      count:{pass:'단일 태그',warn:'다중 태그',
+        passDesc:'Canonical 태그가 정확히 1개 있습니다.',
+        warnDesc:'Canonical 태그가 {n}개 발견되었습니다. 검색 엔진이 모두 무시할 수 있습니다. 1개만 유지하세요.'},
+      https:{pass:'HTTPS',warn:'HTTP',
+        passDesc:'Canonical URL이 HTTPS를 사용합니다.',
+        warnDesc:'Canonical URL이 HTTP입니다. HTTPS로 변경을 권장합니다.'},
+      trailing:{pass:'후행 슬래시 일치',warn:'후행 슬래시 불일치',
+        passDesc:'후행 슬래시가 일관되게 처리되고 있습니다.',
+        warnDesc:'Canonical URL의 후행 슬래시를 사이트 내 다른 URL과 일관되게 유지하세요.'},
+      empty:{pass:'값 있음',fail:'값 비어있음',
+        passDesc:'Canonical href 속성에 URL이 지정되어 있습니다.',
+        failDesc:'Canonical 태그의 href 속성이 비어 있습니다.'},
+    },
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/canonical-tag-duplicate-google-ignores-both.html" style="color:var(--cyan);">📖 canonical 태그 2개면 구글은 둘 다 무시한다 가이드 보기</a></p><h2>Canonical 태그란?</h2><p><strong>rel=canonical</strong>은 검색 엔진에 "이 페이지의 정규(대표) URL은 여기다"라고 알려주는 HTML 링크 태그입니다. 동일·유사한 콘텐츠가 여러 URL에서 접근 가능할 때 <strong>중복 콘텐츠 문제를 방지</strong>하고 링크 에퀴티를 하나의 URL로 집중시킵니다. 이 도구는 URL을 직접 입력하면 CORS 우회 프록시(allorigins.win)로 페이지를 가져와 분석하고, 프록시가 차단되면 HTML 붙여넣기 탭에서 &lt;head&gt; 소스를 직접 분석할 수 있습니다. 존재 여부·개수(다중 태그 감지)·href 값·HTTPS 여부·상대/절대 경로·후행 슬래시까지 검사합니다.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>Canonical 태그가 없으면 어떻게 되나요?</summary><p>검색 엔진이 여러 URL 중 정규 버전을 임의로 선택합니다. www/non-www, http/https, 파라미터 포함 URL 등이 별도 페이지로 인식되어 링크 에퀴티가 분산됩니다. SEO 순위에 부정적 영향을 줄 수 있습니다.</p></details>
+<details class="faq-item"><summary>자기 참조(self-referencing) Canonical이란?</summary><p>페이지 A의 canonical이 페이지 A 자신을 가리키는 경우입니다. 이는 정상적인 패턴이며, "이 URL이 정규 버전임"을 명시적으로 선언하는 SEO 모범 사례입니다. 크로스 도메인 canonical과 달리 기본적으로 권장됩니다.</p></details>
+<details class="faq-item"><summary>다중 Canonical 태그는 왜 문제가 되나요?</summary><p>하나의 페이지에 canonical 태그가 2개 이상 있으면 Google은 두 태그를 모두 무시합니다. CMS 플러그인 충돌, 테마 중복 출력 등으로 발생할 수 있습니다. 반드시 1개만 유지하세요.</p></details>
+<details class="faq-item"><summary>HTTP와 HTTPS canonical 차이는?</summary><p>canonical URL은 반드시 HTTPS를 사용해야 합니다. HTTP canonical을 설정하면 HTTPS 페이지임에도 HTTP 버전을 정규 URL로 선언하는 모순이 생겨 SEO에 해롭습니다.</p></details>
+<details class="faq-item"><summary>Canonical과 301 리디렉션의 차이는?</summary><p>301은 브라우저와 검색 엔진 모두를 새 URL로 실제 이동시킵니다. Canonical은 검색 엔진에만 "정규 URL"을 힌트로 알려주는 신호입니다. 가능하면 301을 사용하고, 같은 콘텐츠를 여러 URL로 노출해야 하는 경우 canonical을 사용하세요.</p></details>
+<details class="faq-item"><summary>상대 경로 Canonical도 유효한가요?</summary><p>Google은 상대 경로 canonical도 지원합니다. 그러나 절대 URL(https://example.com/page)을 사용하는 것이 모호성을 줄이고 크로스 도메인 canonical에서도 정확히 작동하므로 권장됩니다.</p></details>
+<details class="faq-item"><summary>Canonical 태그와 sitemap의 관계는?</summary><p>sitemap.xml에는 canonical URL만 포함시키는 것이 원칙입니다. non-canonical URL이 sitemap에 있으면 검색 엔진에 혼란을 줄 수 있습니다. canonical과 sitemap을 일관되게 유지하면 크롤 효율이 높아집니다.</p></details>
+<details class="faq-item"><summary>JavaScript로 삽입된 Canonical도 인식되나요?</summary><p>Google은 JavaScript로 삽입된 canonical도 처리하지만, 크롤 지연이 발생할 수 있습니다. 가능하면 서버 사이드 렌더링 또는 정적 HTML &lt;head&gt;에 직접 포함시키는 것이 안전합니다.</p></details>`
+  },
+  en:{seoTipsHtml:`<h3 class="seo-sub">What Is a Canonical Tag?</h3><p>A canonical tag tells search engines which one of several pages with identical or similar content is the official URL. For example, when a URL has ?utm parameters, a print version, or mobile/desktop duplicates, you designate one official address. By default a canonical points to the page itself (self-canonical); pointing it at another page makes that page the one shown in search results. Note that search engines don't always follow a canonical, and may ignore it if the content differs too much. Using noindex and canonical together on the same page sends conflicting signals, so use only the one that fits your goal.</p>`,
+    pageTitle:'Canonical Tag Checker - Analyze rel=canonical & Duplicate URLs | MODOO HUB',
+    h1Span:'Tag Checker',
+    sub:'Instantly check rel=canonical — presence, duplicates, HTTPS & empty href',
+    backLink:'← All Tools',langBtn:'🌐 한국어',
+    tabUrl:'Analyze URL',tabHtml:'Paste HTML',
+    labelUrl:'Webpage URL',labelHtml:'Paste HTML Source',
+    htmlPlaceholder:'Paste the <head>...</head> section here',
+    btnAnalyze:'Analyze',btnClear:'Clear',
+    labelChecks:'Checks',
+    corsWarn:'⚠ CORS policy may block direct URL analysis. Use the Paste HTML tab if the request fails.',
+    fetchError:'Failed to fetch URL. Please paste the page HTML source in the HTML tab.',
+    loading:'Analyzing...',
+    scoreGood:'OK',scoreOk:'Warning',scoreBad:'Error',
+    descGood:'Canonical tag is correctly configured.',
+    descOk:'Some items need attention.',
+    descBad:'Critical issues found with canonical tag.',
+    descMissing:'No canonical tag found. Duplicate content issues may arise.',
+    trailYes:'Trailing slash present',trailNo:'No trailing slash',
+    relativeLabel:'Relative path',relativeDesc:'The canonical is a relative path (e.g. /page). Google supports this, but an absolute URL is recommended to reduce ambiguity.',
+    checks:{
+      present:{pass:'Present',fail:'Missing',
+        passDesc:'rel=canonical tag found.',
+        failDesc:'No rel=canonical tag found. Adding one is recommended to prevent duplicate URL issues.'},
+      count:{pass:'Single tag',warn:'Multiple tags',
+        passDesc:'Exactly one canonical tag present.',
+        warnDesc:'{n} canonical tags found. Search engines may ignore all of them. Keep only one.'},
+      https:{pass:'HTTPS',warn:'HTTP',
+        passDesc:'Canonical URL uses HTTPS.',
+        warnDesc:'Canonical URL uses HTTP. Consider upgrading to HTTPS.'},
+      trailing:{pass:'Trailing slash consistent',warn:'Trailing slash check',
+        passDesc:'Trailing slash is handled consistently.',
+        warnDesc:'Keep trailing slash usage consistent across all URLs on your site.'},
+      empty:{pass:'Has value',fail:'Empty href',
+        passDesc:'Canonical href attribute contains a URL.',
+        failDesc:'Canonical tag has an empty href attribute.'},
+    },
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/canonical-tag-duplicate-google-ignores-both-en.html" style="color:var(--cyan);">📖 Two Canonical Tags? Google Ignores Both →</a></p><h2>What is a Canonical Tag?</h2><p>The <strong>rel=canonical</strong> tag tells search engines which URL is the preferred ("canonical") version of a page. When identical or similar content is accessible at multiple URLs, canonical tags <strong>prevent duplicate content issues</strong> and consolidate link equity into a single URL. Enter a URL directly and this tool fetches the page through a CORS-bypass proxy (allorigins.win); if the proxy is blocked, use the Paste HTML tab to analyze the &lt;head&gt; source directly instead. It checks five things automatically: presence, count (detecting multiple tags), the href value, HTTPS usage, and whether the path is relative or absolute plus trailing-slash consistency.</p>
+<h2 class="seo-sub">Frequently Asked Questions</h2>
+<details class="faq-item"><summary>What happens if there is no canonical tag?</summary><p>Search engines will choose a canonical version themselves, often picking the wrong one. www vs non-www, http vs https, and URLs with query parameters may all be indexed separately, splitting link equity and potentially hurting rankings.</p></details>
+<details class="faq-item"><summary>What is a self-referencing canonical?</summary><p>A self-referencing canonical means page A&apos;s canonical points to page A itself. This is a valid and recommended SEO practice — it explicitly declares the current URL as the canonical version, preventing any ambiguity from URL variations.</p></details>
+<details class="faq-item"><summary>Why are multiple canonical tags a problem?</summary><p>If a page has two or more canonical tags, Google ignores all of them. This often happens due to CMS plugin conflicts or duplicate theme output. Always ensure exactly one canonical tag per page.</p></details>
+<details class="faq-item"><summary>Should canonical URLs use HTTPS?</summary><p>Yes. If your site serves HTTPS, the canonical URL must also be HTTPS. Pointing to an HTTP canonical from an HTTPS page contradicts the actual URL and can harm SEO.</p></details>
+<details class="faq-item"><summary>What is the difference between canonical and 301 redirect?</summary><p>A 301 redirect physically moves both browsers and search engines to the new URL. A canonical is a hint to search engines only about the preferred URL — the page remains accessible at the original URL. Use 301 when possible; use canonical when the same content must be served at multiple URLs.</p></details>
+<details class="faq-item"><summary>Are relative canonical URLs valid?</summary><p>Google supports relative canonical URLs, but absolute URLs (e.g., https://example.com/page) are recommended. Absolute URLs eliminate ambiguity and work correctly for cross-domain canonical use cases.</p></details>
+<details class="faq-item"><summary>How do canonical tags relate to sitemaps?</summary><p>Only include canonical URLs in your sitemap.xml. Including non-canonical URLs in sitemaps sends mixed signals to search engines. Keeping canonical tags and sitemaps in sync improves crawl efficiency.</p></details>
+<details class="faq-item"><summary>Does Google read JavaScript-injected canonical tags?</summary><p>Google can process JavaScript-injected canonical tags, but there may be a crawl delay. For reliability, include canonical tags directly in the static HTML &lt;head&gt; via server-side rendering or static generation.</p></details>`
+  },
+};
+
+const LANGS=['ko','en'];
+let _lang='ko';
+let _activeTab='url';
+
+function detectLang(){
+  const u=new URLSearchParams(location.search).get('lang');
+  if(u&&_i18n[u])return u;
+  const s=localStorage.getItem('modoo_lang');
+  if(s&&_i18n[s])return s;
+  const n=navigator.language?.slice(0,2);
+  return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';
+}
+
+function cycleLang(){
+  const idx=LANGS.indexOf(_lang);
+  _lang=LANGS[(idx+1)%LANGS.length];
+  localStorage.setItem('modoo_lang',_lang);
+  const url=new URL(location.href);
+  url.searchParams.set('lang',_lang);
+  history.replaceState({},'',url);
+  applyLang();
+}
+
+function applyLang(){
+  const t=_i18n[_lang];
+  document.documentElement.lang=_lang;
+  document.title=t.pageTitle;
+  document.getElementById('h1Span').textContent=t.h1Span;
+  document.getElementById('subEl').textContent=t.sub;
+  document.getElementById('backLink').textContent=t.backLink;
+  document.getElementById('langBtn').textContent=t.langBtn;
+  document.getElementById('tabUrl').textContent=t.tabUrl;
+  document.getElementById('tabHtml').textContent=t.tabHtml;
+  document.getElementById('labelUrl').textContent=t.labelUrl;
+  document.getElementById('labelHtml').textContent=t.labelHtml;
+  document.getElementById('htmlInput').placeholder=t.htmlPlaceholder;
+  document.getElementById('btnAnalyzeUrl').textContent=t.btnAnalyze;
+  document.getElementById('btnClearUrl').textContent=t.btnClear;
+  document.getElementById('btnAnalyzeHtml').textContent=t.btnAnalyze;
+  document.getElementById('btnClearHtml').textContent=t.btnClear;
+  document.getElementById('labelChecks').textContent=t.labelChecks;
+  document.getElementById('corsWarn').textContent=t.corsWarn;
+  document.getElementById('seoDiv').innerHTML=t.seoHtml;
+  var _st=document.getElementById('seoTips');if(_st&&t.seoTipsHtml)_st.innerHTML=t.seoTipsHtml;
+}
+
+function switchTab(tab){
+  _activeTab=tab;
+  document.getElementById('tabUrl').className='tab'+(tab==='url'?' active':'');
+  document.getElementById('tabHtml').className='tab'+(tab==='html'?' active':'');
+  document.getElementById('panelUrl').className='tab-panel'+(tab==='url'?' active':'');
+  document.getElementById('panelHtml').className='tab-panel'+(tab==='html'?' active':'');
+}
+
+function onUrlInput(){
+  // nothing needed
+}
+
+function clearAll(){
+  document.getElementById('urlInput').value='';
+  document.getElementById('htmlInput').value='';
+  document.getElementById('resultsArea').className='results';
+}
+
+async function analyzeUrl(){
+  const url=document.getElementById('urlInput').value.trim();
+  if(!url)return;
+  const t=_i18n[_lang];
+  const btn=document.getElementById('btnAnalyzeUrl');
+  btn.textContent=t.loading;btn.disabled=true;
+  try{
+    const proxyUrl='https://api.allorigins.win/get?url='+encodeURIComponent(url);
+    const resp=await fetch(proxyUrl,{signal:AbortSignal.timeout(12000)});
+    const data=await resp.json();
+    if(data&&data.contents){
+      runAnalysis(data.contents, url);
+    }else{
+      (window.toast||alert)(t.fetchError);
+    }
+  }catch(e){
+    (window.toast||alert)(t.fetchError);
+  }finally{
+    btn.textContent=t.btnAnalyze;btn.disabled=false;
+  }
+}
+
+function analyzeHtml(){
+  const html=document.getElementById('htmlInput').value.trim();
+  if(!html)return;
+  runAnalysis(html,'');
+}
+
+function runAnalysis(html, pageUrl){
+  const t=_i18n[_lang];
+  const checks=t.checks;
+
+  // Parse canonical tags using regex (handle both case variants)
+  const canonicalRe=/<link[^>]+rel=["']canonical["'][^>]*>/gi;
+  const hrefRe=/href=["']([^"']*)["']/i;
+  const tags=[...html.matchAll(canonicalRe)];
+  const canonicals=tags.map(m=>{
+    const h=m[0].match(hrefRe);
+    return h?h[1]:'';
+  });
+
+  const items=[];
+  let failCount=0;let warnCount=0;
+
+  // Check 1: Present?
+  if(canonicals.length===0){
+    items.push({type:'fail',badge:checks.present.fail,title:checks.present.failDesc,url:null});
+    failCount++;
+  }else{
+    items.push({type:'pass',badge:checks.present.pass,title:checks.present.passDesc,url:canonicals[0]});
+  }
+
+  if(canonicals.length>0){
+    // Check 2: Count
+    if(canonicals.length>1){
+      items.push({type:'warn',badge:checks.count.warn,title:checks.count.warnDesc.replace('{n}',canonicals.length),url:null});
+      warnCount++;
+    }else{
+      items.push({type:'pass',badge:checks.count.pass,title:checks.count.passDesc,url:null});
+    }
+
+    const href=canonicals[0];
+
+    // Check 3: empty href
+    if(!href){
+      items.push({type:'fail',badge:checks.empty.fail,title:checks.empty.failDesc,url:null});
+      failCount++;
+    }else{
+      items.push({type:'pass',badge:checks.empty.pass,title:checks.empty.passDesc,url:null});
+
+      // Check 4: HTTPS
+      if(href.startsWith('http://')){
+        items.push({type:'warn',badge:checks.https.warn,title:checks.https.warnDesc,url:null});
+        warnCount++;
+      }else if(href.startsWith('https://')){
+        items.push({type:'pass',badge:checks.https.pass,title:checks.https.passDesc,url:null});
+      }else{
+        // Relative canonical (e.g. "/page.html") — matches neither http:// nor https://,
+        // so it must be surfaced explicitly rather than silently skipped.
+        items.push({type:'info',badge:t.relativeLabel,title:t.relativeDesc,url:null});
+      }
+
+      // Check 5: trailing slash info
+      const hasTrail=href.endsWith('/');
+      items.push({type:'info',badge:'INFO',title:(hasTrail?t.trailYes:t.trailNo)+' — '+checks.trailing[hasTrail?'passDesc':'warnDesc'],url:null});
+    }
+  }
+
+  // Score
+  let scoreClass,scoreText,scoreDesc;
+  if(canonicals.length===0){
+    scoreClass='bad';scoreText='✗';scoreDesc=t.descMissing;
+  }else if(failCount>0){
+    scoreClass='bad';scoreText='✗';scoreDesc=t.descBad;
+  }else if(warnCount>0){
+    scoreClass='ok';scoreText='!';scoreDesc=t.descOk;
+  }else{
+    scoreClass='good';scoreText='✓';scoreDesc=t.scoreGood+' — '+t.descGood;
+  }
+
+  const sc=document.getElementById('scoreCircle');
+  sc.className='score-circle '+scoreClass;
+  sc.textContent=scoreText;
+  document.getElementById('scoreDesc').textContent=scoreDesc;
+
+  const list=document.getElementById('checkList');
+  list.innerHTML='';
+  items.forEach(item=>{
+    const div=document.createElement('div');
+    div.className='check-item '+item.type;
+    let html2=`<span class="check-badge ${item.type}">${escHtml(item.badge)}</span><div class="check-text"><span>${escHtml(item.title)}</span>`;
+    if(item.url){html2+=`<div class="canonical-url">${escHtml(item.url)}</div>`;}
+    html2+='</div>';
+    div.innerHTML=html2;
+    list.appendChild(div);
+  });
+
+  document.getElementById('resultsArea').className='results show';
+}
+
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+_lang=detectLang();
+applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

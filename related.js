@@ -892,6 +892,9 @@
 
   // ── 현재 페이지 감지 ────────────────────────────────────────────
   var page = location.pathname.split('/').pop().replace(/\.html$/, '') || '';
+  // 정적 영문판(SLUG-en.html)은 SLUG 항목을 그대로 쓴다. loan-calculator-en처럼 자체 키가 있으면 그 키 유지.
+  var enStatic = false;
+  if (!CATEGORY_MAP[page] && /-en$/.test(page) && CATEGORY_MAP[page.slice(0, -3)]) { page = page.slice(0, -3); enStatic = true; }
   var pageCat = CATEGORY_MAP[page];
 
   // ── 브레드크럼 JSON-LD (언어 전환 시 갱신 가능하도록 in-place 업데이트) ──
@@ -908,8 +911,8 @@
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type':'ListItem', position:1, name:'MODOO HUB', item:'https://modoohub.com/' },
-        { '@type':'ListItem', position:2, name:catName, item:'https://modoohub.com/category/' + pageCat + '.html' },
-        { '@type':'ListItem', position:3, name:toolName, item:'https://modoohub.com/' + page + '.html' }
+        { '@type':'ListItem', position:2, name:catName, item:'https://modoohub.com/category/' + pageCat + (enStatic ? '-en' : '') + '.html' },
+        { '@type':'ListItem', position:3, name:toolName, item:'https://modoohub.com/' + page + (enStatic ? '-en' : '') + '.html' }
       ]
     };
     var s = document.querySelector('script[data-rt-bc]');

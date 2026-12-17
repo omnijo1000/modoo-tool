@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Webhook Tester - Analyze &amp; Verify Webhook Payloads | MODOO HUB</title>
+<meta name="description" content="Analyze webhook payload structure and test signature verification. Analyzes GitHub, Stripe and Slack webhook formats.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/webhook-tester-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/webhook-tester.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/webhook-tester-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/webhook-tester.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+.tester-result{background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:8px; padding:14px; font-family:var(--mono); font-size:12px; line-height:1.7; white-space:pre-wrap; word-break:break-all; min-height:60px;}
+.ok{color:var(--good);}
+.err{color:var(--danger);}
+.info{color:var(--info);}
+.key-badge{display:inline-block; background:rgba(79,166,232,.12); color:var(--info); border-radius:4px; padding:1px 6px; font-size:10px; margin-right:6px;}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Webhook Tester","url":"https://modoohub.com/webhook-tester-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Analyze webhook payloads and verify HMAC signatures for GitHub, Stripe, Slack and other webhook providers."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What is a webhook?","acceptedAnswer":{"@type":"Answer","text":"A notification mechanism that sends an HTTP POST request to a specified URL when an event occurs — e.g., GitHub push, Stripe payment, etc."}},{"@type":"Question","name":"Why verify the signature?","acceptedAnswer":{"@type":"Answer","text":"A webhook endpoint is a public URL anyone can send requests to, so the sender can't be trusted implicitly. Verifying an HMAC signature built with a secret pre-shared with the sending service confirms the request really came from GitHub, Stripe, etc."}},{"@type":"Question","name":"What is the GitHub webhook signature format?","acceptedAnswer":{"@type":"Answer","text":"Provided in the X-Hub-Signature-256 header as sha256=HEX. The HMAC target is the entire raw request body."}},{"@type":"Question","name":"How does Stripe's webhook signature differ from GitHub's?","acceptedAnswer":{"@type":"Answer","text":"The Stripe-Signature header is a comma-separated list like t=timestamp,v1=HEX,v0=HEX (legacy compatibility). The key difference from GitHub is that the HMAC target isn't the body alone — it's the string \"{timestamp}.{body}\". That timestamp binding is also what lets Stripe detect replay attacks using stale requests."}},{"@type":"Question","name":"Exactly how does the signature verification logic work?","acceptedAnswer":{"@type":"Answer","text":"Your secret key is imported as an HMAC-SHA256 key, used to sign the raw body (or timestamp.body for Stripe format), converted to a hex string, then compared against the signature you entered — first by length, then by XOR-accumulating every character. This is safer against timing side-channels than a plain === string comparison."}},{"@type":"Question","name":"Why must I paste the exact raw body?","acceptedAnswer":{"@type":"Answer","text":"HMAC operates byte-for-byte, so a single extra space, a different newline, or reordered keys produces a completely different hash. If you paste a value your server re-serialized with JSON.parse + stringify, or a pretty-printed version, the signature will never match even though the content looks identical. You must paste the exact original bytes the sender transmitted."}},{"@type":"Question","name":"Is my secret key sent to a server?","acceptedAnswer":{"@type":"Answer","text":"No. All HMAC computation runs through the browser-native Web Crypto API (crypto.subtle) — the secret, body, and signature never leave your device over the network."}},{"@type":"Question","name":"How do I test real-time webhook reception?","acceptedAnswer":{"@type":"Answer","text":"This tool analyzes payloads after the fact. To have an external service actually deliver webhooks to your local dev server, use a tunneling tool like ngrok to expose it at a public URL, then register that URL in GitHub/Stripe's webhook settings."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/webhook-tester-en.html">
+<meta property="og:title" content="Webhook Tester - Analyze &amp; Verify Webhook Payloads | MODOO HUB">
+<meta property="og:description" content="Analyze webhook payload structure and test signature verification. Analyzes GitHub, Stripe and Slack webhook formats.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Webhook Tester - Analyze &amp; Verify Webhook Payloads | MODOO HUB">
+<meta name="twitter:description" content="Analyze webhook payload structure and test signature verification. Analyzes GitHub, Stripe and Slack webhook formats.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='webhook-tester.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools" aria-current="page">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Dev · Instrument">Dev · Instrument</div>
+  <h1>Webhook <span id="h1b">Tester</span></h1>
+  <p class="subtitle" id="subEl">Analyze webhook payloads and verify signatures</p>
+  <div class="rbtn-row" role="group" aria-label="Options">
+    <button class="rbtn on" id="tab1" onclick="switchTab(1)" aria-pressed="true">Payload Analysis</button>
+    <button class="rbtn" id="tab2" onclick="switchTab(2)" aria-pressed="false">Signature Verify</button>
+  </div>
+
+  <div id="section1">
+    <div class="card">
+      <label class="section-label" id="labelPayload" for="payload">Webhook Payload (JSON)</label><textarea id="payload" placeholder="{&quot;action&quot;:&quot;push&quot;,&quot;repository&quot;:{&quot;name&quot;:&quot;my-repo&quot;},&quot;commits&quot;:[{&quot;id&quot;:&quot;abc123&quot;,&quot;message&quot;:&quot;fix: bug&quot;,&quot;author&quot;:{&quot;name&quot;:&quot;Alice&quot;}}]}" oninput="analyzePayload()" style="min-height:160px; margin-bottom:12px;"></textarea>
+      <div class="toolbar">
+        <button class="btn" onclick="loadGithubExample()" id="btnGH">GitHub Example</button>
+        <button class="btn" onclick="loadStripeExample()" id="btnStripe">Stripe Example</button>
+        <button class="btn" onclick="clearPayload()" id="btnClear">Clear</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-label" id="labelAnalysis">Analysis</div>
+      <div class="tester-result" id="analysisBox"></div>
+    </div>
+  </div>
+
+  <div id="section2" style="display:none">
+    <div class="card">
+      <label class="section-label" id="labelSecret" for="secret">Secret Key</label><input type="password" id="secret" placeholder="webhook-secret-key" oninput="verifySignature()" style="margin-bottom:12px;">
+      <label class="section-label" id="labelSig" for="signature">Received Signature (X-Hub-Signature-256 etc.)</label><input type="text" id="signature" placeholder="sha256=abc123..." oninput="verifySignature()" style="margin-bottom:12px;">
+      <label class="section-label" id="labelBody" for="rawBody">Request Body (raw)</label><textarea id="rawBody" placeholder="{&quot;action&quot;:&quot;push&quot;}" oninput="verifySignature()" style="min-height:100px;"></textarea>
+    </div>
+    <div class="card">
+      <div class="section-label" id="labelVerifyResult">Verify Result</div>
+      <div class="tester-result" id="verifyBox"></div>
+    </div>
+  </div>
+  <div class="seo" id="seoDiv"><p style="font-size:13px;margin-bottom:16px;"><a href="guides/webhook-signature-timing-attack-constant-time-en.html" style="color:var(--cyan);">📖 Webhook Signature Timing Attack Defense Guide →</a></p><h2>Webhook Tester</h2><p>The Payload Analysis tab parses pasted JSON and lists top-level keys with each value's type (string/number/array length, etc.), highlighting common event-identifying fields like action or event separately. The Signature Verify tab uses the Web Crypto API's HMAC-SHA256 to re-hash the secret key + raw body and compares it against the signature you enter. It auto-detects two formats — GitHub-style (<code>sha256=HEX</code>) and Stripe-style (<code>t=timestamp,v1=HEX</code>). Stripe's scheme differs in a key way: it doesn't hash the body alone, it hashes the string <strong>"timestamp.body"</strong>, so when you paste a Stripe-Signature header value, the tool reads the t value and prepends it to the body before recomputing. The comparison itself returns false immediately on a length mismatch, and otherwise XORs every character pair so any single mismatch leaves a non-zero diff — reducing the timing-attack surface that a naive === string comparison (where response time can correlate with how many leading characters match) would expose.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>What is a webhook?</summary><p>A notification mechanism that sends an HTTP POST request to a specified URL when an event occurs — e.g., GitHub push, Stripe payment, etc.</p></details>
+<details class="faq-item"><summary>Why verify the signature?</summary><p>A webhook endpoint is a public URL anyone can send requests to, so the sender can't be trusted implicitly. Verifying an HMAC signature built with a secret pre-shared with the sending service confirms the request really came from GitHub, Stripe, etc.</p></details>
+<details class="faq-item"><summary>What is the GitHub webhook signature format?</summary><p>Provided in the X-Hub-Signature-256 header as sha256=HEX. The HMAC target is the entire raw request body.</p></details>
+<details class="faq-item"><summary>How does Stripe's webhook signature differ from GitHub's?</summary><p>The Stripe-Signature header is a comma-separated list like t=timestamp,v1=HEX,v0=HEX (legacy compatibility). The key difference from GitHub is that the HMAC target isn't the body alone — it's the string "{timestamp}.{body}". That timestamp binding is also what lets Stripe detect replay attacks using stale requests.</p></details>
+<details class="faq-item"><summary>Exactly how does the signature verification logic work?</summary><p>Your secret key is imported as an HMAC-SHA256 key, used to sign the raw body (or timestamp.body for Stripe format), converted to a hex string, then compared against the signature you entered — first by length, then by XOR-accumulating every character. This is safer against timing side-channels than a plain === string comparison.</p></details>
+<details class="faq-item"><summary>Why must I paste the exact raw body?</summary><p>HMAC operates byte-for-byte, so a single extra space, a different newline, or reordered keys produces a completely different hash. If you paste a value your server re-serialized with JSON.parse + stringify, or a pretty-printed version, the signature will never match even though the content looks identical. You must paste the exact original bytes the sender transmitted.</p></details>
+<details class="faq-item"><summary>Is my secret key sent to a server?</summary><p>No. All HMAC computation runs through the browser-native Web Crypto API (crypto.subtle) — the secret, body, and signature never leave your device over the network.</p></details>
+<details class="faq-item"><summary>How do I test real-time webhook reception?</summary><p>This tool analyzes payloads after the fact. To have an external service actually deliver webhooks to your local dev server, use a tunneling tool like ngrok to expose it at a public URL, then register that URL in GitHub/Stripe's webhook settings.</p></details></div>
+</main>
+<script>
+const _i18n={
+  ko:{pageTitle:'Webhook 테스터 - Webhook 요청 수신·검사 | MODOO HUB',h1b:'테스터',sub:'Webhook 페이로드 분석 및 서명 검증',backLink:'← 모두의 툴',langBtn:'🌐 EN',tab1:'페이로드 분석',tab2:'서명 검증',labelPayload:'Webhook 페이로드 (JSON)',labelAnalysis:'분석 결과',labelSecret:'시크릿 키',labelSig:'수신 서명 (X-Hub-Signature-256 등)',labelBody:'요청 바디 (raw)',labelVerifyResult:'검증 결과',btnGH:'GitHub 예시',btnStripe:'Stripe 예시',btnClear:'초기화',sigOk:'✓ 서명 일치 — 페이로드 무결성 확인됨',sigFail:'✗ 서명 불일치 — 페이로드 위변조 또는 잘못된 시크릿',sigComputed:'계산된 서명:',sigReceived:'수신된 서명:',
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/webhook-signature-timing-attack-constant-time.html" style="color:var(--cyan);">📖 웹훅 서명 검증 타이밍 공격 방어 가이드 보기</a></p><h2>Webhook 테스터란?</h2><p>페이로드 분석 탭은 붙여넣은 JSON을 파싱해 최상위 키 목록과 각 값의 타입(문자열/숫자/배열 길이 등)을 나열하고, action이나 event 같은 흔한 이벤트 식별 필드가 있으면 별도로 강조합니다. 서명 검증 탭은 Web Crypto API의 HMAC-SHA256으로 시크릿 키 + 원시 바디를 해시해 서명을 재계산한 뒤 입력한 수신 서명과 비교합니다. GitHub류(<code>sha256=HEX</code>)와 Stripe류(<code>t=타임스탬프,v1=HEX</code>) 두 형식을 자동 인식하는데, 특히 Stripe는 바디만 해시하는 게 아니라 <strong>"타임스탬프.바디"</strong> 문자열을 해시하도록 서명 스킴이 다르므로, 이 도구도 Stripe-Signature 헤더값을 넣으면 t 값을 읽어 body 앞에 이어붙인 뒤 재계산합니다. 비교는 문자열 길이가 다르면 즉시 false를 반환하고, 길이가 같으면 모든 문자를 XOR로 훑어 하나라도 다르면 diff가 0이 아니게 만드는 방식으로 처리해, 일치하는 접두사 길이에 비례해 응답 시간이 달라지는(===로 바로 비교할 때 발생할 수 있는) 타이밍 공격 여지를 줄입니다.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>Webhook이란?</summary><p>이벤트 발생 시 지정된 URL로 HTTP POST 요청을 전송하는 알림 메커니즘입니다. GitHub push, Stripe 결제 완료 등 외부 서비스의 이벤트를 실시간으로 수신할 때 사용합니다.</p></details>
+<details class="faq-item"><summary>서명 검증이 필요한 이유는?</summary><p>Webhook은 인터넷에 공개된 엔드포인트로 누구나 요청을 보낼 수 있어 발신자를 신뢰할 수 없습니다. 발신 서비스와 사전에 공유한 시크릿 키로 만든 HMAC 서명을 검증해야 진짜 GitHub/Stripe가 보낸 요청인지 확인할 수 있습니다.</p></details>
+<details class="faq-item"><summary>GitHub Webhook 서명 형식은?</summary><p>X-Hub-Signature-256 헤더에 sha256=HEX 형식으로 제공됩니다. HMAC 대상은 요청 원시 바디 전체입니다.</p></details>
+<details class="faq-item"><summary>Stripe Webhook 서명은 GitHub와 어떻게 다른가요?</summary><p>Stripe-Signature 헤더는 t=타임스탬프,v1=HEX,v0=HEX(구버전 호환용) 형태의 콤마 구분 목록입니다. HMAC 대상이 바디 자체가 아니라 "{타임스탬프}.{바디}" 문자열이라는 점이 GitHub와 다른 핵심 차이이며, 이 타임스탬프 결합 방식 덕분에 오래된 요청을 재전송하는 리플레이 공격도 감지할 수 있습니다.</p></details>
+<details class="faq-item"><summary>서명 검증 로직은 구체적으로 어떻게 동작하나요?</summary><p>입력한 시크릿 키를 HMAC-SHA256 키로 가져와 원시 바디(Stripe 형식이면 타임스탬프.바디)를 서명한 뒤 16진수 문자열로 변환하고, 입력된 수신 서명과 길이 우선 비교 후 전체 문자를 XOR 누적하는 방식으로 대조합니다. 단순 문자열 === 비교보다 타이밍 사이드채널에 안전한 방식입니다.</p></details>
+<details class="faq-item"><summary>원시 바디(raw body)를 그대로 입력해야 하는 이유는?</summary><p>HMAC은 바이트 단위로 계산되므로 공백 하나, 줄바꿈 하나, 키 순서 하나만 달라져도 완전히 다른 해시가 나옵니다. 웹훅 수신 서버에서 JSON.parse 후 다시 stringify한 값이나 보기 좋게 들여쓰기한 값을 붙여넣으면, 내용이 같아 보여도 서명이 절대 일치하지 않습니다. 반드시 발신자가 실제로 보낸 원본 바이트 그대로를 붙여넣어야 합니다.</p></details>
+<details class="faq-item"><summary>시크릿 키는 서버로 전송되나요?</summary><p>아니요. HMAC 계산은 브라우저 내장 Web Crypto API(crypto.subtle)로만 수행되며, 시크릿 키·바디·서명 모두 네트워크로 전송되지 않습니다.</p></details>
+<details class="faq-item"><summary>실시간 Webhook 수신 테스트는 어떻게 하나요?</summary><p>이 도구는 이미 받은 페이로드를 사후 분석하는 용도입니다. 실제로 외부 서비스가 로컬 개발 서버로 웹훅을 보내게 하려면 ngrok 같은 터널링 도구로 로컬 서버를 공개 URL로 노출한 뒤, 그 URL을 GitHub/Stripe 등의 Webhook 설정에 등록해야 합니다.</p></details>`
+  },
+  en:{pageTitle:'Webhook Tester - Analyze & Verify Webhook Payloads | MODOO HUB',h1b:'Tester',sub:'Analyze webhook payloads and verify signatures',backLink:'← All Tools',langBtn:'🌐 한국어',tab1:'Payload Analysis',tab2:'Signature Verify',labelPayload:'Webhook Payload (JSON)',labelAnalysis:'Analysis',labelSecret:'Secret Key',labelSig:'Received Signature (X-Hub-Signature-256 etc.)',labelBody:'Request Body (raw)',labelVerifyResult:'Verify Result',btnGH:'GitHub Example',btnStripe:'Stripe Example',btnClear:'Clear',sigOk:'✓ Signature VALID — payload integrity confirmed',sigFail:'✗ Signature INVALID — payload tampered or wrong secret',sigComputed:'Computed signature:',sigReceived:'Received signature:',
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/webhook-signature-timing-attack-constant-time-en.html" style="color:var(--cyan);">📖 Webhook Signature Timing Attack Defense Guide →</a></p><h2>Webhook Tester</h2><p>The Payload Analysis tab parses pasted JSON and lists top-level keys with each value's type (string/number/array length, etc.), highlighting common event-identifying fields like action or event separately. The Signature Verify tab uses the Web Crypto API's HMAC-SHA256 to re-hash the secret key + raw body and compares it against the signature you enter. It auto-detects two formats — GitHub-style (<code>sha256=HEX</code>) and Stripe-style (<code>t=timestamp,v1=HEX</code>). Stripe's scheme differs in a key way: it doesn't hash the body alone, it hashes the string <strong>"timestamp.body"</strong>, so when you paste a Stripe-Signature header value, the tool reads the t value and prepends it to the body before recomputing. The comparison itself returns false immediately on a length mismatch, and otherwise XORs every character pair so any single mismatch leaves a non-zero diff — reducing the timing-attack surface that a naive === string comparison (where response time can correlate with how many leading characters match) would expose.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>What is a webhook?</summary><p>A notification mechanism that sends an HTTP POST request to a specified URL when an event occurs — e.g., GitHub push, Stripe payment, etc.</p></details>
+<details class="faq-item"><summary>Why verify the signature?</summary><p>A webhook endpoint is a public URL anyone can send requests to, so the sender can't be trusted implicitly. Verifying an HMAC signature built with a secret pre-shared with the sending service confirms the request really came from GitHub, Stripe, etc.</p></details>
+<details class="faq-item"><summary>What is the GitHub webhook signature format?</summary><p>Provided in the X-Hub-Signature-256 header as sha256=HEX. The HMAC target is the entire raw request body.</p></details>
+<details class="faq-item"><summary>How does Stripe's webhook signature differ from GitHub's?</summary><p>The Stripe-Signature header is a comma-separated list like t=timestamp,v1=HEX,v0=HEX (legacy compatibility). The key difference from GitHub is that the HMAC target isn't the body alone — it's the string "{timestamp}.{body}". That timestamp binding is also what lets Stripe detect replay attacks using stale requests.</p></details>
+<details class="faq-item"><summary>Exactly how does the signature verification logic work?</summary><p>Your secret key is imported as an HMAC-SHA256 key, used to sign the raw body (or timestamp.body for Stripe format), converted to a hex string, then compared against the signature you entered — first by length, then by XOR-accumulating every character. This is safer against timing side-channels than a plain === string comparison.</p></details>
+<details class="faq-item"><summary>Why must I paste the exact raw body?</summary><p>HMAC operates byte-for-byte, so a single extra space, a different newline, or reordered keys produces a completely different hash. If you paste a value your server re-serialized with JSON.parse + stringify, or a pretty-printed version, the signature will never match even though the content looks identical. You must paste the exact original bytes the sender transmitted.</p></details>
+<details class="faq-item"><summary>Is my secret key sent to a server?</summary><p>No. All HMAC computation runs through the browser-native Web Crypto API (crypto.subtle) — the secret, body, and signature never leave your device over the network.</p></details>
+<details class="faq-item"><summary>How do I test real-time webhook reception?</summary><p>This tool analyzes payloads after the fact. To have an external service actually deliver webhooks to your local dev server, use a tunneling tool like ngrok to expose it at a public URL, then register that URL in GitHub/Stripe's webhook settings.</p></details>`
+  },
+};
+const LANGS=['ko','en'];
+let _lang='ko';
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
+function cycleLang(){const idx=LANGS.indexOf(_lang);_lang=LANGS[(idx+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+function applyLang(){const t=_i18n[_lang];document.documentElement.lang=_lang;document.title=t.pageTitle;
+  document.getElementById('h1b').textContent=t.h1b;document.getElementById('subEl').textContent=t.sub;
+  document.getElementById('backLink').textContent=t.backLink;document.getElementById('langBtn').textContent=t.langBtn;
+  document.getElementById('tab1').textContent=t.tab1;document.getElementById('tab2').textContent=t.tab2;
+  document.getElementById('labelPayload').textContent=t.labelPayload;document.getElementById('labelAnalysis').textContent=t.labelAnalysis;
+  document.getElementById('labelSecret').textContent=t.labelSecret;document.getElementById('labelSig').textContent=t.labelSig;
+  document.getElementById('labelBody').textContent=t.labelBody;document.getElementById('labelVerifyResult').textContent=t.labelVerifyResult;
+  document.getElementById('btnGH').textContent=t.btnGH;document.getElementById('btnStripe').textContent=t.btnStripe;
+  document.getElementById('btnClear').textContent=t.btnClear;document.getElementById('seoDiv').innerHTML=t.seoHtml;
+}
+function switchTab(n){
+  document.getElementById('section1').style.display=n===1?'':'none';
+  document.getElementById('section2').style.display=n===2?'':'none';
+  document.getElementById('tab1').className='rbtn'+(n===1?' on':'');
+  document.getElementById('tab2').className='rbtn'+(n===2?' on':'');
+}
+function analyzePayload(){
+  const raw=document.getElementById('payload').value.trim();const box=document.getElementById('analysisBox');
+  if(!raw){box.innerHTML='';return;}
+  try{
+    const obj=JSON.parse(raw);
+    const keys=Object.keys(obj);
+    let html=`<span class="info">JSON valid — ${keys.length} top-level keys</span>\n\n`;
+    keys.forEach(k=>{
+      const v=obj[k];const t=Array.isArray(v)?'array['+v.length+']':typeof v;
+      html+=`<span class="key-badge">${k}</span><span style="color:var(--text-dim)">${t}</span>\n`;
+    });
+    if(obj.action)html+=`\n<span style="color:var(--cyan)">action: ${obj.action}</span>`;
+    if(obj.event)html+=`\n<span style="color:var(--cyan)">event: ${obj.event}</span>`;
+    box.innerHTML=html;
+  }catch(e){box.innerHTML=`<span class="err">JSON parse error: ${e.message}</span>`;}
+}
+function loadGithubExample(){
+  document.getElementById('payload').value=JSON.stringify({"action":"push","ref":"refs/heads/main","repository":{"name":"my-repo","full_name":"alice/my-repo","private":false},"pusher":{"name":"alice","email":"alice@example.com"},"commits":[{"id":"abc123","message":"fix: resolve auth bug","author":{"name":"Alice"}}],"head_commit":{"id":"abc123","message":"fix: resolve auth bug"}},null,2);analyzePayload();
+}
+function loadStripeExample(){
+  document.getElementById('payload').value=JSON.stringify({"id":"evt_test_1234","object":"event","type":"payment_intent.succeeded","data":{"object":{"id":"pi_test_1234","object":"payment_intent","amount":2000,"currency":"usd","status":"succeeded"}},"created":1718000000},null,2);analyzePayload();
+}
+function clearPayload(){document.getElementById('payload').value='';document.getElementById('analysisBox').innerHTML='';}
+function timingSafeEqualStr(a,b){
+  if(a.length!==b.length)return false;
+  let diff=0;
+  for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);
+  return diff===0;
+}
+async function hmacHex(secret,payload){
+  const enc=new TextEncoder();
+  const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const mac=await crypto.subtle.sign('HMAC',key,enc.encode(payload));
+  return Array.from(new Uint8Array(mac)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function verifySignature(){
+  const t=_i18n[_lang];
+  const secret=document.getElementById('secret').value;
+  const sig=document.getElementById('signature').value.trim();
+  const body=document.getElementById('rawBody').value;
+  const box=document.getElementById('verifyBox');
+  if(!secret||!sig||!body){box.innerHTML='';return;}
+  try{
+    const stripeMatch=sig.match(/t=(\d+),v1=([0-9a-f]+)/i);
+    if(stripeMatch){
+      const[,ts,v1]=stripeMatch;
+      const hex=await hmacHex(secret,ts+'.'+body);
+      const match=timingSafeEqualStr(hex.toLowerCase(),v1.toLowerCase());
+      box.innerHTML=match?`<span class="ok">${t.sigOk}</span>\n${t.sigComputed} v1=${hex}`:`<span class="err">${t.sigFail}</span>\n${t.sigComputed} v1=${hex}\n${t.sigReceived} ${sig}`;
+      return;
+    }
+    const hex=await hmacHex(secret,body);
+    const computed='sha256='+hex;
+    const match=timingSafeEqualStr(sig,computed)||timingSafeEqualStr(sig.toLowerCase(),hex.toLowerCase());
+    box.innerHTML=match?`<span class="ok">${t.sigOk}</span>\n${t.sigComputed} ${computed}`:`<span class="err">${t.sigFail}</span>\n${t.sigComputed} ${computed}\n${t.sigReceived} ${sig}`;
+  }catch(e){box.innerHTML=`<span class="err">Error: ${e.message}</span>`;}
+}
+_lang=detectLang();applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

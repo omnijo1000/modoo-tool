@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Split Calculator - Split Bills &amp; Expense Sharing</title>
+<meta name="description" content="Bill splitting calculator. Enter the total amount and number of people to instantly calculate each person's share. Also supports per-item calculation, unequal splits and rounding of change.">
+<meta name="keywords" content="더치페이 계산기, 1/n 계산기, 회식비 정산, 영수증 나누기, 밥값 계산기, 더치페이 앱">
+<link rel="canonical" href="https://modoohub.com/split-calculator-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/split-calculator.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/split-calculator-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/split-calculator.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/split-calculator-en.html">
+<meta property="og:title" content="Split Calculator - Split Bills &amp; Expense Sharing">
+<meta property="og:description" content="Bill splitting calculator. Enter the total amount and number of people to instantly calculate each person's share. Also supports per-item calculation, unequal splits and rounding of change.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Split Calculator - Split Bills &amp; Expense Sharing">
+<meta name="twitter:description" content="Bill splitting calculator. Enter the total amount and number of people to instantly calculate each person's share. Also supports per-item calculation, unequal splits and rounding of change.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+.pane{display:none;}
+.pane.active{display:block;}
+.people-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.ppl-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--glass-border);background:rgba(255,255,255,0.03);color:var(--text);font-size:20px;cursor:pointer;flex-shrink:0;transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s,opacity .15s;}
+.ppl-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+.ppl-count{font-size:28px;font-weight:900;font-family:var(--mono);flex:1;text-align:center;background:linear-gradient(135deg,var(--violet),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.ppl-label{font-size:13px;color:var(--text-muted);}
+.result-hero{background:rgba(139,124,250,0.08);border:1px solid rgba(139,124,250,0.35);border-radius:14px;padding:24px;text-align:center;margin-bottom:16px;}
+.rh-label{font-size:12px;color:var(--text-muted);margin-bottom:8px;}
+.rh-val{font-size:44px;font-weight:900;font-family:var(--mono);background:linear-gradient(135deg,var(--violet),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.rh-sub{font-size:13px;color:var(--text-muted);margin-top:6px;}
+.share-grid{display:grid;gap:8px;margin-bottom:16px;}
+.share-row{background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;}
+.share-name{font-size:14px;}
+.item-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.item-row input{background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;font-family:var(--mono);outline:none;margin-bottom:0;}
+.item-row input:focus{border-color:var(--cyan);}
+.item-row .item-name{flex:2;}
+.item-row .item-price{flex:1;}
+.item-row .item-qty{width:60px;}
+.remove-btn{background:none;border:1px solid var(--glass-border);color:var(--text-dim);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;flex-shrink:0;}
+.remove-btn:hover{border-color:var(--danger);color:var(--danger);}
+.add-item-btn{width:100%;background:none;border:1px dashed var(--glass-border);color:var(--text-dim);border-radius:10px;padding:10px;cursor:pointer;font-size:13px;font-family:var(--sans);margin-bottom:16px;}
+.add-item-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+.item-total{font-size:14px;color:var(--text-muted);text-align:right;margin-bottom:16px;font-family:var(--mono);}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Split Calculator - Split Bills & Expense Sharing","url":"https://modoohub.com/split-calculator-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Bill splitting calculator. Enter the total amount and number of people to instantly calculate each person's share. Also supports per-item calculation, unequal splits and rounding of change."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"How do I handle leftover change after rounding?","acceptedAnswer":{"@type":"Answer","text":"This calculator offers a round-up option (to the nearest 100 KRW). For example, if each person owes 37,500 KRW, you can collect 37,600 KRW and use the remainder as shared funds or reduce one person's share."}},{"@type":"Question","name":"Can I split unequal amounts between people?","acceptedAnswer":{"@type":"Answer","text":"Yes — use the custom split mode to enter each person's individual amount. The calculator totals everything and shows what each person owes. This is useful when someone didn't drink or left early."}},{"@type":"Question","name":"Can I use this to send payment requests directly?","acceptedAnswer":{"@type":"Answer","text":"This calculator handles the math only — it does not send money directly. After calculating, use a payment app (Venmo, PayPal, Cash App, Kakao Pay, etc.) to request payment from each person."}},{"@type":"Question","name":"When should I use item-based vs. equal splitting?","acceptedAnswer":{"@type":"Answer","text":"Equal splitting works best for simple meals with similar costs. Use item-based splitting when people ordered very different items or some participants only attended part of the event, so costs are more fairly distributed."}},{"@type":"Question","name":"Can I save or share the calculation result?","acceptedAnswer":{"@type":"Answer","text":"There is no built-in save feature. Take a screenshot or copy the result text and share it in a group chat. All calculations run locally in your browser — no data is stored or sent to a server."}},{"@type":"Question","name":"How can I split fairly when people ordered different amounts?","acceptedAnswer":{"@type":"Answer","text":"For precise splitting, enter each individual order amount. The calculator proportionally allocates shared costs like tax and service fees based on each subtotal, ensuring a fair result."}},{"@type":"Question","name":"What if some people left early and already paid their portion?","acceptedAnswer":{"@type":"Answer","text":"First calculate and confirm the share for those who left. Then divide the remaining total among those still present. Alternatively, compute the full bill per person and subtract any amounts already collected."}},{"@type":"Question","name":"Are tax and service fees also split proportionally?","acceptedAnswer":{"@type":"Answer","text":"Yes — tax and service fees are distributed in proportion to each food subtotal. Those who ordered more pay more in shared fees. This calculator allocates all charges fairly according to each subtotal."}},{"@type":"Question","name":"What if the group size changes mid-event?","acceptedAnswer":{"@type":"Answer","text":"Split the total by time window: four people for the first hour, six for the second means the first hour is shared by four and the second by six. The quick alternative is to settle the early leavers first, then divide the rest among who stayed."}},{"@type":"Question","name":"Can I save the result?","acceptedAnswer":{"@type":"Answer","text":"Nothing is stored on a server and a refresh clears the inputs. Copy the breakdown into the group chat or take a screenshot."}}]}</script>
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link">← Home</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='split-calculator.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav can-scroll-right" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators" aria-current="page">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Finance · Instrument">Finance · Instrument</div>
+  <h1>Split <span>Calculator</span></h1>
+  <p class="subtitle">Split bills equally or by item. Perfect for dining, travel and group expenses.</p>
+
+  <div class="rbtn-row" role="group" aria-label="Options">
+    <button class="rbtn on" onclick="switchTab('simple',this)" data-i18n="tabSimple" aria-pressed="true">Equal Split</button>
+    <button class="rbtn" onclick="switchTab('items',this)" data-i18n="tabItems" aria-pressed="false">By Item</button>
+    <button class="rbtn" onclick="switchTab('custom',this)" data-i18n="tabCustom" aria-pressed="false">Custom Amounts</button>
+  </div>
+
+  <!-- 간단 분할 -->
+  <div class="pane active" id="pane-simple">
+    <div class="card">
+      <label class="field-label" for="sTotal" data-i18n="lblTotal">Total amount</label>
+      <div class="input-wrap"><input type="number" id="sTotal" value="150000" step="1000" inputmode="numeric"><span class="unit" data-i18n="unitWon"></span></div>
+      <div class="field-label" data-i18n="lblPeople">People</div>
+      <div class="people-row">
+        <button class="ppl-btn" onclick="changePpl(-1,'s')">−</button>
+        <div class="ppl-count" id="sPplCount">4</div>
+        <button class="ppl-btn" onclick="changePpl(1,'s')">+</button>
+        <div class="ppl-label" data-i18n="unitPerson">ppl</div>
+      </div>
+      <label class="opt-label" for="sRound">
+        <input type="checkbox" id="sRound" checked="">
+        <span data-i18n="roundLabel">Round up to nearest unit</span>
+      </label>
+      <button class="calc-btn" onclick="calcSimple()" data-i18n="calcBtn">Calculate</button>
+    </div>
+    <div id="simpleResult" data-a11y-live="" style="display:none">
+      <div class="result-hero">
+        <div class="rh-label" data-i18n="perPersonLabel">Per person</div>
+        <div class="rh-val" id="sPerPerson">-</div>
+        <div class="rh-sub" id="sSub">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 품목별 계산 -->
+  <div class="pane" id="pane-items">
+    <div class="card">
+      <div class="section-label" data-i18n="itemsTitle">Add items</div>
+      <div id="itemRows"></div>
+      <button class="add-item-btn" onclick="addItem()" data-i18n="addItemBtn">+ Add item</button>
+      <div class="item-total"><span data-i18n="totalLabel">Total</span>: <span id="itemSum">0</span></div>
+      <div class="field-label" data-i18n="lblPeople">People</div>
+      <div class="people-row">
+        <button class="ppl-btn" onclick="changePpl(-1,'i')">−</button>
+        <div class="ppl-count" id="iPplCount">4</div>
+        <button class="ppl-btn" onclick="changePpl(1,'i')">+</button>
+        <div class="ppl-label" data-i18n="unitPerson">ppl</div>
+      </div>
+      <button class="calc-btn" onclick="calcItems()" data-i18n="calcBtn">Calculate</button>
+    </div>
+    <div id="itemResult" data-a11y-live="" style="display:none">
+      <div class="result-hero">
+        <div class="rh-label" data-i18n="perPersonLabel">Per person</div>
+        <div class="rh-val" id="iPerPerson">-</div>
+        <div class="rh-sub" id="iSub">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 개별 금액 -->
+  <div class="pane" id="pane-custom">
+    <div class="card">
+      <div class="section-label" data-i18n="customTitle">Enter each amount</div>
+      <div id="customRows"></div>
+      <button class="add-item-btn" onclick="addCustom()" data-i18n="addPersonBtn">+ Add person</button>
+      <div class="item-total"><span data-i18n="totalLabel">Total</span>: <span id="customSum">0</span></div>
+      <button class="calc-btn" onclick="calcCustom()" data-i18n="settleBtn">Settle</button>
+    </div>
+    <div id="customResult" style="display:none">
+      <div class="card">
+        <div class="section-label" data-i18n="resultTitle">Result</div>
+        <div class="share-grid" id="customShareGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seo" data-i18n="seoHtml"><h2>How to Use the Bill Split Calculator</h2><p>Dutch pay means splitting shared expenses equally among all participants. Also known as "Going Dutch," it is widely used for dining, trips, and group events. This calculator supports both equal splitting and item-based splitting modes.</p><details class="faq-item"><summary>How do I handle leftover change after rounding?</summary><p>This calculator offers a round-up option (to the nearest 100 KRW). For example, if each person owes 37,500 KRW, you can collect 37,600 KRW and use the remainder as shared funds or reduce one person's share.</p></details><details class="faq-item"><summary>Can I split unequal amounts between people?</summary><p>Yes — use the custom split mode to enter each person's individual amount. The calculator totals everything and shows what each person owes. This is useful when someone didn't drink or left early.</p></details><details class="faq-item"><summary>Can I use this to send payment requests directly?</summary><p>This calculator handles the math only — it does not send money directly. After calculating, use a payment app (Venmo, PayPal, Cash App, Kakao Pay, etc.) to request payment from each person.</p></details><details class="faq-item"><summary>When should I use item-based vs. equal splitting?</summary><p>Equal splitting works best for simple meals with similar costs. Use item-based splitting when people ordered very different items or some participants only attended part of the event, so costs are more fairly distributed.</p></details><details class="faq-item"><summary>Can I save or share the calculation result?</summary><p>There is no built-in save feature. Take a screenshot or copy the result text and share it in a group chat. All calculations run locally in your browser — no data is stored or sent to a server.</p></details><details class="faq-item"><summary>How can I split fairly when people ordered different amounts?</summary><p>For precise splitting, enter each individual order amount. The calculator proportionally allocates shared costs like tax and service fees based on each subtotal, ensuring a fair result.</p></details><details class="faq-item"><summary>What if some people left early and already paid their portion?</summary><p>First calculate and confirm the share for those who left. Then divide the remaining total among those still present. Alternatively, compute the full bill per person and subtract any amounts already collected.</p></details><details class="faq-item"><summary>Are tax and service fees also split proportionally?</summary><p>Yes — tax and service fees are distributed in proportion to each food subtotal. Those who ordered more pay more in shared fees. This calculator allocates all charges fairly according to each subtotal.</p></details><h2>Where splitting a bill actually goes wrong</h2><p>Splitting is division, but real dinners involve tax, service charge, tips, late arrivals and people who did not drink. Amounts that do not divide evenly (6 people, 10,000) need rounding up to the nearest 100 or one person paying a bit more — and either way you must check that the <strong>sum still matches the total</strong>.</p><p>Abroad, tips of 15-20% complicate matters. In the US the tip is usually calculated on the pre-tax amount; in much of Europe service is included and extra tipping is optional. Korea and Japan have no tipping culture and no separate service charge.</p><ul class="seo-ul"><li><strong>Itemised split</strong> — enter what each person ordered and share tax and service proportionally. The fairest option when drinks dominate the bill.</li><li><strong>Time-weighted split</strong> — for two hours versus four, multiply hours by a per-person rate. Suits rentals such as a meeting room or a van.</li><li><strong>One payer, then settle</strong> — if one card paid, compute each share and collect by transfer.</li><li><strong>Rounding direction</strong> — rounding up leaves a small surplus, rounding down leaves a shortfall. Pass the surplus to the next outing or to whoever paid.</li></ul><details class="faq-item"><summary>What if the group size changes mid-event?</summary><p>Split the total by time window: four people for the first hour, six for the second means the first hour is shared by four and the second by six. The quick alternative is to settle the early leavers first, then divide the rest among who stayed.</p></details><details class="faq-item"><summary>Can I save the result?</summary><p>Nothing is stored on a server and a refresh clears the inputs. Copy the breakdown into the group chat or take a screenshot.</p></details></div>
+  <footer>© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+</main>
+<script>
+let sPpl=4, iPpl=4;
+let itemCount=0, customCount=0;
+
+function switchTab(id,btn){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.rbtn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pane-'+id).classList.add('active');
+  btn.classList.add('on');
+}
+function changePpl(d,type){
+  if(type==='s'){sPpl=Math.max(1,sPpl+d);document.getElementById('sPplCount').textContent=sPpl;}
+  else{iPpl=Math.max(1,iPpl+d);document.getElementById('iPplCount').textContent=iPpl;}
+}
+function fmt(n){
+  const t=(typeof _i18n!=='undefined'&&_i18n[_lang])?_i18n[_lang]:_i18n.ko;
+  const locale=t.lang==='en'?'en-US':'ko-KR';
+  return Math.round(n).toLocaleString(locale)+(t.unitWon||'');
+}
+
+function calcSimple(){
+  const t=_i18n[_lang];
+  const total=parseFloat(document.getElementById('sTotal').value)||0;
+  const round=document.getElementById('sRound').checked;
+  let per=total/sPpl;
+  if(round) per=Math.ceil(per/100)*100;
+  document.getElementById('sPerPerson').textContent=fmt(per);
+  document.getElementById('sSub').textContent=t.subFormat(fmt(total),sPpl,fmt(per));
+  document.getElementById('simpleResult').style.display='block';
+}
+
+function addItem(){
+  itemCount++;
+  const t=_i18n[_lang];
+  const div=document.createElement('div');
+  div.className='item-row';
+  div.id='ir'+itemCount;
+  div.innerHTML=`<input class="item-name" type="text" placeholder="${t.phMenu}" value="">
+    <input class="item-price" type="number" placeholder="${t.phPrice}" value="" min="0" oninput="updateItemSum()">
+    <input class="item-qty" type="number" placeholder="${t.phQty}" value="1" min="1" oninput="updateItemSum()">
+    <button class="remove-btn" onclick="this.parentElement.remove();updateItemSum()">×</button>`;
+  document.getElementById('itemRows').appendChild(div);
+  updateItemSum();
+}
+function updateItemSum(){
+  let s=0;
+  document.querySelectorAll('#itemRows .item-row').forEach(r=>{
+    const price=parseFloat(r.querySelector('.item-price').value)||0;
+    const qty=parseInt(r.querySelector('.item-qty').value)||1;
+    s+=price*qty;
+  });
+  document.getElementById('itemSum').textContent=fmt(s);
+}
+function calcItems(){
+  const t=_i18n[_lang];
+  let s=0;
+  document.querySelectorAll('#itemRows .item-row').forEach(r=>{
+    const price=parseFloat(r.querySelector('.item-price').value)||0;
+    const qty=parseInt(r.querySelector('.item-qty').value)||1;
+    s+=price*qty;
+  });
+  const per=Math.ceil(s/iPpl/100)*100;
+  document.getElementById('iPerPerson').textContent=fmt(per);
+  document.getElementById('iSub').textContent=t.subFormat(fmt(s),iPpl,fmt(per));
+  document.getElementById('itemResult').style.display='block';
+}
+
+function addCustom(){
+  customCount++;
+  const t=_i18n[_lang];
+  const div=document.createElement('div');
+  div.className='item-row';
+  div.id='cr'+customCount;
+  div.innerHTML=`<input class="item-name" type="text" placeholder="${t.phName}" value="${t.personPrefix}${customCount}">
+    <input class="item-price" type="number" placeholder="${t.phAmount}" value="" min="0" oninput="updateCustomSum()">
+    <button class="remove-btn" onclick="this.parentElement.remove();updateCustomSum()">×</button>`;
+  document.getElementById('customRows').appendChild(div);
+  updateCustomSum();
+}
+function updateCustomSum(){
+  let s=0;
+  document.querySelectorAll('#customRows .item-row').forEach(r=>{
+    s+=parseFloat(r.querySelector('.item-price').value)||0;
+  });
+  document.getElementById('customSum').textContent=fmt(s);
+}
+function calcCustom(){
+  const t=_i18n[_lang];
+  const rows=[];
+  document.querySelectorAll('#customRows .item-row').forEach(r=>{
+    const name=r.querySelector('.item-name').value||t.personPrefix;
+    const amt=parseFloat(r.querySelector('.item-price').value)||0;
+    rows.push({name,amt});
+  });
+  if(rows.length===0) return;
+  const total=rows.reduce((a,r)=>a+r.amt,0);
+  const avg=total/rows.length;
+  const grid=document.getElementById('customShareGrid');
+  grid.innerHTML=rows.map(r=>{
+    const diff=r.amt-avg;
+    const action=diff>0?`<span style="color:var(--good)">+${fmt(diff)} ${t.receiveLabel}</span>`:diff<0?`<span style="color:var(--danger)">${fmt(Math.abs(diff))} ${t.payLabel}</span>`:`<span style="color:var(--text-dim)">${t.evenLabel}</span>`;
+    return `<div class="share-row">
+      <div><div class="share-name">${r.name}</div><div style="font-size:12px;color:var(--text-dim);">${t.paidLabel} ${fmt(r.amt)}</div></div>
+      <div>${action}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('customResult').style.display='block';
+}
+
+</script>
+
+<script>
+/* ===== i18n multilingual ===== */
+const _i18n = {
+  ko: {phName:'이름',phAmount:'금액', lang:'ko', title:'더치페이 계산기 - 인원별 금액 분할 | 영수증 정산', h1:'더치페이 <span>계산기</span>', sub:'총액 균등분할부터 품목별 계산까지. 회식·여행·모임 정산을 빠르게!', btn:'🌐 EN',
+    tabSimple:'간단 분할', tabItems:'품목별 계산', tabCustom:'개별 금액',
+    lblTotal:'총 금액', lblPeople:'인원 수', unitWon:'원', unitPerson:'명',
+    roundLabel:'100원 단위 올림 (잔돈 처리)', calcBtn:'계산하기', perPersonLabel:'1인당 금액',
+    itemsTitle:'품목 입력', addItemBtn:'+ 품목 추가', totalLabel:'합계',
+    customTitle:'각자 금액 입력', addPersonBtn:'+ 인원 추가', settleBtn:'정산하기', resultTitle:'정산 결과',
+    subFormat:(total,ppl,per)=>`총 ${total} ÷ ${ppl}명 = 1인당 ${per}`,
+    receiveLabel:'받기', payLabel:'내기', evenLabel:'정산 없음', paidLabel:'낸 금액', personPrefix:'인원',
+    phMenu:'메뉴명', phPrice:'금액', phQty:'수량',
+  },
+  en: {phName:'Name',phAmount:'Amount', lang:'en', title:'Split Calculator - Split Bills & Expense Sharing', h1:'Split <span>Calculator</span>', sub:'Split bills equally or by item. Perfect for dining, travel and group expenses.', btn:'🌐 한국어',
+    tabSimple:'Equal Split', tabItems:'By Item', tabCustom:'Custom Amounts',
+    lblTotal:'Total amount', lblPeople:'People', unitWon:'', unitPerson:'ppl',
+    roundLabel:'Round up to nearest unit', calcBtn:'Calculate', perPersonLabel:'Per person',
+    itemsTitle:'Add items', addItemBtn:'+ Add item', totalLabel:'Total',
+    customTitle:'Enter each amount', addPersonBtn:'+ Add person', settleBtn:'Settle', resultTitle:'Result',
+    subFormat:(total,ppl,per)=>`${total} ÷ ${ppl} people = ${per} per person`,
+    receiveLabel:'to receive', payLabel:'to pay', evenLabel:'Settled', paidLabel:'Paid', personPrefix:'Person ',
+    phMenu:'Item name', phPrice:'Price', phQty:'Qty',
+  },
+};
+Object.assign(_i18n.ko, {
+  seoHtml:'<h2>더치페이 계산기 사용법</h2><p>더치페이(Dutch Pay)는 식사나 모임 비용을 참여자들이 균등하게 분담하는 방식입니다. 영어로는 "Going Dutch"라 하며, 한국에서는 1/N 정산으로도 불립니다. 균등 분담과 품목별 분담 두 가지 방식을 지원합니다.</p><details class="faq-item"><summary>잔돈(나머지)은 어떻게 처리하나요?</summary><p>이 계산기는 100원 단위 올림 옵션을 제공합니다. 예를 들어 1인당 37,500원이라면 37,600원씩 받아 잔돈을 공동 자금으로 활용하거나 한 명이 덜 내는 방식으로 처리할 수 있습니다.</p></details><details class="faq-item"><summary>사람마다 다른 금액을 설정할 수 있나요?</summary><p>네, 커스텀 정산 모드에서 각 인원의 금액을 개별 입력하면 합계와 각자 내야 할 금액을 계산해 줍니다. 술을 안 마신 사람, 일찍 자리를 뜬 사람 등의 차등 분담에 유용합니다.</p></details><details class="faq-item"><summary>카카오페이로 바로 송금할 수 있나요?</summary><p>이 계산기는 금액 계산만 지원하며 직접 송금 기능은 없습니다. 계산 후 카카오페이, 토스, 네이버페이 등 송금 앱을 통해 각자에게 청구하시면 됩니다.</p></details><details class="faq-item"><summary>품목별 계산과 균등 분담 중 어떤 것을 써야 하나요?</summary><p>간단한 회식이라면 균등 분담이 편리합니다. 각자 시킨 메뉴 가격이 크게 다르거나 참여 시간이 다를 경우 품목별 계산 모드를 사용하면 더 공정하게 나눌 수 있습니다.</p></details><details class="faq-item"><summary>계산 결과를 저장하거나 공유할 수 있나요?</summary><p>현재 자동 저장 기능은 없습니다. 화면을 캡처하거나 결과를 복사해서 단체 채팅방에 공유하는 방식을 권장합니다. 모든 계산은 브라우저에서만 처리되며 서버로 전송되지 않습니다.</p></details><details class="faq-item"><summary>술·음식을 다르게 먹었을 때 공정하게 나눌 수 있나요?</summary><p>각자 주문한 항목 금액을 기반으로 정확하게 분담하려면 영수증을 개별 항목별로 입력하는 방식을 사용하세요. 이 도구의 인원별 금액 입력 기능으로 음식 값 + 본인 비율의 세금·서비스 요금을 계산할 수 있습니다.</p></details><details class="faq-item"><summary>일부 인원이 먼저 떠났을 때 정산하는 방법은?</summary><p>먼저 떠난 인원의 금액을 먼저 정산하고, 남은 합계를 남은 인원으로 나눕니다. 또는 전체 금액을 인원별로 나눈 뒤 이미 지불한 금액을 차감하는 방식으로 처리할 수 있습니다.</p></details><details class="faq-item"><summary>세금과 서비스 요금도 인원 수로 나눠지나요?</summary><p>네, 세금·서비스 요금은 보통 전체 금액에 비례해 분담합니다. 음식 값 비율이 높은 사람이 더 많은 세금을 부담하는 것이 공정합니다. 이 계산기는 총 금액을 입력 비율에 따라 세금까지 자동 배분합니다.</p></details><h2>정산이 어긋나는 실제 상황들</h2><p>더치페이 계산 자체는 나눗셈이지만, 실제 모임에서는 세금·서비스 요금·팁, 늦게 합류한 사람, 술을 마시지 않은 사람 때문에 금액이 달라집니다. 나눠지지 않는 금액(예: 6명이 10,000원)은 100원 단위로 올림하거나 한 명이 조금 더 내는 방식으로 처리해야 하는데, 어느 쪽이든 <strong>총액이 맞아떨어지는지</strong>를 마지막에 확인해야 합니다.</p><p>해외에서는 팁이 총액의 15~20%를 차지해 계산이 더 복잡합니다. 미국은 세전 금액 기준으로 팁을 계산하는 것이 일반적이고, 유럽은 서비스 요금이 포함된 경우가 많아 추가 팁은 선택입니다. 일본·한국은 팁 문화가 없어 서비스 요금이 별도로 붙지 않습니다.</p><ul class="seo-ul"><li><strong>품목별 분담</strong> — 각자 주문한 금액을 입력하고 세금·서비스 요금은 비율대로 나눕니다. 술값이 큰 모임에서 가장 공평합니다.</li><li><strong>시간 비례 분담</strong> — 2시간 참석과 4시간 참석을 구분하려면 (참석 시간 × 1인당 단가)로 계산합니다. 회의실·차량 임대처럼 시간당 비용이 있는 모임에 적합합니다.</li><li><strong>선결제 후 정산</strong> — 한 명이 카드로 결제했다면 각자 부담액을 계산해 송금받습니다. 송금 수수료가 없는 카카오페이·토스가 편합니다.</li><li><strong>반올림 방향</strong> — 올림하면 총액이 조금 남고, 내림하면 모자랍니다. 남는 금액은 다음 모임 회비로 넘기거나 결제자에게 주는 것이 깔끔합니다.</li></ul><details class="faq-item"><summary>인원이 중간에 바뀌면 어떻게 나누나요?</summary><p>전체 금액을 시간 구간별로 나눠 계산하는 것이 정확합니다. 예를 들어 4명이 1시간, 6명이 다음 1시간을 함께했다면 첫 시간은 4명, 둘째 시간은 6명이 분담합니다. 간단히 처리하려면 먼저 떠난 사람 몫을 정산하고 남은 인원으로 나머지를 나누세요.</p></details><details class="faq-item"><summary>계산 결과를 저장할 수 있나요?</summary><p>이 도구는 서버에 아무것도 저장하지 않으며, 새로 고치면 입력이 사라집니다. 정산 내역은 결과를 복사해 단체 채팅방에 붙여넣거나 화면을 캡처해 남기세요.</p></details>'
+});
+Object.assign(_i18n.en, {
+  seoHtml:'<h2>How to Use the Bill Split Calculator</h2><p>Dutch pay means splitting shared expenses equally among all participants. Also known as "Going Dutch," it is widely used for dining, trips, and group events. This calculator supports both equal splitting and item-based splitting modes.</p><details class="faq-item"><summary>How do I handle leftover change after rounding?</summary><p>This calculator offers a round-up option (to the nearest 100 KRW). For example, if each person owes 37,500 KRW, you can collect 37,600 KRW and use the remainder as shared funds or reduce one person\'s share.</p></details><details class="faq-item"><summary>Can I split unequal amounts between people?</summary><p>Yes — use the custom split mode to enter each person\'s individual amount. The calculator totals everything and shows what each person owes. This is useful when someone didn\'t drink or left early.</p></details><details class="faq-item"><summary>Can I use this to send payment requests directly?</summary><p>This calculator handles the math only — it does not send money directly. After calculating, use a payment app (Venmo, PayPal, Cash App, Kakao Pay, etc.) to request payment from each person.</p></details><details class="faq-item"><summary>When should I use item-based vs. equal splitting?</summary><p>Equal splitting works best for simple meals with similar costs. Use item-based splitting when people ordered very different items or some participants only attended part of the event, so costs are more fairly distributed.</p></details><details class="faq-item"><summary>Can I save or share the calculation result?</summary><p>There is no built-in save feature. Take a screenshot or copy the result text and share it in a group chat. All calculations run locally in your browser — no data is stored or sent to a server.</p></details><details class="faq-item"><summary>How can I split fairly when people ordered different amounts?</summary><p>For precise splitting, enter each individual order amount. The calculator proportionally allocates shared costs like tax and service fees based on each subtotal, ensuring a fair result.</p></details><details class="faq-item"><summary>What if some people left early and already paid their portion?</summary><p>First calculate and confirm the share for those who left. Then divide the remaining total among those still present. Alternatively, compute the full bill per person and subtract any amounts already collected.</p></details><details class="faq-item"><summary>Are tax and service fees also split proportionally?</summary><p>Yes — tax and service fees are distributed in proportion to each food subtotal. Those who ordered more pay more in shared fees. This calculator allocates all charges fairly according to each subtotal.</p></details><h2>Where splitting a bill actually goes wrong</h2><p>Splitting is division, but real dinners involve tax, service charge, tips, late arrivals and people who did not drink. Amounts that do not divide evenly (6 people, 10,000) need rounding up to the nearest 100 or one person paying a bit more — and either way you must check that the <strong>sum still matches the total</strong>.</p><p>Abroad, tips of 15-20% complicate matters. In the US the tip is usually calculated on the pre-tax amount; in much of Europe service is included and extra tipping is optional. Korea and Japan have no tipping culture and no separate service charge.</p><ul class="seo-ul"><li><strong>Itemised split</strong> — enter what each person ordered and share tax and service proportionally. The fairest option when drinks dominate the bill.</li><li><strong>Time-weighted split</strong> — for two hours versus four, multiply hours by a per-person rate. Suits rentals such as a meeting room or a van.</li><li><strong>One payer, then settle</strong> — if one card paid, compute each share and collect by transfer.</li><li><strong>Rounding direction</strong> — rounding up leaves a small surplus, rounding down leaves a shortfall. Pass the surplus to the next outing or to whoever paid.</li></ul><details class="faq-item"><summary>What if the group size changes mid-event?</summary><p>Split the total by time window: four people for the first hour, six for the second means the first hour is shared by four and the second by six. The quick alternative is to settle the early leavers first, then divide the rest among who stayed.</p></details><details class="faq-item"><summary>Can I save the result?</summary><p>Nothing is stored on a server and a refresh clears the inputs. Copy the breakdown into the group chat or take a screenshot.</p></details>'
+});
+function _detectLang() {
+  const u = new URLSearchParams(location.search).get('lang');
+  if (u && _i18n[u]) return u;
+  const s = (localStorage.getItem('modoo_lang')||localStorage.getItem('lang'));
+  if (s && _i18n[s]) return s;
+  const n = navigator.language || '';
+  if (n.startsWith('zh')) return 'en';
+  else if (n.startsWith('ja')) return 'en';
+  if (n.startsWith('ko')) return 'ko';
+  return 'en';
+}
+let _lang = _detectLang();
+function _applyLang() {
+  const t = _i18n[_lang];
+  document.documentElement.lang = t.lang;
+  document.title = t.title;
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = t.btn;
+  const h1 = document.querySelector('h1');
+  if (h1) h1.innerHTML = t.h1;
+  const sub = document.querySelector('.subtitle');
+  if (sub) sub.textContent = t.sub;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = t[el.dataset.i18n];
+    if (v !== undefined) el.innerHTML = v;
+  });
+  const back = document.querySelector('.back-link');
+  if (back) back.textContent = (_lang === 'ko') ? '← 모두의 툴' : '← Home';
+  updateItemSum();
+  updateCustomSum();
+  if (document.getElementById('simpleResult').style.display === 'block') calcSimple();
+  if (document.getElementById('itemResult').style.display === 'block') calcItems();
+  if (document.getElementById('customResult').style.display === 'block') calcCustom();
+}
+const _langOrder = ['ko','en'];
+function cycleLang() {
+  const idx = _langOrder.indexOf(_lang);
+  _lang = _langOrder[(idx + 1) % _langOrder.length];
+  localStorage.setItem('modoo_lang', _lang);
+  const url = new URL(location.href);
+  if (_lang === 'ko') { url.searchParams.delete('lang'); } else { url.searchParams.set('lang', _lang); }
+  history.replaceState({}, '', url);
+  _applyLang();
+}
+_applyLang();
+// init
+addItem();addItem();addItem();
+addCustom();addCustom();addCustom();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

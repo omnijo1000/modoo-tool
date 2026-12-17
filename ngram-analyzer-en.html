@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N-Gram Analyzer | MODOO HUB</title>
+<meta name="description" content="Extract 1-gram, 2-gram and 3-gram sequences from text and analyze their frequency. Useful for natural language processing and SEO keyword analysis. Free online n-gram analyzer.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/ngram-analyzer-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/ngram-analyzer.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/ngram-analyzer-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/ngram-analyzer.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+/* page-specific: n-gram result tables, tab-style controls -- not in shared theme */
+.ng-tabs{display:flex; gap:2px; margin-bottom:14px;}
+.ng-tab{padding:7px 18px; border-radius:7px 7px 0 0; border:1px solid var(--glass-border); cursor:pointer; font-size:12px; color:var(--text-muted); background:transparent; border-bottom:none;}
+.ng-tab.active{background:var(--glass); color:var(--cyan); border-color:var(--glass-border);}
+.results-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px;}
+.result-panel{background:var(--glass); border:1px solid var(--glass-border); border-radius:16px; overflow:hidden;}
+.result-title{padding:9px 12px; background:rgba(255,255,255,0.03); font-size:12px; font-family:var(--sans); color:var(--cyan); border-bottom:1px solid var(--glass-border);}
+.ngram-table{width:100%;}
+.ngram-table td{padding:6px 12px; font-size:12px; color:var(--text-muted); border-bottom:1px solid var(--glass-border);}
+.ngram-table tr:last-child td{border-bottom:none;}
+.ngram-table tr:hover td{background:rgba(255,255,255,0.02);}
+.ngram-text{font-family:var(--mono); color:var(--text);}
+.ngram-count{font-family:var(--mono); color:var(--cyan); text-align:right;}
+.ng-bar{height:3px; background:var(--cyan); border-radius:2px; opacity:0.4;}
+.table-wrap{max-height:300px; overflow-y:auto;}
+.small-btn{padding:3px 10px; border-radius:5px; border:none; cursor:pointer; font-size:12px; font-family:var(--sans); background:rgba(255,255,255,0.03); color:var(--text-muted);}
+.small-btn:hover{color:var(--cyan);}
+.empty{padding:40px; text-align:center; font-size:12px; color:var(--text-dim);}
+.stats{font-size:12px; color:var(--text-dim); font-family:var(--mono); margin-bottom:12px;}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"N-Gram Analyzer","url":"https://modoohub.com/ngram-analyzer-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Extract 1-gram, 2-gram and 3-gram sequences from text and analyze their frequency. Useful for natural language processing and SEO keyword analysis. Free online n-gram analyzer."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What happens if I enter Chinese or Japanese text?","acceptedAnswer":{"@type":"Answer","text":"The \"Remove punctuation\" option, on by default, uses the regex [^\\w\\s가-힣], which only preserves ASCII letters, digits, whitespace, and Korean Hangul syllables — everything else becomes a space. So entering \"这是一个测试。日本語のテストです。한국어 테스트입니다.\" wipes out all the hanzi and kana, leaving only \"한국어 테스트입니다\"."}},{"@type":"Question","name":"How can I avoid this problem?","acceptedAnswer":{"@type":"Answer","text":"Uncheck \"Remove punctuation\" before analyzing Chinese or Japanese text. Note that this also leaves real punctuation marks (periods, commas, etc.) in the tokens, which can end up mixed into your N-gram results."}},{"@type":"Question","name":"Can this tool analyze Chinese or Japanese text?","acceptedAnswer":{"@type":"Answer","text":"Not with the default settings. The core regex is built to preserve only Hangul syllables and ASCII text, so the default settings aren't well suited to analyzing Chinese or Japanese source text."}},{"@type":"Question","name":"Does an n-gram containing a double quote break the CSV export?","acceptedAnswer":{"@type":"Answer","text":"It can. The CSV export code wraps each field in double quotes but doesn't escape (double up) double quotes that appear inside a field. With \"Remove punctuation\" on, quote characters are already stripped beforehand so this doesn't come up, but with it off and the source text containing a literal double quote, the exported CSV's column structure can break."}},{"@type":"Question","name":"What is an N-gram?","acceptedAnswer":{"@type":"Answer","text":"A contiguous sequence of N words (or characters). 1-gram = single word, 2-gram = word pair, 3-gram = word triple."}},{"@type":"Question","name":"What are N-grams used for?","acceptedAnswer":{"@type":"Answer","text":"SEO keyword research, text classification, language model training, plagiarism detection, and more."}},{"@type":"Question","name":"Should I remove stopwords?","acceptedAnswer":{"@type":"Answer","text":"For content analysis, removing stopwords (a built-in list of common English words like \"the,\" \"a,\" \"is\") tends to yield more meaningful N-grams. Note that the built-in list is English-only, so this option has effectively no effect on Korean, Chinese, or Japanese text."}},{"@type":"Question","name":"Can I analyze 4-grams or 5-grams?","acceptedAnswer":{"@type":"Answer","text":"This tool supports 1–3-grams. For higher N, use a dedicated NLP tool."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/ngram-analyzer-en.html">
+<meta property="og:title" content="N-Gram Analyzer | MODOO HUB">
+<meta property="og:description" content="Extract 1-gram, 2-gram and 3-gram sequences from text and analyze their frequency. Useful for natural language processing and SEO keyword analysis. Free online n-gram analyzer.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="N-Gram Analyzer | MODOO HUB">
+<meta name="twitter:description" content="Extract 1-gram, 2-gram and 3-gram sequences from text and analyze their frequency. Useful for natural language processing and SEO keyword analysis. Free online n-gram analyzer.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='ngram-analyzer.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools" aria-current="page">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Text · Instrument">Text · Instrument</div>
+  <h1>N-gram <span id="h1Accent">Analyzer</span></h1>
+  <p class="subtitle" id="subEl">Extract and analyze Unigrams, Bigrams, and Trigrams from text</p>
+  <div class="box">
+    <div class="opts">
+      <label class="opt-label"><input type="checkbox" id="chkCase" checked="" onchange="analyze()"><span id="lblCase">Case-insensitive</span></label>
+      <label class="opt-label"><input type="checkbox" id="chkPunct" checked="" onchange="analyze()"><span id="lblPunct">Remove punctuation</span></label>
+      <label class="opt-label"><input type="checkbox" id="chkStop" onchange="analyze()"><span id="lblStop">Remove stopwords</span></label>
+      <label class="opt-label-inline" id="lblTop" for="topN">Top:</label><input class="fmt-input" style="width:55px;text-align:center;" id="topN" type="number" min="5" max="100" value="20" oninput="analyze()" inputmode="numeric">
+    </div>
+  </div>
+  <div class="editor-box">
+    <div class="editor-label"><span id="lblInput">Input</span><button class="small-btn" onclick="clearInput()" id="btnClear">Clear</button></div>
+    <label class="vh" for="textIn" id="vhInputLabel">Input</label><textarea id="textIn" oninput="analyze()" placeholder="Enter text..."></textarea>
+  </div>
+  <div class="stats" id="statsEl"></div>
+  <div id="resultsContainer"><div class="empty">Enter text to analyze</div></div>
+  <div class="btn-row" style="margin-top:12px;">
+    <button class="btn" onclick="loadSample()" id="btnSample">Sample</button>
+    <button class="btn" onclick="exportCsv()" id="btnCsv">Export CSV</button>
+  </div>
+  <div class="seo" id="seoDiv"><p style="font-size:13px;margin-bottom:16px;"><a href="guides/ngram-analyzer-cjk-regex-language-bias-en.html" style="color:var(--cyan);">📖 Multilingual UI, But It Can't Analyze Chinese or Japanese — N-Gram Analyzer guide →</a></p><h2>N-Gram Analyzer</h2><p>Extracts Unigrams, Bigrams, and Trigrams from text and analyzes their frequency. However, <strong>the "Remove punctuation" option — enabled by default — uses a regex (<code>[^\w\s가-힣]</code>) that only preserves ASCII letters/digits and Korean Hangul syllables, so Chinese hanzi, Japanese hiragana/katakana, and accented European characters all get wiped out to spaces.</strong> This tool's own interface is translated into Chinese and Japanese, yet actually analyzing Chinese or Japanese text with the default settings strips out every hanzi and kana character.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>What happens if I enter Chinese or Japanese text?</summary><p>The "Remove punctuation" option, on by default, uses the regex <code>[^\w\s가-힣]</code>, which only preserves ASCII letters, digits, whitespace, and Korean Hangul syllables — everything else becomes a space. So entering "这是一个测试。日本語のテストです。한국어 테스트입니다." wipes out all the hanzi and kana, leaving only "한국어 테스트입니다".</p></details>
+<details class="faq-item"><summary>How can I avoid this problem?</summary><p>Uncheck "Remove punctuation" before analyzing Chinese or Japanese text. Note that this also leaves real punctuation marks (periods, commas, etc.) in the tokens, which can end up mixed into your N-gram results.</p></details>
+<details class="faq-item"><summary>Can this tool analyze Chinese or Japanese text?</summary><p>Not with the default settings. The core regex is built to preserve only Hangul syllables and ASCII text, so the default settings aren't well suited to analyzing Chinese or Japanese source text.</p></details>
+<details class="faq-item"><summary>Does an n-gram containing a double quote break the CSV export?</summary><p>It can. The CSV export code wraps each field in double quotes but doesn't escape (double up) double quotes that appear inside a field. With "Remove punctuation" on, quote characters are already stripped beforehand so this doesn't come up, but with it off and the source text containing a literal double quote, the exported CSV's column structure can break.</p></details>
+<details class="faq-item"><summary>What is an N-gram?</summary><p>A contiguous sequence of N words (or characters). 1-gram = single word, 2-gram = word pair, 3-gram = word triple.</p></details>
+<details class="faq-item"><summary>What are N-grams used for?</summary><p>SEO keyword research, text classification, language model training, plagiarism detection, and more.</p></details>
+<details class="faq-item"><summary>Should I remove stopwords?</summary><p>For content analysis, removing stopwords (a built-in list of common English words like "the," "a," "is") tends to yield more meaningful N-grams. Note that the built-in list is English-only, so this option has effectively no effect on Korean, Chinese, or Japanese text.</p></details>
+<details class="faq-item"><summary>Can I analyze 4-grams or 5-grams?</summary><p>This tool supports 1–3-grams. For higher N, use a dedicated NLP tool.</p></details></div>
+</main>
+<script>
+const LANGS=['ko','en'];let _lang='ko';
+const STOP=new Set(['a','an','the','and','or','but','in','on','at','to','for','of','with','by','from','is','are','was','were','be','been','being','have','has','had','do','does','did','will','would','could','should','may','might','i','you','he','she','it','we','they','this','that','these','those','not','no','so','as','if','then','than','up','out','into','about']);
+const _i18n={
+  ko:{vhInputLabel:'입력',inputPh:'텍스트를 입력하세요...',h1Accent:'분석기',sub:'텍스트에서 Unigram, Bigram, Trigram을 추출하고 빈도를 분석합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',lblCase:'대소문자 통합',lblPunct:'구두점 제거',lblStop:'불용어 제거',lblTop:'상위:',lblInput:'입력',btnClear:'지우기',btnSample:'샘플',btnCsv:'CSV 내보내기',emptyMsg:'텍스트를 입력하면 분석합니다',
+    stats:(words)=>`${words}개 단어 분석됨`,titles:['Unigram (1-gram)','Bigram (2-gram)','Trigram (3-gram)'],
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/ngram-analyzer-cjk-regex-language-bias.html" style="color:var(--cyan);">📖 다국어 UI인데 정작 중국어·일본어는 분석 못 하는 N-그램 분석기 가이드 보기</a></p><h2>N-그램 분석기</h2><p>텍스트에서 Unigram(단어), Bigram(2단어 구), Trigram(3단어 구)을 추출하고 빈도를 분석합니다. 다만 기본적으로 켜져 있는 <strong>"구두점 제거" 옵션의 정규식(<code>[^\\w\\s가-힣]</code>)이 영문·숫자·한글 음절만 남기도록 되어 있어, 중국어 한자와 일본어 히라가나·가타카나, 악센트가 있는 유럽어 문자는 전부 공백으로 지워집니다.</strong> 이 도구는 UI 자체가 중국어·일본어로도 번역되어 있지만, 정작 중국어·일본어 텍스트를 분석하려고 하면 구두점 제거 옵션이 켜진 기본 상태에서 한자와 가나 문자가 모두 사라져버립니다.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>중국어나 일본어 텍스트를 넣으면 어떻게 되나요?</summary><p>기본으로 켜져 있는 "구두점 제거" 옵션의 정규식이 <code>[^\\w\\s가-힣]</code>이라서 영문자·숫자·공백·한글 음절만 보존하고 나머지는 전부 공백으로 바꿉니다. 그 결과 "这是一个测试。日本語のテストです。한국어 테스트입니다."를 넣으면 한자와 가나는 모두 사라지고 "한국어 테스트입니다"만 남습니다.</p></details>
+<details class="faq-item"><summary>이 문제를 피하려면 어떻게 해야 하나요?</summary><p>중국어나 일본어 텍스트를 분석할 때는 "구두점 제거" 체크박스를 해제하세요. 다만 이 경우 진짜 문장부호(마침표, 쉼표 등)도 토큰에 그대로 남아 N-그램 결과에 섞여 들어갈 수 있습니다.</p></details>
+<details class="faq-item"><summary>이 도구로 중국어·일본어 텍스트도 분석할 수 있나요?</summary><p>기본 설정으로는 어렵습니다. 핵심 정규식이 한글 음절과 영문만 보존하도록 만들어져 있어 기본 설정으로는 중국어·일본어 원문 분석에 적합하지 않습니다.</p></details>
+<details class="faq-item"><summary>CSV로 내보낸 결과에 큰따옴표가 포함된 n-그램이 있으면 문제가 되나요?</summary><p>네. CSV 내보내기 코드가 각 필드를 큰따옴표로 감싸기만 하고 필드 내부의 큰따옴표는 이스케이프(두 번 반복)하지 않습니다. 구두점 제거를 켜두면 따옴표 자체가 미리 제거되어 문제되지 않지만, 구두점 제거를 끈 상태에서 원문에 큰따옴표가 있으면 내보낸 CSV 파일의 열 구조가 깨질 수 있습니다.</p></details>
+<details class="faq-item"><summary>N-그램이란 무엇인가요?</summary><p>N개의 연속된 단어 또는 문자의 묶음입니다. 1-gram(단어), 2-gram(두 단어 조합), 3-gram(세 단어 조합)으로 구분됩니다.</p></details>
+<details class="faq-item"><summary>N-그램 분석을 어디에 사용하나요?</summary><p>SEO 키워드 연구, 텍스트 분류, 언어 모델 훈련, 표절 탐지 등에 활용됩니다.</p></details>
+<details class="faq-item"><summary>불용어를 제거하면 더 유용한가요?</summary><p>콘텐츠 분석 목적이라면 불용어(the, a, is 등 영어 기본 단어 목록 기준) 제거 시 더 의미 있는 결과를 얻을 수 있습니다. 단, 내장된 불용어 목록은 영어 단어로만 구성되어 있어 한국어·중국어·일본어 텍스트에는 이 옵션이 사실상 효과가 없습니다.</p></details>
+<details class="faq-item"><summary>4-gram, 5-gram도 분석할 수 있나요?</summary><p>현재 도구는 1~3-gram을 지원합니다. 더 높은 N을 위해서는 별도 NLP 도구를 활용하세요.</p></details>`
+  },
+  en:{vhInputLabel:'Input',inputPh:'Enter text...',h1Accent:'Analyzer',sub:'Extract and analyze Unigrams, Bigrams, and Trigrams from text',backLink:'← All Tools',langBtn:'🌐 한국어',lblCase:'Case-insensitive',lblPunct:'Remove punctuation',lblStop:'Remove stopwords',lblTop:'Top:',lblInput:'Input',btnClear:'Clear',btnSample:'Sample',btnCsv:'Export CSV',emptyMsg:'Enter text to analyze',
+    stats:(words)=>`${words} words analyzed`,titles:['Unigram (1-gram)','Bigram (2-gram)','Trigram (3-gram)'],
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/ngram-analyzer-cjk-regex-language-bias-en.html" style="color:var(--cyan);">📖 Multilingual UI, But It Can't Analyze Chinese or Japanese — N-Gram Analyzer guide →</a></p><h2>N-Gram Analyzer</h2><p>Extracts Unigrams, Bigrams, and Trigrams from text and analyzes their frequency. However, <strong>the "Remove punctuation" option — enabled by default — uses a regex (<code>[^\\w\\s가-힣]</code>) that only preserves ASCII letters/digits and Korean Hangul syllables, so Chinese hanzi, Japanese hiragana/katakana, and accented European characters all get wiped out to spaces.</strong> This tool's own interface is translated into Chinese and Japanese, yet actually analyzing Chinese or Japanese text with the default settings strips out every hanzi and kana character.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>What happens if I enter Chinese or Japanese text?</summary><p>The "Remove punctuation" option, on by default, uses the regex <code>[^\\w\\s가-힣]</code>, which only preserves ASCII letters, digits, whitespace, and Korean Hangul syllables — everything else becomes a space. So entering "这是一个测试。日本語のテストです。한국어 테스트입니다." wipes out all the hanzi and kana, leaving only "한국어 테스트입니다".</p></details>
+<details class="faq-item"><summary>How can I avoid this problem?</summary><p>Uncheck "Remove punctuation" before analyzing Chinese or Japanese text. Note that this also leaves real punctuation marks (periods, commas, etc.) in the tokens, which can end up mixed into your N-gram results.</p></details>
+<details class="faq-item"><summary>Can this tool analyze Chinese or Japanese text?</summary><p>Not with the default settings. The core regex is built to preserve only Hangul syllables and ASCII text, so the default settings aren't well suited to analyzing Chinese or Japanese source text.</p></details>
+<details class="faq-item"><summary>Does an n-gram containing a double quote break the CSV export?</summary><p>It can. The CSV export code wraps each field in double quotes but doesn't escape (double up) double quotes that appear inside a field. With "Remove punctuation" on, quote characters are already stripped beforehand so this doesn't come up, but with it off and the source text containing a literal double quote, the exported CSV's column structure can break.</p></details>
+<details class="faq-item"><summary>What is an N-gram?</summary><p>A contiguous sequence of N words (or characters). 1-gram = single word, 2-gram = word pair, 3-gram = word triple.</p></details>
+<details class="faq-item"><summary>What are N-grams used for?</summary><p>SEO keyword research, text classification, language model training, plagiarism detection, and more.</p></details>
+<details class="faq-item"><summary>Should I remove stopwords?</summary><p>For content analysis, removing stopwords (a built-in list of common English words like "the," "a," "is") tends to yield more meaningful N-grams. Note that the built-in list is English-only, so this option has effectively no effect on Korean, Chinese, or Japanese text.</p></details>
+<details class="faq-item"><summary>Can I analyze 4-grams or 5-grams?</summary><p>This tool supports 1–3-grams. For higher N, use a dedicated NLP tool.</p></details>`
+  },
+};
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
+function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+function applyLang(){
+  const t=_i18n[_lang];document.documentElement.lang=_lang;
+  ['h1Accent','subEl','backLink','langBtn','lblCase','lblPunct','lblStop','lblTop','lblInput','vhInputLabel','btnClear','btnSample','btnCsv','emptyMsg'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id==='subEl'?'sub':id]||el.textContent;});
+  document.getElementById('seoDiv').innerHTML=t.seoHtml;
+  document.getElementById('textIn').placeholder=t.inputPh;
+  analyze();
+}
+function gch(id){return document.getElementById(id).checked;}
+let _allGrams=[];
+function buildNgrams(tokens,n){const map={};for(let i=0;i<=tokens.length-n;i++){const g=tokens.slice(i,i+n).join(' ');map[g]=(map[g]||0)+1;}return map;}
+function analyze(){
+  const t=_i18n[_lang];const raw=document.getElementById('textIn').value;
+  if(!raw.trim()){document.getElementById('resultsContainer').innerHTML='<div class="empty">'+t.emptyMsg+'</div>';document.getElementById('statsEl').textContent='';_allGrams=[];return;}
+  let text=raw;
+  if(gch('chkPunct'))text=text.replace(/[^\w\s가-힣]/g,' ');
+  if(gch('chkCase'))text=text.toLowerCase();
+  let tokens=text.trim().split(/\s+/).filter(w=>w.length>0);
+  if(gch('chkStop'))tokens=tokens.filter(w=>!STOP.has(w.toLowerCase()));
+  const topN=parseInt(document.getElementById('topN').value)||20;
+  _allGrams=[];
+  const html=t.titles.map((title,idx)=>{
+    const n=idx+1;
+    const map=buildNgrams(tokens,n);
+    const entries=Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,topN);
+    _allGrams.push({n,entries});
+    const maxC=entries[0]?entries[0][1]:1;
+    const rows=entries.map(([g,c])=>`<tr><td class="ngram-text">${g}</td><td><div class="ng-bar" style="width:${Math.round(c/maxC*100)}%"></div></td><td class="ngram-count">${c}</td></tr>`).join('');
+    return`<div class="result-panel"><div class="result-title">${title}</div><div class="table-wrap"><table class="ngram-table"><tbody>${rows||'<tr><td colspan="3" style="text-align:center;color:var(--text-dim);padding:20px">-</td></tr>'}</tbody></table></div></div>`;
+  }).join('');
+  document.getElementById('resultsContainer').innerHTML='<div class="results-grid">'+html+'</div>';
+  document.getElementById('statsEl').textContent=t.stats(tokens.length);
+}
+function clearInput(){document.getElementById('textIn').value='';analyze();}
+function exportCsv(){
+  if(!_allGrams.length)return;
+  let csv='n,ngram,count\n';
+  for(const{n,entries}of _allGrams)for(const[g,c]of entries)csv+=`${n},"${g}",${c}\n`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ngrams.csv';a.click();
+}
+function loadSample(){document.getElementById('textIn').value='Natural language processing enables computers to understand human language. Machine learning techniques have advanced natural language processing significantly. Deep learning models for natural language processing achieve state-of-the-art results.';analyze();}
+_lang=detectLang();applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

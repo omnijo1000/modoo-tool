@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palindrome Checker | MODOO HUB</title>
+<meta name="description" content="Instantly check whether your text is a palindrome. Options to ignore case, spaces and punctuation, plus word-level palindrome checks. Free online palindrome checker.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/palindrome-checker-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/palindrome-checker.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/palindrome-checker-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/palindrome-checker.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+.opts{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0;}
+.opts label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;}
+.opts input[type=checkbox]{accent-color:var(--cyan);width:14px;height:14px;}
+.result-card{border-radius:12px;padding:20px 24px;text-align:center;transition:background-color .3s,border-color .3s,color .3s,box-shadow .3s,transform .3s,opacity .3s;}
+.result-card.yes{background:rgba(79,203,154,.1);border:1px solid rgba(79,203,154,.3);}
+.result-card.no{background:rgba(242,114,94,.1);border:1px solid rgba(242,114,94,.3);}
+.result-icon{font-size:40px;margin-bottom:8px;}
+.result-verdict{font-size:22px;font-weight:900;margin-bottom:4px;}
+.result-card.yes .result-verdict{color:var(--good);}
+.result-card.no .result-verdict{color:var(--danger);}
+.result-note{font-size:12px;color:var(--text-dim);}
+.visual{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;margin-top:16px;}
+.ch{width:28px;height:28px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:700;}
+.ch.match{background:rgba(79,203,154,.15);color:var(--good);border:1px solid rgba(79,203,154,.3);}
+.ch.mismatch{background:rgba(242,114,94,.15);color:var(--danger);border:1px solid rgba(242,114,94,.3);}
+.ch.skip{background:rgba(255,255,255,0.03);color:var(--text-dim);border:1px solid var(--glass-border);}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Palindrome Checker","url":"https://modoohub.com/palindrome-checker-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Check if text is a palindrome. Options to ignore case, spaces, and punctuation."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What exactly is a palindrome?","acceptedAnswer":{"@type":"Answer","text":"A string that's identical when reversed — racecar, level, and noon are classic examples. This tool reverses the normalized string with [...n].reverse().join('') and checks it against the original for an exact match."}},{"@type":"Question","name":"How does \"ignore case\" compare the text?","acceptedAnswer":{"@type":"Answer","text":"It applies toLowerCase() to the whole string before comparing. With this on, \"Racecar\" is folded down to \"racecar\" and correctly recognized as a palindrome despite the capital R."}},{"@type":"Question","name":"What exactly does \"ignore spaces\" remove?","acceptedAnswer":{"@type":"Answer","text":"The regex /\\s+/g strips every whitespace character — spaces, tabs, and line breaks — with nothing left behind. \"race car\" becomes \"racecar\" before the comparison runs."}},{"@type":"Question","name":"What does \"ignore punctuation\" keep and remove?","acceptedAnswer":{"@type":"Answer","text":"It removes anything that doesn't match the Unicode property escapes \\p{L} (letter) or \\p{N} (number). Since this treats Korean, Chinese, and Cyrillic characters as \"letters\" too, it strips only true punctuation like commas, colons, and question marks regardless of script."}},{"@type":"Question","name":"Can numeric strings be checked as palindromes?","acceptedAnswer":{"@type":"Answer","text":"Yes — the tool treats input as plain text without distinguishing digits from letters, so a number sequence like \"12321\" is checked the same way as any word."}},{"@type":"Question","name":"Does it handle emoji or unusual Unicode correctly?","acceptedAnswer":{"@type":"Answer","text":"It splits the string using the [...string] spread operator, which correctly separates most Unicode code points — but for flag emoji or ZWJ-joined emoji sequences, where several code points render as a single visual character, the split still happens per code point and can produce unexpected results."}},{"@type":"Question","name":"What does a red cell in the visualization mean?","acceptedAnswer":{"@type":"Answer","text":"It means the character at that position doesn't match the character at its mirrored position from the other end of the normalized string — even one red cell means the whole string isn't a palindrome. The visualization caps at 80 characters for performance."}},{"@type":"Question","name":"What happens if I only type spaces?","acceptedAnswer":{"@type":"Answer","text":"If the input is empty after trim(), the result card is hidden entirely rather than showing a verdict — this keeps \"no input yet\" visually distinct from \"this is a palindrome.\""}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/palindrome-checker-en.html">
+<meta property="og:title" content="Palindrome Checker | MODOO HUB">
+<meta property="og:description" content="Instantly check whether your text is a palindrome. Options to ignore case, spaces and punctuation, plus word-level palindrome checks. Free online palindrome checker.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Palindrome Checker | MODOO HUB">
+<meta name="twitter:description" content="Instantly check whether your text is a palindrome. Options to ignore case, spaces and punctuation, plus word-level palindrome checks. Free online palindrome checker.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='palindrome-checker.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools" aria-current="page">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Text · Instrument">Text · Instrument</div>
+  <h1><span id="h1a">Palindrome</span> <span id="h1b">Checker</span></h1>
+  <p class="subtitle" id="subEl">Instantly check if text is a palindrome · case, space, punctuation options</p>
+  <div class="box">
+    <label class="section-label" id="lblInput" for="input">Input</label><textarea id="input" placeholder="Enter text..." oninput="check()" style="min-height:100px;"></textarea>
+    <div class="opts">
+      <label><input type="checkbox" id="optCase" checked="" onchange="check()"><span id="lblCase">Ignore case</span></label>
+      <label><input type="checkbox" id="optSpace" checked="" onchange="check()"><span id="lblSpace">Ignore spaces</span></label>
+      <label><input type="checkbox" id="optPunct" checked="" onchange="check()"><span id="lblPunct">Ignore punctuation</span></label>
+    </div>
+  </div>
+  <div id="resultCard" class="result-card" style="display:none;"></div>
+  <div class="seo" id="seoDiv"><p style="font-size:13px;margin-bottom:16px;"><a href="guides/palindrome-checker-codepoint-vs-grapheme-en.html" style="color:var(--accent);">📖 Code Point vs. Grapheme Trap guide →</a></p><h2>Palindrome Checker</h2><p>A <strong>palindrome</strong> reads the same forwards and backwards. This tool works by lowercasing your input if that option is on (<code>toLowerCase()</code>), stripping whitespace (<code>replace(/\s+/g,'')</code>), and removing anything that isn't a letter or digit using the Unicode property regex <code>\p{L}\p{N}</code>, then reversing the result and comparing it character-by-character to the original. Because it relies on a Unicode-aware regex rather than an ASCII-only one, punctuation stripping works correctly even for non-Latin text like Korean or Chinese, and the result view highlights up to 80 characters showing exactly which positions match.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>What exactly is a palindrome?</summary><p>A string that's identical when reversed — racecar, level, and noon are classic examples. This tool reverses the normalized string with <code>[...n].reverse().join('')</code> and checks it against the original for an exact match.</p></details>
+<details class="faq-item"><summary>How does "ignore case" compare the text?</summary><p>It applies <code>toLowerCase()</code> to the whole string before comparing. With this on, "Racecar" is folded down to "racecar" and correctly recognized as a palindrome despite the capital R.</p></details>
+<details class="faq-item"><summary>What exactly does "ignore spaces" remove?</summary><p>The regex <code>/\s+/g</code> strips every whitespace character — spaces, tabs, and line breaks — with nothing left behind. "race car" becomes "racecar" before the comparison runs.</p></details>
+<details class="faq-item"><summary>What does "ignore punctuation" keep and remove?</summary><p>It removes anything that doesn't match the Unicode property escapes <code>\p{L}</code> (letter) or <code>\p{N}</code> (number). Since this treats Korean, Chinese, and Cyrillic characters as "letters" too, it strips only true punctuation like commas, colons, and question marks regardless of script.</p></details>
+<details class="faq-item"><summary>Can numeric strings be checked as palindromes?</summary><p>Yes — the tool treats input as plain text without distinguishing digits from letters, so a number sequence like "12321" is checked the same way as any word.</p></details>
+<details class="faq-item"><summary>Does it handle emoji or unusual Unicode correctly?</summary><p>It splits the string using the <code>[...string]</code> spread operator, which correctly separates most Unicode code points — but for flag emoji or ZWJ-joined emoji sequences, where several code points render as a single visual character, the split still happens per code point and can produce unexpected results.</p></details>
+<details class="faq-item"><summary>What does a red cell in the visualization mean?</summary><p>It means the character at that position doesn't match the character at its mirrored position from the other end of the normalized string — even one red cell means the whole string isn't a palindrome. The visualization caps at 80 characters for performance.</p></details>
+<details class="faq-item"><summary>What happens if I only type spaces?</summary><p>If the input is empty after <code>trim()</code>, the result card is hidden entirely rather than showing a verdict — this keeps "no input yet" visually distinct from "this is a palindrome."</p></details></div>
+</main>
+<script>
+const LANGS=['ko','en'];
+let _lang='ko';
+const _i18n={
+  ko:{inputPh:'텍스트를 입력하세요...',h1a:'회문',h1b:'검사기',sub:'텍스트가 팰린드롬인지 즉시 확인 · 대소문자·공백·구두점 옵션',backLink:'← 모두의 툴',langBtn:'🌐 EN',pageTitle:'회문 검사기 - 팰린드롬 확인 | MODOO HUB',lblInput:'입력',lblCase:'대소문자 무시',lblSpace:'공백 무시',lblPunct:'구두점 무시',yes:'팰린드롬입니다!',no:'팰린드롬이 아닙니다',noteYes:'앞뒤로 동일한 문자열',noteNo:'앞뒤가 다릅니다',
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/palindrome-checker-codepoint-vs-grapheme.html" style="color:var(--accent);">📖 코드포인트 vs 그래프임 함정 가이드 보기</a></p><h2>회문(팰린드롬) 검사기</h2><p><strong>팰린드롬(palindrome)</strong>은 앞에서 읽으나 뒤에서 읽으나 동일한 문자열입니다. 이 도구는 입력 텍스트를 옵션에 따라 소문자로 바꾸고(<code>toLowerCase()</code>), 공백을 제거하고(<code>replace(/\\s+/g,'')</code>), 유니코드 문자·숫자가 아닌 기호를 제거한(<code>\\p{L}\\p{N}</code> 유니코드 속성 정규식) 뒤, 그 결과를 뒤집어 원본과 문자 단위로 비교하는 방식으로 동작합니다. 유니코드 속성 정규식을 쓰기 때문에 한글이나 한자처럼 아스키 문자가 아닌 텍스트에서도 구두점 제거가 정확히 작동하며, 결과 아래에는 각 위치가 서로 일치하는지 최대 80글자까지 색으로 표시해줍니다.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>팰린드롬이란 정확히 무엇인가요?</summary><p>문자열을 뒤집어도 원래와 똑같은 경우를 말합니다. racecar, level, 기러기가 대표적인 예이며, 이 도구는 정규화한 문자열을 <code>[...n].reverse().join('')</code>로 뒤집어 원본과 정확히 일치하는지 비교합니다.</p></details>
+<details class="faq-item"><summary>대소문자 무시 옵션은 어떻게 비교하나요?</summary><p>비교 전에 전체 문자열에 <code>toLowerCase()</code>를 적용합니다. 이 옵션을 켜면 'Racecar'처럼 첫 글자만 대문자인 경우에도 소문자 'racecar'로 통일되어 회문으로 판정됩니다.</p></details>
+<details class="faq-item"><summary>공백 무시 옵션은 정확히 무엇을 제거하나요?</summary><p>정규식 <code>/\\s+/g</code>로 스페이스, 탭, 줄바꿈을 포함한 모든 공백 문자를 하나도 남기지 않고 제거합니다. 'race car'는 이 단계를 거치면 'racecar'가 되어 공백 없는 형태로 비교됩니다.</p></details>
+<details class="faq-item"><summary>구두점 무시 옵션은 어떤 문자를 남기나요?</summary><p>유니코드 속성 이스케이프 <code>\\p{L}</code>(문자)과 <code>\\p{N}</code>(숫자)에 해당하지 않는 모든 문자를 제거합니다. 이 방식은 영문 알파벳뿐 아니라 한글, 한자, 키릴 문자 등도 '문자'로 인식하므로 쉼표·콜론·물음표 같은 구두점만 정확히 걸러낼 수 있습니다.</p></details>
+<details class="faq-item"><summary>숫자로 된 팰린드롬도 검사할 수 있나요?</summary><p>네, 이 도구는 입력을 숫자와 문자열을 구분하지 않고 하나의 텍스트로 처리하므로 '12321' 같은 숫자 나열도 그대로 검사할 수 있습니다.</p></details>
+<details class="faq-item"><summary>이모지나 특수 유니코드 문자도 정확히 검사되나요?</summary><p>내부적으로 <code>[...문자열]</code> 스프레드 연산자로 문자를 나누는데, 이는 대부분의 유니코드 코드 포인트 단위로는 정확하지만 국기 이모지나 ZWJ로 결합된 이모지처럼 여러 코드 포인트가 하나의 글자처럼 보이는 경우에는 코드 포인트 단위로 쪼개져 예상과 다른 결과가 나올 수 있습니다.</p></details>
+<details class="faq-item"><summary>시각화에서 빨간 칸은 무슨 의미인가요?</summary><p>정규화된 문자열에서 해당 위치의 문자와 그 대칭 위치(뒤에서 같은 순번)의 문자가 서로 다르다는 뜻이며, 이 칸이 하나라도 있으면 전체 문자열은 팰린드롬이 아닙니다. 시각화는 성능을 위해 최대 80글자까지만 표시됩니다.</p></details>
+<details class="faq-item"><summary>공백만 입력하면 어떻게 되나요?</summary><p>입력값에 <code>trim()</code>을 적용했을 때 빈 문자열이면 결과 카드 자체를 숨기고 아무 판정도 내리지 않습니다. 판정 없음과 '팰린드롬임'을 구분하기 위한 처리입니다.</p></details>`
+  },
+  en:{inputPh:'Enter text...',h1a:'Palindrome',h1b:'Checker',sub:'Instantly check if text is a palindrome · case, space, punctuation options',backLink:'← All Tools',langBtn:'🌐 한국어',pageTitle:'Palindrome Checker | MODOO HUB',lblInput:'Input',lblCase:'Ignore case',lblSpace:'Ignore spaces',lblPunct:'Ignore punctuation',yes:'It\'s a palindrome!',no:'Not a palindrome',noteYes:'Reads the same forwards and backwards',noteNo:'Front and back differ',
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/palindrome-checker-codepoint-vs-grapheme-en.html" style="color:var(--accent);">📖 Code Point vs. Grapheme Trap guide →</a></p><h2>Palindrome Checker</h2><p>A <strong>palindrome</strong> reads the same forwards and backwards. This tool works by lowercasing your input if that option is on (<code>toLowerCase()</code>), stripping whitespace (<code>replace(/\\s+/g,'')</code>), and removing anything that isn\'t a letter or digit using the Unicode property regex <code>\\p{L}\\p{N}</code>, then reversing the result and comparing it character-by-character to the original. Because it relies on a Unicode-aware regex rather than an ASCII-only one, punctuation stripping works correctly even for non-Latin text like Korean or Chinese, and the result view highlights up to 80 characters showing exactly which positions match.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>What exactly is a palindrome?</summary><p>A string that\'s identical when reversed — racecar, level, and noon are classic examples. This tool reverses the normalized string with <code>[...n].reverse().join('')</code> and checks it against the original for an exact match.</p></details>
+<details class="faq-item"><summary>How does "ignore case" compare the text?</summary><p>It applies <code>toLowerCase()</code> to the whole string before comparing. With this on, "Racecar" is folded down to "racecar" and correctly recognized as a palindrome despite the capital R.</p></details>
+<details class="faq-item"><summary>What exactly does "ignore spaces" remove?</summary><p>The regex <code>/\\s+/g</code> strips every whitespace character — spaces, tabs, and line breaks — with nothing left behind. "race car" becomes "racecar" before the comparison runs.</p></details>
+<details class="faq-item"><summary>What does "ignore punctuation" keep and remove?</summary><p>It removes anything that doesn\'t match the Unicode property escapes <code>\\p{L}</code> (letter) or <code>\\p{N}</code> (number). Since this treats Korean, Chinese, and Cyrillic characters as "letters" too, it strips only true punctuation like commas, colons, and question marks regardless of script.</p></details>
+<details class="faq-item"><summary>Can numeric strings be checked as palindromes?</summary><p>Yes — the tool treats input as plain text without distinguishing digits from letters, so a number sequence like "12321" is checked the same way as any word.</p></details>
+<details class="faq-item"><summary>Does it handle emoji or unusual Unicode correctly?</summary><p>It splits the string using the <code>[...string]</code> spread operator, which correctly separates most Unicode code points — but for flag emoji or ZWJ-joined emoji sequences, where several code points render as a single visual character, the split still happens per code point and can produce unexpected results.</p></details>
+<details class="faq-item"><summary>What does a red cell in the visualization mean?</summary><p>It means the character at that position doesn\'t match the character at its mirrored position from the other end of the normalized string — even one red cell means the whole string isn\'t a palindrome. The visualization caps at 80 characters for performance.</p></details>
+<details class="faq-item"><summary>What happens if I only type spaces?</summary><p>If the input is empty after <code>trim()</code>, the result card is hidden entirely rather than showing a verdict — this keeps "no input yet" visually distinct from "this is a palindrome."</p></details>`
+  },
+};
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
+function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+function applyLang(){
+  const t=_i18n[_lang];document.documentElement.lang=_lang;document.title=t.pageTitle;
+  ['h1a','h1b','subEl','backLink','langBtn','lblInput','lblCase','lblSpace','lblPunct'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id==='subEl'?'sub':id]||t[id.replace('El','')];});
+  document.getElementById('h1a').textContent=t.h1a;document.getElementById('h1b').textContent=t.h1b;
+  document.getElementById('subEl').textContent=t.sub;document.getElementById('backLink').textContent=t.backLink;document.getElementById('langBtn').textContent=t.langBtn;
+  document.getElementById('lblInput').textContent=t.lblInput;document.getElementById('lblCase').textContent=t.lblCase;document.getElementById('lblSpace').textContent=t.lblSpace;document.getElementById('lblPunct').textContent=t.lblPunct;
+  document.getElementById('seoDiv').innerHTML=t.seoHtml;check();
+  document.getElementById('input').placeholder=t.inputPh;
+}
+function normalize(s){
+  const t=_i18n[_lang];
+  let r=s;
+  if(document.getElementById('optCase').checked)r=r.toLowerCase();
+  if(document.getElementById('optSpace').checked)r=r.replace(/\s+/g,'');
+  if(document.getElementById('optPunct').checked)r=r.replace(/[^\p{L}\p{N}]/gu,'');
+  return r;
+}
+function check(){
+  const raw=document.getElementById('input').value;
+  const t=_i18n[_lang];
+  const rc=document.getElementById('resultCard');
+  if(!raw.trim()){rc.style.display='none';return;}
+  const n=normalize(raw);
+  const rev=[...n].reverse().join('');
+  const isPalin=n===rev;
+  const chars=[...n];
+  const len=chars.length;
+  let cells='';
+  for(let i=0;i<Math.min(len,80);i++){
+    const j=len-1-i;
+    let cls=i===j?'match':(chars[i]===chars[j]?'match':'mismatch');
+    cells+=`<div class="ch ${cls}">${chars[i].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`;
+  }
+  rc.className='result-card '+(isPalin?'yes':'no');
+  rc.style.display='block';
+  rc.innerHTML=`<div class="result-icon">${isPalin?'✅':'❌'}</div>
+    <div class="result-verdict">${isPalin?t.yes:t.no}</div>
+    <div class="result-note">${isPalin?t.noteYes:t.noteNo}</div>
+    ${len?'<div class="visual">'+cells+'</div>':''}`;
+}
+_lang=detectLang();applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anagram Checker | MODOO HUB</title>
+<meta name="description" content="Instantly check whether two texts are anagrams. Letter-frequency comparison chart. Options to ignore case, spaces and punctuation. Free online anagram checker.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/anagram-checker-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/anagram-checker.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/anagram-checker-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/anagram-checker.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+.split-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.split-grid textarea{min-height:90px;}
+@media(max-width:520px){.split-grid{grid-template-columns:1fr;}}
+.opts{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 16px;}
+.opt-label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;}
+.opt-label input{accent-color:var(--cyan);width:14px;height:14px;}
+.result-card{border-radius:16px;padding:20px 24px;text-align:center;margin-bottom:16px;display:none;border:1px solid var(--glass-border);}
+.result-card.yes{background:rgba(79,203,154,.08);border-color:rgba(79,203,154,.3);}
+.result-card.no{background:rgba(242,114,94,.08);border-color:rgba(242,114,94,.3);}
+.result-icon{font-size:36px;margin-bottom:6px;}
+.result-verdict{font-size:20px;font-weight:700;margin-bottom:4px;font-family:var(--sans);}
+.result-card.yes .result-verdict{color:var(--good);}
+.result-card.no .result-verdict{color:var(--danger);}
+.result-note{font-size:12px;color:var(--text-dim);}
+.freq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:10px;}
+.freq-cell{border-radius:8px;padding:6px 4px;text-align:center;border:1px solid var(--glass-border);}
+.freq-cell .ch{font-size:14px;font-weight:700;font-family:var(--mono);}
+.freq-cell .cnt{font-size:10px;color:var(--text-dim);margin-top:2px;}
+.freq-cell.match{background:rgba(79,203,154,.08);border-color:rgba(79,203,154,.2);}
+.freq-cell.diff{background:rgba(242,114,94,.08);border-color:rgba(242,114,94,.2);}
+.freq-cell .diff-cnt{font-size:9px;color:var(--danger);}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Anagram Checker","url":"https://modoohub.com/anagram-checker-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Check if two texts are anagrams of each other with character frequency visualization."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What does the Δ number under a mismatched character cell mean?","acceptedAnswer":{"@type":"Answer","text":"It is the absolute difference between the two texts' counts for that character. If A has it twice and B once, it shows Δ1. Whether the texts are anagrams is decided by a separate check that compares each character's frequency directly; the Δ display is supplementary and does not affect the verdict."}},{"@type":"Question","name":"What do the two numbers like \"3 / 1\" on each character cell mean?","acceptedAnswer":{"@type":"Answer","text":"The number before the slash is how many times that character appears in Text A, and the one after is Text B. Both of these numbers are calculated correctly and displayed accurately."}},{"@type":"Question","name":"How is a space character shown in the frequency chart?","acceptedAnswer":{"@type":"Answer","text":"Since a literal blank space would be hard to notice in a cell, the space character is labeled \"SP\" instead."}},{"@type":"Question","name":"What exactly does \"ignore punctuation\" filter out?","acceptedAnswer":{"@type":"Answer","text":"It removes anything that doesn't match the Unicode property escapes \\p{L} (letter) or \\p{N} (number). Since this treats Korean, Chinese, and other non-Latin scripts as \"letters\" too, it strips only true punctuation regardless of language."}},{"@type":"Question","name":"Does it compare Korean (precomposed Hangul) correctly?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each precomposed Hangul syllable maps to a single Unicode code point, so this tool's character-by-character frequency counting counts a syllable like \"가\" or \"나\" as one character rather than splitting it into its component jamo."}},{"@type":"Question","name":"Can it correctly count emoji or combined characters?","acceptedAnswer":{"@type":"Answer","text":"Most Unicode code points are handled correctly, but for flag emoji or ZWJ-joined emoji sequences, where several code points render as a single visual character, counting still happens per code point and can produce unexpected tallies."}},{"@type":"Question","name":"What's the difference between an anagram and a palindrome?","acceptedAnswer":{"@type":"Answer","text":"An anagram checks whether two different strings share the same character composition; a palindrome checks whether one single string reads the same forwards and backwards."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/anagram-checker-en.html">
+<meta property="og:title" content="Anagram Checker | MODOO HUB">
+<meta property="og:description" content="Instantly check whether two texts are anagrams. Letter-frequency comparison chart. Options to ignore case, spaces and punctuation. Free online anagram checker.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Anagram Checker | MODOO HUB">
+<meta name="twitter:description" content="Instantly check whether two texts are anagrams. Letter-frequency comparison chart. Options to ignore case, spaces and punctuation. Free online anagram checker.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='anagram-checker.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools" aria-current="page">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Text · Instrument">Text · Instrument</div>
+  <h1><span id="h1a">Anagram</span> <span id="h1b">Checker</span></h1>
+  <p class="subtitle" id="subEl">Check if two texts are anagrams · character frequency visualization</p>
+  <div class="split-grid">
+    <div class="card">
+      <label class="field-label" for="inputA" id="lblA">Text A</label>
+      <textarea id="inputA" placeholder="First text..." oninput="check()"></textarea>
+    </div>
+    <div class="card">
+      <label class="field-label" for="inputB" id="lblB">Text B</label>
+      <textarea id="inputB" placeholder="Second text..." oninput="check()"></textarea>
+    </div>
+  </div>
+  <div class="opts">
+    <label class="opt-label"><input type="checkbox" id="optCase" checked="" onchange="check()"><span id="lblCase">Ignore case</span></label>
+    <label class="opt-label"><input type="checkbox" id="optSpace" checked="" onchange="check()"><span id="lblSpace">Ignore spaces</span></label>
+    <label class="opt-label"><input type="checkbox" id="optPunct" checked="" onchange="check()"><span id="lblPunct">Ignore punctuation</span></label>
+  </div>
+  <div id="resultCard" class="result-card" style="display: none;"></div>
+  <div id="freqSection" class="card" style="display:none;">
+    <div class="field-label" id="lblFreq">Character frequency</div>
+    <div class="freq-grid" id="freqGrid"></div>
+  </div>
+  <div class="seo" id="seoDiv"><p style="font-size:13px;margin-bottom:16px;"><a href="guides/anagram-checker-character-frequency-array-en.html" style="color:var(--accent);">📖 Read the guide: Anagram Detection — Why Character Frequency Beats Sorting →</a></p><h2>Anagram Checker</h2><p>An <strong>anagram</strong> is a word or phrase formed by rearranging all letters of another. The anagram verdict itself and each character's A/B counts are calculated correctly, and mismatched character cells show the absolute difference between the two counts as a number after Δ.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>What does the Δ number under a mismatched character cell mean?</summary><p>It is the absolute difference between the two texts' counts for that character. If A has it twice and B once, it shows Δ1. Whether the texts are anagrams is decided by a separate check that compares each character's frequency directly; the Δ display is supplementary and does not affect the verdict.</p></details>
+<details class="faq-item"><summary>What do the two numbers like "3 / 1" on each character cell mean?</summary><p>The number before the slash is how many times that character appears in Text A, and the one after is Text B. Both of these numbers are calculated correctly and displayed accurately.</p></details>
+<details class="faq-item"><summary>How is a space character shown in the frequency chart?</summary><p>Since a literal blank space would be hard to notice in a cell, the space character is labeled "SP" instead.</p></details>
+<details class="faq-item"><summary>What exactly does "ignore punctuation" filter out?</summary><p>It removes anything that doesn't match the Unicode property escapes <code>\p{L}</code> (letter) or <code>\p{N}</code> (number). Since this treats Korean, Chinese, and other non-Latin scripts as "letters" too, it strips only true punctuation regardless of language.</p></details>
+<details class="faq-item"><summary>Does it compare Korean (precomposed Hangul) correctly?</summary><p>Yes. Each precomposed Hangul syllable maps to a single Unicode code point, so this tool's character-by-character frequency counting counts a syllable like "가" or "나" as one character rather than splitting it into its component jamo.</p></details>
+<details class="faq-item"><summary>Can it correctly count emoji or combined characters?</summary><p>Most Unicode code points are handled correctly, but for flag emoji or ZWJ-joined emoji sequences, where several code points render as a single visual character, counting still happens per code point and can produce unexpected tallies.</p></details>
+<details class="faq-item"><summary>What's the difference between an anagram and a palindrome?</summary><p>An anagram checks whether two different strings share the same character composition; a palindrome checks whether one single string reads the same forwards and backwards.</p></details></div>
+  <footer>© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+</main>
+<script>
+const LANGS=['ko','en'];
+let _lang='ko';
+const _i18n={
+  ko:{phA:'첫 번째 텍스트...',phB:'두 번째 텍스트...',h1a:'애너그램',h1b:'검사기',sub:'두 텍스트가 애너그램인지 확인 · 문자 빈도 비교 시각화',backLink:'← 모두의 툴',langBtn:'🌐 EN',pageTitle:'애너그램 검사기 | MODOO HUB',lblA:'텍스트 A',lblB:'텍스트 B',lblCase:'대소문자 무시',lblSpace:'공백 무시',lblPunct:'구두점 무시',lblFreq:'문자 빈도 비교',yes:'애너그램입니다!',no:'애너그램이 아닙니다',noteYes:'두 텍스트가 같은 문자로 구성되어 있습니다',noteNo:'문자 구성이 다릅니다',
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/anagram-checker-character-frequency-array.html" style="color:var(--accent);">📖 애너그램 판별, 정렬 대신 문자 빈도표를 쓰는 이유 가이드 보기</a></p><h2>애너그램 검사기</h2><p><strong>애너그램</strong>은 같은 문자를 재배열하여 만든 단어나 구절입니다. 'listen'→'silent', 'earth'→'heart'처럼 철자가 완전히 같아야 합니다. 애너그램 여부 판정과 각 문자의 개수(A/B) 표시는 정확하게 계산되며, 빈도가 다른 문자 셀 아래에는 두 텍스트에서 해당 문자가 등장한 횟수의 차이(절댓값)가 Δ 뒤에 숫자로 표시됩니다.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>빈도가 다른 문자 셀 아래의 Δ 숫자는 무엇을 뜻하나요?</summary><p>두 텍스트에서 해당 문자가 등장한 횟수의 차이(절댓값)입니다. A에 2번, B에 1번 나오면 Δ1로 표시됩니다. 애너그램 여부 판정은 각 문자의 빈도를 직접 비교하는 별도 로직으로 판정되며, Δ 표시는 보조 정보일 뿐 판정에 영향을 주지 않습니다.</p></details>
+<details class="faq-item"><summary>각 문자 셀에 나오는 "3 / 1" 같은 숫자는 무엇을 뜻하나요?</summary><p>슬래시 앞이 텍스트 A에서, 뒤가 텍스트 B에서 해당 문자가 등장한 횟수입니다. 이 두 숫자는 정상적으로 계산되어 정확하게 표시됩니다.</p></details>
+<details class="faq-item"><summary>공백 문자는 빈도표에서 어떻게 표시되나요?</summary><p>빈 칸으로 두면 눈에 잘 띄지 않기 때문에 공백 문자는 "SP"라는 약자로 표시됩니다.</p></details>
+<details class="faq-item"><summary>구두점 무시 옵션은 정확히 어떤 기준으로 문자를 걸러내나요?</summary><p>유니코드 속성 정규식 <code>\\p{L}</code>(문자)과 <code>\\p{N}</code>(숫자)에 해당하지 않는 모든 문자를 제거합니다. 이 방식은 영문뿐 아니라 한글, 한자 등도 '문자'로 인식하므로 언어에 상관없이 구두점만 정확히 걸러낼 수 있습니다.</p></details>
+<details class="faq-item"><summary>한국어(완성형 한글)도 정확히 비교되나요?</summary><p>네. 완성형 한글 음절 하나는 유니코드 코드 포인트 하나에 대응하므로, 문자 단위로 순회하는 이 도구의 빈도 계산 방식으로도 '가', '나' 같은 글자를 자모로 쪼개지 않고 한 글자로 정확히 셉니다.</p></details>
+<details class="faq-item"><summary>이모지나 결합 문자도 정확히 셀 수 있나요?</summary><p>대부분의 유니코드 코드 포인트는 정확히 처리되지만, 국기 이모지나 ZWJ로 결합된 이모지처럼 여러 코드 포인트가 하나의 문자처럼 보이는 경우에는 코드 포인트 단위로 쪼개져 예상과 다르게 집계될 수 있습니다.</p></details>
+<details class="faq-item"><summary>애너그램과 팰린드롬의 차이는 무엇인가요?</summary><p>애너그램은 서로 다른 두 문자열이 같은 문자 구성을 가지는지 검사하고, 팰린드롬은 문자열 하나가 앞으로 읽으나 뒤로 읽으나 같은지 검사합니다.</p></details>`
+  },
+  en:{phA:'First text...',phB:'Second text...',h1a:'Anagram',h1b:'Checker',sub:'Check if two texts are anagrams · character frequency visualization',backLink:'← All Tools',langBtn:'🌐 한국어',pageTitle:'Anagram Checker | MODOO HUB',lblA:'Text A',lblB:'Text B',lblCase:'Ignore case',lblSpace:'Ignore spaces',lblPunct:'Ignore punctuation',lblFreq:'Character frequency',yes:'They are anagrams!',no:'Not anagrams',noteYes:'Both texts contain the same characters',noteNo:'Character composition differs',
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/anagram-checker-character-frequency-array-en.html" style="color:var(--accent);">📖 Read the guide: Anagram Detection — Why Character Frequency Beats Sorting →</a></p><h2>Anagram Checker</h2><p>An <strong>anagram</strong> is a word or phrase formed by rearranging all letters of another. The anagram verdict itself and each character's A/B counts are calculated correctly, and mismatched character cells show the absolute difference between the two counts as a number after Δ.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>What does the Δ number under a mismatched character cell mean?</summary><p>It is the absolute difference between the two texts' counts for that character. If A has it twice and B once, it shows Δ1. Whether the texts are anagrams is decided by a separate check that compares each character's frequency directly; the Δ display is supplementary and does not affect the verdict.</p></details>
+<details class="faq-item"><summary>What do the two numbers like "3 / 1" on each character cell mean?</summary><p>The number before the slash is how many times that character appears in Text A, and the one after is Text B. Both of these numbers are calculated correctly and displayed accurately.</p></details>
+<details class="faq-item"><summary>How is a space character shown in the frequency chart?</summary><p>Since a literal blank space would be hard to notice in a cell, the space character is labeled "SP" instead.</p></details>
+<details class="faq-item"><summary>What exactly does "ignore punctuation" filter out?</summary><p>It removes anything that doesn\'t match the Unicode property escapes <code>\\p{L}</code> (letter) or <code>\\p{N}</code> (number). Since this treats Korean, Chinese, and other non-Latin scripts as "letters" too, it strips only true punctuation regardless of language.</p></details>
+<details class="faq-item"><summary>Does it compare Korean (precomposed Hangul) correctly?</summary><p>Yes. Each precomposed Hangul syllable maps to a single Unicode code point, so this tool\'s character-by-character frequency counting counts a syllable like "가" or "나" as one character rather than splitting it into its component jamo.</p></details>
+<details class="faq-item"><summary>Can it correctly count emoji or combined characters?</summary><p>Most Unicode code points are handled correctly, but for flag emoji or ZWJ-joined emoji sequences, where several code points render as a single visual character, counting still happens per code point and can produce unexpected tallies.</p></details>
+<details class="faq-item"><summary>What's the difference between an anagram and a palindrome?</summary><p>An anagram checks whether two different strings share the same character composition; a palindrome checks whether one single string reads the same forwards and backwards.</p></details>`
+  },
+};
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
+function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+function applyLang(){
+  const t=_i18n[_lang];document.documentElement.lang=_lang;document.title=t.pageTitle;
+  document.getElementById('h1a').textContent=t.h1a;document.getElementById('h1b').textContent=t.h1b;
+  document.getElementById('subEl').textContent=t.sub;document.getElementById('backLink').textContent=t.backLink;document.getElementById('langBtn').textContent=t.langBtn;
+  document.getElementById('lblA').textContent=t.lblA;document.getElementById('lblB').textContent=t.lblB;
+  document.getElementById('lblCase').textContent=t.lblCase;document.getElementById('lblSpace').textContent=t.lblSpace;document.getElementById('lblPunct').textContent=t.lblPunct;
+  document.getElementById('lblFreq').textContent=t.lblFreq;
+    var _el=document.getElementById('inputA');if(_el&&t.phA!==undefined)_el.placeholder=t.phA;
+  var _el=document.getElementById('inputB');if(_el&&t.phB!==undefined)_el.placeholder=t.phB;
+document.getElementById('seoDiv').innerHTML=t.seoHtml;check();
+}
+function normalize(s){
+  let r=s;
+  if(document.getElementById('optCase').checked)r=r.toLowerCase();
+  if(document.getElementById('optSpace').checked)r=r.replace(/\s+/g,'');
+  if(document.getElementById('optPunct').checked)r=r.replace(/[^\p{L}\p{N}]/gu,'');
+  return r;
+}
+function charFreq(s){const m=new Map();for(const c of s)m.set(c,(m.get(c)||0)+1);return m;}
+function check(){
+  const t=_i18n[_lang];
+  const a=normalize(document.getElementById('inputA').value);
+  const b=normalize(document.getElementById('inputB').value);
+  const rc=document.getElementById('resultCard');
+  const fs=document.getElementById('freqSection');
+  if(!a&&!b){rc.style.display='none';fs.style.display='none';return;}
+  const fa=charFreq(a),fb=charFreq(b);
+  const allChars=new Set([...fa.keys(),...fb.keys()]);
+  let isAnagram=a.length===b.length;
+  if(isAnagram)for(const c of allChars)if((fa.get(c)||0)!==(fb.get(c)||0)){isAnagram=false;break;}
+  rc.className='result-card '+(isAnagram?'yes':'no');
+  rc.style.display='block';
+  rc.innerHTML=`<div class="result-icon">${isAnagram?'✅':'❌'}</div>
+    <div class="result-verdict">${isAnagram?t.yes:t.no}</div>
+    <div class="result-note">${isAnagram?t.noteYes:t.noteNo}</div>`;
+  if(a||b){
+    const sorted=[...allChars].sort();
+    const cells=sorted.map(c=>{
+      const ca=fa.get(c)||0,cb=fb.get(c)||0;
+      const match=ca===cb;
+      const disp=c===' '?'SP':c.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+      return `<div class="freq-cell ${match?'match':'diff'}">
+        <div class="ch">${disp}</div>
+        <div class="cnt">${ca} / ${cb}</div>
+        ${match?'':`<div class="diff-cnt">Δ${Math.abs(ca-cb)}</div>`}
+      </div>`;
+    }).join('');
+    document.getElementById('freqGrid').innerHTML=cells;
+    fs.style.display='block';
+  }else{fs.style.display='none';}
+}
+_lang=detectLang();applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

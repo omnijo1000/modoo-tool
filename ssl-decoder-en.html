@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSL Decoder — Modoo Tool</title>
+<meta name="description" content="Paste an SSL/TLS certificate in PEM format to decode it. Shows certificate type, length, a HEX preview and OpenSSL command references.">
+<link rel="canonical" href="https://modoohub.com/ssl-decoder-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/ssl-decoder.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/ssl-decoder-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/ssl-decoder.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/fonts.css">
+<!-- GA -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SSL Decoder","url":"https://modoohub.com/ssl-decoder-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Decode SSL/TLS certificate PEM files in your browser. Detect certificate type, parse base64 content, preview hex bytes, and get OpenSSL CLI reference."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What is PEM format?","acceptedAnswer":{"@type":"Answer","text":"PEM (Privacy Enhanced Mail) is a Base64-encoded certificate format wrapped in -----BEGIN...-----/-----END...----- headers. It's the most common format for SSL/TLS certificates, CSRs, and private keys, used by Apache, Nginx, and most web servers."}},{"@type":"Question","name":"What is the difference between PEM, DER, and P12?","acceptedAnswer":{"@type":"Answer","text":"PEM is Base64 text (most universal). DER is binary (used by Java, .NET). P12/PFX bundles the certificate and private key into one encrypted file (used on Windows, iOS). Convert between formats using openssl commands."}},{"@type":"Question","name":"How do I verify a certificate chain?","acceptedAnswer":{"@type":"Answer","text":"A certificate chain includes the server cert, intermediate CA cert(s), and root CA cert. Verify with: openssl verify -CAfile chain.pem cert.pem. Incomplete chains cause errors in some clients."}},{"@type":"Question","name":"Is it safe to paste a private key into an online tool?","acceptedAnswer":{"@type":"Answer","text":"No. Never paste a private key (-----BEGIN PRIVATE KEY----- or -----BEGIN RSA PRIVATE KEY-----) into any online tool. If a private key is exposed, immediately revoke the certificate and generate a new key pair. A -----BEGIN PUBLIC KEY----- block, by contrast, is meant to be shared and is safe to paste — this tool distinguishes the two and shows the correct openssl pkey -pubin command for public keys instead of the private-key commands."}},{"@type":"Question","name":"What is a CSR?","acceptedAnswer":{"@type":"Answer","text":"A Certificate Signing Request (CSR) is a file containing your domain info and public key, submitted to a CA to request a certificate. The private key is never included in the CSR."}},{"@type":"Question","name":"How do I check a certificate's fingerprint?","acceptedAnswer":{"@type":"Answer","text":"Use: openssl x509 -in cert.pem -fingerprint -sha256 -noout. The fingerprint is a unique hash of the certificate, useful for verifying you have the correct certificate."}},{"@type":"Question","name":"How do I parse a PEM with openssl?","acceptedAnswer":{"@type":"Answer","text":"Certificate: openssl x509 -in cert.pem -text -noout. CSR: openssl req -in csr.pem -text -noout. Private key: openssl rsa -in key.pem -text -noout. Generic ASN.1: openssl asn1parse -in file.pem."}},{"@type":"Question","name":"How do I convert certificate formats?","acceptedAnswer":{"@type":"Answer","text":"PEM→DER: openssl x509 -in cert.pem -outform DER -out cert.der. DER→PEM: openssl x509 -in cert.der -inform DER -outform PEM -out cert.pem. PEM→P12: openssl pkcs12 -export -in cert.pem -inkey key.pem -out cert.p12."}}]}</script>
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+textarea{width:100%;max-width:780px;height:180px;background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);color:var(--text);padding:14px 16px;border-radius:8px;font-size:12px;font-family:var(--mono);outline:none;resize:vertical;line-height:1.6;}
+textarea:focus{border-color:var(--cyan);}
+textarea::placeholder{color:var(--text-dim);}
+.error-msg{color:var(--danger);background:rgba(242,114,94,.08);border:1px solid rgba(242,114,94,.2);border-radius:8px;padding:12px 16px;font-size:13px;margin-bottom:16px;}
+.hidden{display:none;}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:16px;}
+.info-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;padding:14px 16px;}
+.info-label{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.info-value{font-size:13px;color:var(--text);font-weight:600;font-family:var(--mono);word-break:break-all;}
+.type-badge{display:inline-block;padding:3px 10px;border-radius:5px;font-size:12px;font-weight:700;}
+.type-cert{background:rgba(79,203,154,.12);color:var(--good);}
+.type-csr{background:rgba(79,166,232,.12);color:var(--info);}
+.type-key{background:rgba(242,114,94,.12);color:var(--danger);}
+.type-other{background:rgba(139,124,250,.12);color:var(--violet);}
+.hex-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;padding:14px 16px;margin-bottom:16px;}
+.hex-title{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.hex-content{font-family:var(--mono);font-size:12px;color:var(--text-dim);line-height:1.8;word-break:break-all;max-height:120px;overflow-y:auto;}
+.hex-content span{color:var(--text-muted);}
+.cli-section{background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;padding:16px 18px;margin-bottom:16px;}
+.cli-title{font-size:13px;font-weight:700;color:var(--text-muted);margin-bottom:12px;}
+.cli-cmd{background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:6px;padding:10px 14px;font-family:var(--mono);font-size:12px;color:var(--info);margin-bottom:8px;cursor:pointer;position:relative;transition:.15s;}
+.cli-cmd:hover{border-color:var(--cyan);}
+.cli-cmd-label{font-size:12px;color:var(--text-dim);margin-bottom:4px;}
+.copy-hint{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--text-dim);}
+.warn-box{background:rgba(242,114,94,.06);border:1px solid rgba(242,114,94,.2);border-radius:8px;padding:12px 16px;font-size:12px;color:var(--text-dim);line-height:1.7;margin-bottom:16px;}
+.warn-box strong{color:var(--danger);}
+</style>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/ssl-decoder-en.html">
+<meta property="og:title" content="SSL Decoder — Modoo Tool">
+<meta property="og:description" content="Paste an SSL/TLS certificate in PEM format to decode it. Shows certificate type, length, a HEX preview and OpenSSL command references.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SSL Decoder — Modoo Tool">
+<meta name="twitter:description" content="Paste an SSL/TLS certificate in PEM format to decode it. Shows certificate type, length, a HEX preview and OpenSSL command references.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" data-i18n="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='ssl-decoder.html?lang=ko'" type="button" class="lang-toggle" data-i18n="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav can-scroll-right" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding" aria-current="page">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Security · Instrument">Security · Instrument</div>
+  <h1 data-i18n="h1">SSL <span>Decoder</span></h1>
+  <p class="subtitle" data-i18n="sub">Decode SSL/TLS certificate PEM — parse content &amp; structure</p>
+
+  <label class="vh" for="pemInput" data-i18n="pemLabel">SSL/TLS certificate PEM decoder &amp; content parser</label><textarea id="pemInput" placeholder="-----BEGIN CERTIFICATE-----
+MIIDXTCCAkWgAwIBAgIJAJC1HiIAZAiIMA0GCSqGSIb3DQEBCwUAMEUxCzAJ...
+-----END CERTIFICATE-----"></textarea>
+  <div class="toolbar">
+    <button class="btn primary" onclick="doDecode()" data-i18n="btnDecode">Decode</button>
+    <button class="btn" onclick="loadSample()" data-i18n="btnSample">Sample</button>
+    <button class="btn" onclick="clearInput()" data-i18n="btnClear">Clear</button>
+  </div>
+
+  <div id="errorDiv" class="error-msg hidden"></div>
+
+  <div id="resultsSection" class="hidden">
+    <div class="result-grid" id="infoGrid"></div>
+    <div class="hex-card">
+      <div class="hex-title" data-i18n="labelHex">HEX Preview (first 64 bytes)</div>
+      <div class="hex-content" id="hexContent"></div>
+    </div>
+    <div class="cli-section">
+      <div class="cli-title" data-i18n="labelCli">OpenSSL CLI Commands</div>
+      <div id="cliCommands"></div>
+    </div>
+  </div>
+
+<div class="seo"><div id="seoArea"><h2>SSL/TLS Certificate PEM Decoder</h2><p>This tool decodes <strong>PEM (Privacy Enhanced Mail)</strong> format certificates, CSRs, and keys. Paste any PEM block and it identifies the type from the -----BEGIN...----- header string (certificate / CSR / private key / public key), decodes the Base64 to report byte length, the first 64 hex bytes, and whether the data starts with an ASN.1 SEQUENCE (0x30), then shows the matching <strong>OpenSSL CLI commands</strong>. PUBLIC KEY blocks are distinguished from PRIVATE KEY blocks and get their own openssl pkey -pubin command, so you're never shown a private-key-only command for a public key. Full X.509 field parsing (CN, issuer, SANs, extensions) requires server-side tools or the openssl command-line utility.</p><h2 class="seo-sub">FAQ</h2><details class="faq-item"><summary>Q. What is PEM format?</summary><p>A. PEM (Privacy Enhanced Mail) is a Base64-encoded certificate format wrapped in -----BEGIN...-----/-----END...----- headers. It's the most common format for SSL/TLS certificates, CSRs, and private keys, used by Apache, Nginx, and most web servers.</p></details><details class="faq-item"><summary>Q. What is the difference between PEM, DER, and P12?</summary><p>A. PEM is Base64 text (most universal). DER is binary (used by Java, .NET). P12/PFX bundles the certificate and private key into one encrypted file (used on Windows, iOS). Convert between formats using openssl commands.</p></details><details class="faq-item"><summary>Q. How do I verify a certificate chain?</summary><p>A. A certificate chain includes the server cert, intermediate CA cert(s), and root CA cert. Verify with: <code>openssl verify -CAfile chain.pem cert.pem</code>. Incomplete chains cause errors in some clients.</p></details><details class="faq-item"><summary>Q. Is it safe to paste a private key into an online tool?</summary><p>A. No. Never paste a private key (-----BEGIN PRIVATE KEY----- or -----BEGIN RSA PRIVATE KEY-----) into any online tool. If a private key is exposed, immediately revoke the certificate and generate a new key pair. A -----BEGIN PUBLIC KEY----- block, by contrast, is meant to be shared and is safe to paste — this tool distinguishes the two and shows the correct openssl pkey -pubin command for public keys instead of the private-key commands.</p></details><details class="faq-item"><summary>Q. What is a CSR?</summary><p>A. A Certificate Signing Request (CSR) is a file containing your domain info and public key, submitted to a CA to request a certificate. The private key is never included in the CSR.</p></details><details class="faq-item"><summary>Q. How do I check a certificate's fingerprint?</summary><p>A. Use: <code>openssl x509 -in cert.pem -fingerprint -sha256 -noout</code>. The fingerprint is a unique hash of the certificate, useful for verifying you have the correct certificate.</p></details><details class="faq-item"><summary>Q. How do I parse a PEM with openssl?</summary><p>A. Certificate: <code>openssl x509 -in cert.pem -text -noout</code>. CSR: <code>openssl req -in csr.pem -text -noout</code>. Private key: <code>openssl rsa -in key.pem -text -noout</code>. Generic ASN.1: <code>openssl asn1parse -in file.pem</code>.</p></details><details class="faq-item"><summary>Q. How do I convert certificate formats?</summary><p>A. PEM→DER: <code>openssl x509 -in cert.pem -outform DER -out cert.der</code>. DER→PEM: <code>openssl x509 -in cert.der -inform DER -outform PEM -out cert.pem</code>. PEM→P12: <code>openssl pkcs12 -export -in cert.pem -inkey key.pem -out cert.p12</code>.</p></details></div></div>
+</main>
+
+<script>
+const SAMPLE_PEM = `-----BEGIN CERTIFICATE-----
+MIIDvTCCAqWgAwIBAgIULBd68UAUFXtQRhIMI5qAOIg3G1MwDQYJKoZIhvcNAQEL
+BQAwbjELMAkGA1UEBhMCVVMxDzANBgNVBAgMBk5ldmFkYTESMBAGA1UEBwwJTGFz
+IFZlZ2FzMREwDwYDVQQKDAhJbnRlcm5hbDEMMAoGA1UECwwDV2ViMRkwFwYDVQQD
+DBB0ZXN0LmV4YW1wbGUuY29tMB4XDTI2MDczMDE1MDI0NFoXDTI3MDczMDE1MDI0
+NFowbjELMAkGA1UEBhMCVVMxDzANBgNVBAgMBk5ldmFkYTESMBAGA1UEBwwJTGFz
+IFZlZ2FzMREwDwYDVQQKDAhJbnRlcm5hbDEMMAoGA1UECwwDV2ViMRkwFwYDVQQD
+DBB0ZXN0LmV4YW1wbGUuY29tMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKC
+AQEA1bx91j5VV4LHVTALLUT2CX0fbecOd04UEJ0dEhSQSoEuf4pNAsUByDXyc5+Z
+g/VoV+KNiXA5liJM63Dkt4Gkw+CG7osb5dLIbgob8qExWGz4V52+42QIpDkzrdJ1
+Wcv+2rcq+ia7MUigJVA+1mCzydTJkdFKnDfK37M/LZM3afw3HbC0Vo08qEKYXSy6
+SN2ft9RH3iOM0shNuXFUTCxRdTsMYHH58V9T3R4aF+FFaWySIp5qbJwiHS60G4Z4
+SVWJulEDJpsPg6yn8tydUD7r8ejUB4dc417RYsArMyvfBUkqGyYCA/fjHJS1EO6W
+ZghkHdsWbMlZhmpS6Lwd8cnHZQIDAQABo1MwUTAdBgNVHQ4EFgQUKeVRC4TC8OAm
+Z2STEDu6R477FKAwHwYDVR0jBBgwFoAUKeVRC4TC8OAmZ2STEDu6R477FKAwDwYD
+VR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAc1k07uzIfXMnnlSu5may
+5lftEDw5px+/6lm5EfSpK393w4XeL1nsP41wo2d7UhmAqi53U+iIZdY3wvBMyoms
+dtEbQZTNh+brAvVH307choZshUR4jRJt9yKTVJ3XUU2U0ArKIzf4uBfMaTPrMhOP
+mc0V1UJXbLXuiRAwyeGxTg4hKeZlx9jUjHou1nyO3LEhrlEJwiFUrRcpfXGZgzDS
+tBA0nJk7tVQM8JJQ6IuQ8+qXtt2z2eXSyVMZHXraYCjrD0JpHph5neSfxFvondnF
+hZqKUP4f7d5fb50O5Xb+VJKGXKg5L+RQoUnfbEkYRpj5mqmhFyIB/qzJALdLHz79
+dg==
+-----END CERTIFICATE-----`;
+
+function doDecode() {
+  const pem = document.getElementById('pemInput').value.trim();
+  if (!pem) {
+    showError((_i18n[currentLang] || _i18n.ko).errEmpty || '인증서를 붙여넣으세요.'); return;
+  }
+  hideError();
+  try {
+    const result = decodePem(pem);
+    renderResults(result);
+  } catch(e) {
+    showError((_i18n[currentLang] || _i18n.ko).errInvalid || '유효한 PEM 형식이 아닙니다.');
+  }
+}
+
+function decodePem(pem) {
+  const typeMatch = pem.match(/-----BEGIN ([^-]+)-----/);
+  if (!typeMatch) throw new Error('NO_HEADER');
+  const type = typeMatch[1].trim();
+  const b64 = pem.replace(/-----[^-]+-----/g, '').replace(/\s/g, '');
+  if (!b64) throw new Error('NO_DATA');
+  let binary;
+  try { binary = atob(b64); } catch(e) { throw new Error('INVALID_B64'); }
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const hex = Array.from(bytes.slice(0, 64)).map(b => b.toString(16).padStart(2, '0')).join(' ');
+  // Detect ASN.1 header: 0x30 = SEQUENCE
+  const isAsn1 = bytes[0] === 0x30;
+  // Parse basic ASN.1 length
+  let asn1Len = 0;
+  if (isAsn1 && bytes[1] === 0x82) {
+    asn1Len = (bytes[2] << 8) | bytes[3];
+  } else if (isAsn1 && bytes[1] < 0x80) {
+    asn1Len = bytes[1];
+  }
+  return { type, b64Length: b64.length, rawBytes: bytes.length, hex, isAsn1, asn1Len };
+}
+
+function getTypeClass(type) {
+  if (type.includes('CERTIFICATE') && !type.includes('REQUEST')) return 'type-cert';
+  if (type.includes('REQUEST') || type.includes('CSR')) return 'type-csr';
+  if (type.includes('PUBLIC KEY')) return 'type-other';
+  if (type.includes('KEY')) return 'type-key';
+  return 'type-other';
+}
+
+function renderResults(r) {
+  const t = _i18n[currentLang] || _i18n.ko;
+  const badgeClass = getTypeClass(r.type);
+  document.getElementById('infoGrid').innerHTML = `
+    <div class="info-card">
+      <div class="info-label">${t.labelType || 'Type'}</div>
+      <div class="info-value"><span class="type-badge ${badgeClass}">${escHtml(r.type)}</span></div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">${t.labelB64Len || 'Base64 Length'}</div>
+      <div class="info-value">${r.b64Length.toLocaleString()} chars</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">${t.labelBytes || 'DER Bytes'}</div>
+      <div class="info-value">${r.rawBytes.toLocaleString()} bytes</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">ASN.1</div>
+      <div class="info-value">${r.isAsn1 ? (t.asn1Yes || '✓ SEQUENCE') : (t.asn1No || '— Not ASN.1')}</div>
+    </div>
+  `;
+
+  // HEX display with offset markers
+  const hexPairs = r.hex.split(' ');
+  const hexHtml = hexPairs.map((pair, i) => {
+    const offset = (i % 16 === 0) ? `<span style="color:var(--text-dim);margin-right:8px;">${i.toString(16).padStart(4,'0')}</span>` : '';
+    const nl = (i > 0 && i % 16 === 0) ? '<br>' : '';
+    return `${nl}${offset}${pair} `;
+  }).join('');
+  document.getElementById('hexContent').innerHTML = hexHtml;
+
+  // CLI commands
+  const isPubKey = r.type.includes('PUBLIC KEY');
+  const isKey = r.type.includes('KEY') && !isPubKey;
+  const isCsr = r.type.includes('REQUEST');
+  let cmds = [];
+  if (r.type.includes('CERTIFICATE') && !isCsr) {
+    cmds = [
+      { label: t.cliParseCert || 'Parse certificate details', cmd: 'openssl x509 -in cert.pem -text -noout' },
+      { label: t.cliFingerprint || 'Get certificate fingerprint (SHA256)', cmd: 'openssl x509 -in cert.pem -fingerprint -sha256 -noout' },
+      { label: t.cliDates || 'Check validity dates', cmd: 'openssl x509 -in cert.pem -dates -noout' },
+      { label: t.cliToDer || 'Convert PEM to DER', cmd: 'openssl x509 -in cert.pem -outform DER -out cert.der' },
+    ];
+  } else if (isCsr) {
+    cmds = [
+      { label: t.cliParseCsr || 'Parse CSR details', cmd: 'openssl req -in cert.csr -text -noout' },
+      { label: t.cliVerifyCsr || 'Verify CSR signature', cmd: 'openssl req -in cert.csr -verify -noout' },
+    ];
+  } else if (isPubKey) {
+    cmds = [
+      { label: t.cliParsePubKey || 'Parse public key info', cmd: 'openssl pkey -pubin -in pubkey.pem -text -noout' },
+    ];
+  } else if (isKey) {
+    cmds = [
+      { label: t.cliParseKey || 'Parse RSA key info', cmd: 'openssl rsa -in key.pem -text -noout' },
+      { label: t.cliKeyCheck || 'Check key consistency', cmd: 'openssl rsa -in key.pem -check' },
+    ];
+  } else {
+    cmds = [
+      { label: t.cliGeneric || 'Inspect PEM content', cmd: 'openssl asn1parse -in file.pem' },
+    ];
+  }
+  document.getElementById('cliCommands').innerHTML = cmds.map(c =>
+    `<div class="cli-cmd" onclick="copyCmd('${escAttr(c.cmd)}', this)">
+      <div class="cli-cmd-label">${escHtml(c.label)}</div>
+      <code>${escHtml(c.cmd)}</code>
+      <span class="copy-hint">click to copy</span>
+    </div>`
+  ).join('');
+
+  document.getElementById('resultsSection').classList.remove('hidden');
+}
+
+function copyCmd(cmd, el) {
+  navigator.clipboard.writeText(cmd).then(() => {
+    const hint = el.querySelector('.copy-hint');
+    const orig = hint.textContent;
+    hint.textContent = '✓ copied!';
+    setTimeout(() => hint.textContent = orig, 1500);
+  });
+}
+
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escAttr(s) { return String(s||'').replace(/'/g,"\\'"); }
+
+function showError(msg) {
+  const el = document.getElementById('errorDiv');
+  el.textContent = msg; el.classList.remove('hidden');
+  document.getElementById('resultsSection').classList.add('hidden');
+}
+function hideError() { document.getElementById('errorDiv').classList.add('hidden'); }
+
+function loadSample() {
+  document.getElementById('pemInput').value = SAMPLE_PEM;
+  doDecode();
+}
+function clearInput() {
+  document.getElementById('pemInput').value = '';
+  hideError();
+  document.getElementById('resultsSection').classList.add('hidden');
+}
+
+const _i18n = {
+  ko: {pemLabel:'SSL/TLS 인증서 PEM 디코더·내용 파싱',
+    pageTitle: 'SSL 디코더 — 모두의 툴',
+    h1: 'SSL <span>디코더</span>',
+    sub: 'SSL/TLS 인증서 PEM 디코더·내용 파싱',
+    backLink: '← 모두의 툴', langBtn: '🌐 EN',
+    btnDecode: '디코드', btnSample: '샘플', btnClear: '지우기',
+    labelType: '유형', labelB64Len: 'Base64 길이', labelBytes: 'DER 바이트',
+    labelHex: 'HEX 미리보기 (처음 64바이트)', labelCli: 'OpenSSL CLI 명령어',
+    asn1Yes: '✓ SEQUENCE', asn1No: '— ASN.1 아님',
+    errEmpty: '인증서를 붙여넣으세요.', errInvalid: '유효한 PEM 형식이 아닙니다.',
+    cliParseCert: '인증서 상세 파싱', cliFingerprint: '지문 확인 (SHA256)', cliDates: '유효기간 확인', cliToDer: 'DER 변환',
+    cliParseCsr: 'CSR 상세 파싱', cliVerifyCsr: 'CSR 서명 검증',
+    cliParsePubKey: '공개키 정보 파싱', cliParseKey: 'RSA 키 정보', cliKeyCheck: '키 무결성 확인', cliGeneric: 'ASN.1 파싱',
+    seoHtml:`<h2>SSL/TLS 인증서 PEM 디코더</h2><p><strong>PEM(Privacy Enhanced Mail)</strong> 형식은 Base64로 인코딩된 인증서 데이터를 텍스트 헤더(-----BEGIN CERTIFICATE-----)로 감싼 형식입니다. 이 도구는 PEM 데이터를 붙여넣으면 -----BEGIN...----- 헤더 문자열로 유형(인증서/CSR/개인키/공개키)을 판별하고, Base64를 디코딩해 바이트 길이·HEX 미리보기(처음 64바이트)·ASN.1 SEQUENCE(0x30) 여부를 확인한 뒤, 유형에 맞는 OpenSSL 명령어를 안내합니다. PUBLIC KEY는 PRIVATE KEY와 구분해 별도의 openssl pkey -pubin 명령어를 제공하므로 개인키용 명령어를 공개키에 잘못 적용하는 일이 없습니다. 완전한 X.509 필드 파싱(CN, 발급자, SAN 등)은 서버 측 라이브러리나 openssl 명령어가 필요합니다.</p><h2 class="seo-sub">자주 묻는 질문</h2><details class="faq-item"><summary>Q. PEM 형식이란 무엇인가요?</summary><p>A. PEM(Privacy Enhanced Mail)은 Base64로 인코딩된 인증서 데이터를 -----BEGIN...-----/-----END...------ 헤더로 감싼 텍스트 형식입니다. 인증서(.crt, .pem), CSR(.csr), 개인키(.key) 모두 이 형식을 사용합니다.</p></details><details class="faq-item"><summary>Q. PEM, DER, P12의 차이는?</summary><p>A. PEM은 Base64 텍스트 형식으로 가장 범용적입니다. DER은 바이너리 형식으로 Java 등에서 사용됩니다. P12/PFX는 인증서와 개인키를 하나의 암호화된 파일에 저장하는 형식으로 Windows나 iOS에서 많이 사용됩니다.</p></details><details class="faq-item"><summary>Q. 인증서 체인을 어떻게 확인하나요?</summary><p>A. 인증서 체인은 서버 인증서, 중간 CA 인증서, 루트 CA 인증서로 구성됩니다. openssl 명령어로 확인: <code>openssl verify -CAfile chain.pem cert.pem</code></p></details><details class="faq-item"><summary>Q. 개인키 노출 위험은?</summary><p>A. 개인키(-----BEGIN PRIVATE KEY----- 또는 -----BEGIN RSA PRIVATE KEY-----)는 절대 공개하거나 온라인 도구에 붙여넣지 마세요. 개인키가 노출되면 인증서를 즉시 폐기하고 재발급받아야 합니다. 반대로 -----BEGIN PUBLIC KEY-----는 이름 그대로 공개해도 안전한 공개키이므로 이 도구는 개인키와 구분해 별도의 openssl pkey -pubin 명령어를 안내합니다.</p></details><details class="faq-item"><summary>Q. CSR이란 무엇인가요?</summary><p>A. CSR(Certificate Signing Request)은 인증서 서명 요청으로, 도메인 정보와 공개키를 포함하여 CA(인증기관)에 인증서 발급을 요청할 때 사용합니다. 개인키는 포함되지 않습니다.</p></details><details class="faq-item"><summary>Q. 인증서 지문을 확인하는 방법은?</summary><p>A. openssl 명령어로 확인합니다: <code>openssl x509 -in cert.pem -fingerprint -sha256 -noout</code>. 지문은 인증서의 고유 식별자로, 동일한 인증서인지 확인할 때 사용합니다.</p></details><details class="faq-item"><summary>Q. openssl 명령어로 PEM을 파싱하는 방법은?</summary><p>A. 인증서 전체 내용 파싱: <code>openssl x509 -in cert.pem -text -noout</code>. CSR 파싱: <code>openssl req -in csr.pem -text -noout</code>. 개인키 파싱: <code>openssl rsa -in key.pem -text -noout</code>.</p></details><details class="faq-item"><summary>Q. 인증서 형식을 변환하는 방법은?</summary><p>A. PEM→DER: <code>openssl x509 -in cert.pem -outform DER -out cert.der</code>. DER→PEM: <code>openssl x509 -in cert.der -inform DER -outform PEM -out cert.pem</code>. PEM→P12: <code>openssl pkcs12 -export -in cert.pem -inkey key.pem -out cert.p12</code>.</p></details>`
+  },
+  en: {pemLabel:'SSL/TLS certificate PEM decoder & content parser',
+    pageTitle: 'SSL Decoder — Modoo Tool',
+    h1: 'SSL <span>Decoder</span>',
+    sub: 'Decode SSL/TLS certificate PEM — parse content & structure',
+    backLink: '← All Tools', langBtn:'🌐 한국어',
+    btnDecode: 'Decode', btnSample: 'Sample', btnClear: 'Clear',
+    labelType: 'Type', labelB64Len: 'Base64 Length', labelBytes: 'DER Bytes',
+    labelHex: 'HEX Preview (first 64 bytes)', labelCli: 'OpenSSL CLI Commands',
+    asn1Yes: '✓ SEQUENCE', asn1No: '— Not ASN.1',
+    errEmpty: 'Please paste a PEM certificate.', errInvalid: 'Not a valid PEM format.',
+    cliParseCert: 'Parse certificate details', cliFingerprint: 'Get fingerprint (SHA256)', cliDates: 'Check validity dates', cliToDer: 'Convert to DER',
+    cliParseCsr: 'Parse CSR details', cliVerifyCsr: 'Verify CSR signature',
+    cliParsePubKey: 'Parse public key info', cliParseKey: 'Parse RSA key info', cliKeyCheck: 'Check key consistency', cliGeneric: 'Parse ASN.1 structure',
+    seoHtml:`<h2>SSL/TLS Certificate PEM Decoder</h2><p>This tool decodes <strong>PEM (Privacy Enhanced Mail)</strong> format certificates, CSRs, and keys. Paste any PEM block and it identifies the type from the -----BEGIN...----- header string (certificate / CSR / private key / public key), decodes the Base64 to report byte length, the first 64 hex bytes, and whether the data starts with an ASN.1 SEQUENCE (0x30), then shows the matching <strong>OpenSSL CLI commands</strong>. PUBLIC KEY blocks are distinguished from PRIVATE KEY blocks and get their own openssl pkey -pubin command, so you're never shown a private-key-only command for a public key. Full X.509 field parsing (CN, issuer, SANs, extensions) requires server-side tools or the openssl command-line utility.</p><h2 class="seo-sub">FAQ</h2><details class="faq-item"><summary>Q. What is PEM format?</summary><p>A. PEM (Privacy Enhanced Mail) is a Base64-encoded certificate format wrapped in -----BEGIN...-----/-----END...----- headers. It&apos;s the most common format for SSL/TLS certificates, CSRs, and private keys, used by Apache, Nginx, and most web servers.</p></details><details class="faq-item"><summary>Q. What is the difference between PEM, DER, and P12?</summary><p>A. PEM is Base64 text (most universal). DER is binary (used by Java, .NET). P12/PFX bundles the certificate and private key into one encrypted file (used on Windows, iOS). Convert between formats using openssl commands.</p></details><details class="faq-item"><summary>Q. How do I verify a certificate chain?</summary><p>A. A certificate chain includes the server cert, intermediate CA cert(s), and root CA cert. Verify with: <code>openssl verify -CAfile chain.pem cert.pem</code>. Incomplete chains cause errors in some clients.</p></details><details class="faq-item"><summary>Q. Is it safe to paste a private key into an online tool?</summary><p>A. No. Never paste a private key (-----BEGIN PRIVATE KEY----- or -----BEGIN RSA PRIVATE KEY-----) into any online tool. If a private key is exposed, immediately revoke the certificate and generate a new key pair. A -----BEGIN PUBLIC KEY----- block, by contrast, is meant to be shared and is safe to paste — this tool distinguishes the two and shows the correct openssl pkey -pubin command for public keys instead of the private-key commands.</p></details><details class="faq-item"><summary>Q. What is a CSR?</summary><p>A. A Certificate Signing Request (CSR) is a file containing your domain info and public key, submitted to a CA to request a certificate. The private key is never included in the CSR.</p></details><details class="faq-item"><summary>Q. How do I check a certificate&apos;s fingerprint?</summary><p>A. Use: <code>openssl x509 -in cert.pem -fingerprint -sha256 -noout</code>. The fingerprint is a unique hash of the certificate, useful for verifying you have the correct certificate.</p></details><details class="faq-item"><summary>Q. How do I parse a PEM with openssl?</summary><p>A. Certificate: <code>openssl x509 -in cert.pem -text -noout</code>. CSR: <code>openssl req -in csr.pem -text -noout</code>. Private key: <code>openssl rsa -in key.pem -text -noout</code>. Generic ASN.1: <code>openssl asn1parse -in file.pem</code>.</p></details><details class="faq-item"><summary>Q. How do I convert certificate formats?</summary><p>A. PEM→DER: <code>openssl x509 -in cert.pem -outform DER -out cert.der</code>. DER→PEM: <code>openssl x509 -in cert.der -inform DER -outform PEM -out cert.pem</code>. PEM→P12: <code>openssl pkcs12 -export -in cert.pem -inkey key.pem -out cert.p12</code>.</p></details>`
+  },
+};
+
+let currentLang = detectLang();
+function detectLang(){
+  const p=new URLSearchParams(location.search).get('lang');
+  if(p&&_i18n[p])return p;
+  const s=localStorage.getItem('modoo_lang');
+  if(s&&_i18n[s])return s;
+  const n=navigator.language||'';
+  if(n.startsWith('zh'))return 'en';
+  if(n.startsWith('ja'))return 'en';
+  if(n.startsWith('ko'))return 'ko';
+  return 'en';
+}
+function applyLang(l){
+  const t=_i18n[l]||_i18n.ko;
+  document.documentElement.lang=l;
+  document.title=t.pageTitle;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const v=t[el.dataset.i18n];
+    if(v!==undefined)el.innerHTML=v;
+  });
+  document.getElementById('seoArea').innerHTML=t.seoHtml;
+  if(document.getElementById('pemInput').value.trim()){try{doDecode();}catch(e){}}
+}
+function toggleLang(){
+  const order=['ko','en'];
+  const next=order[(order.indexOf(currentLang)+1)%order.length];
+  currentLang=next;
+  localStorage.setItem('modoo_lang',next);
+  const url=new URL(location.href);
+  url.searchParams.set('lang',next);
+  history.replaceState(null,'',url);
+  applyLang(next);
+}
+document.addEventListener('DOMContentLoaded',()=>applyLang(currentLang));
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

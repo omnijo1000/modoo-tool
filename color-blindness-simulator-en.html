@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Blindness Simulator | MODOO HUB</title>
+<meta name="description" content="Simulate how an image looks with color vision deficiency, including red-green, blue-yellow and total color blindness. Free online color accessibility tool.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+/* page-specific: dynamic result cards generated in JS (renderAll), not covered by shared primitives */
+.sim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:16px;}
+.sim-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;overflow:hidden;}
+.sim-header{padding:8px 12px;background:rgba(255,255,255,0.03);display:flex;justify-content:space-between;align-items:center;}
+.sim-name{font-size:12px;font-weight:700;color:var(--text-muted);}
+.sim-info{font-size:12px;color:var(--text-dim);font-family:var(--mono);}
+.sim-canvas{width:100%;display:block;}
+.dl-row{padding:8px 12px;display:flex;justify-content:flex-end;}
+.guide-links{display:none;}
+html[lang="ko"] .guide-links{display:block;}
+.guide-links-en{display:none;}
+html[lang="en"] .guide-links-en{display:block;}
+</style>
+<link rel="canonical" href="https://modoohub.com/color-blindness-simulator-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/color-blindness-simulator.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/color-blindness-simulator-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/color-blindness-simulator.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Color Blindness Simulator","url":"https://modoohub.com/color-blindness-simulator-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Simulate how an image looks with color vision deficiency, including red-green, blue-yellow and total color blindness. Free online color accessibility tool."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Does the \"achromatopsia\" simulation actually produce a true grayscale image?","acceptedAnswer":{"@type":"Answer","text":"Yes. Feeding pure red (255,0,0) into the achromatopsia filter produces a neutral gray like (76,76,76) with all three channels equal."}},{"@type":"Question","name":"What format do the transform matrices use?","acceptedAnswer":{"@type":"Answer","text":"Each transform matrix is a standard 3-row-by-4-column layout — 4 values per R/G/B output channel (3 weights plus 1 offset), 12 numbers total. The calculation code reads the 3 weights for each channel (indices 0–2, 4–6, 8–10)."}},{"@type":"Question","name":"Are the red-green colorblindness simulations (protanopia/deuteranopia) computed the same way?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every type except \"Normal vision\" uses the same 12-number matrix structure and goes through the identical calculation function, so they are all transformed the same way. Achromatopsia just makes the correct answer — pure gray — trivially easy to verify by eye."}},{"@type":"Question","name":"Is \"matrix-based approximation, not a perfect representation\" an accurate way to describe this?","acceptedAnswer":{"@type":"Answer","text":"Yes. The transform matrices are models that approximate real color vision, so results are close to the real experience but can differ slightly. Exact hues are not guaranteed."}},{"@type":"Question","name":"Can it be used for design review?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is useful for checking the direction in which colors appear under each vision type. Because the matrices are approximations, exact hue or saturation is not guaranteed, so for projects where accessibility review actually matters, cross-checking against another verified color blindness simulation tool is safer."}},{"@type":"Question","name":"What's the difference between protanopia and deuteranopia?","acceptedAnswer":{"@type":"Answer","text":"Protanopia involves missing or non-functional red-sensing cone cells, while deuteranopia involves the green-sensing cones. The affected cone type differs, but both result in difficulty distinguishing red from green."}},{"@type":"Question","name":"Is my image uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Everything from loading the image to drawing it on a canvas and transforming its pixels happens entirely in the browser — the file is never transmitted anywhere."}},{"@type":"Question","name":"Can this tool diagnose color blindness?","acceptedAnswer":{"@type":"Answer","text":"No. This is a design-review tool meant to give color-normal users a sense of how an image might look to others — actual diagnosis requires a professional eye exam, such as an Ishihara test."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/color-blindness-simulator-en.html">
+<meta property="og:title" content="Color Blindness Simulator | MODOO HUB">
+<meta property="og:description" content="Simulate how an image looks with color vision deficiency, including red-green, blue-yellow and total color blindness. Free online color accessibility tool.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Color Blindness Simulator | MODOO HUB">
+<meta name="twitter:description" content="Simulate how an image looks with color vision deficiency, including red-green, blue-yellow and total color blindness. Free online color accessibility tool.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='color-blindness-simulator.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools" aria-current="page">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Image · Instrument">Image · Instrument</div>
+  <h1><span id="h1Accent">Color Blindness</span> Simulator</h1>
+  <p class="subtitle" id="subEl">Simulate images for various color vision deficiencies</p>
+  <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()" tabindex="0" role="button">
+    <div class="drop-icon">👁️</div>
+    <div class="drop-text" id="dropText">Drop an image or click to browse</div>
+  </div>
+  <input type="file" id="fileInput" accept="image/*" aria-labelledby="dropText">
+  <div id="typeRow" style="display:none">
+    <div class="type-pills" id="pillRow"></div>
+    <div class="sim-grid" id="simGrid"></div>
+  </div>
+  <div class="seo" id="seoDiv"><h2>Color Blindness Simulator</h2><p>Each vision-type's transform matrix is a standard 12-number layout — 4 values per R/G/B output channel (3 weights plus 1 offset) — and the transform function (<code>applyMatrix</code>) reads the 3 weights for each channel (indices 0–2, 4–6, 8–10). For example, applying the "achromatopsia" matrix (the standard grayscale-luminance formula repeated three times) to pure red (255,0,0) produces a neutral gray (76,76,76) with all three channels equal.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>Does the "achromatopsia" simulation actually produce a true grayscale image?</summary><p>Yes. Feeding pure red (255,0,0) into the achromatopsia filter produces a neutral gray like (76,76,76) with all three channels equal.</p></details>
+<details class="faq-item"><summary>What format do the transform matrices use?</summary><p>Each transform matrix is a standard 3-row-by-4-column layout — 4 values per R/G/B output channel (3 weights plus 1 offset), 12 numbers total. The calculation code reads the 3 weights for each channel (indices 0–2, 4–6, 8–10).</p></details>
+<details class="faq-item"><summary>Are the red-green colorblindness simulations (protanopia/deuteranopia) computed the same way?</summary><p>Yes. Every type except "Normal vision" uses the same 12-number matrix structure and goes through the identical calculation function, so they are all transformed the same way. Achromatopsia just makes the correct answer — pure gray — trivially easy to verify by eye.</p></details>
+<details class="faq-item"><summary>Is "matrix-based approximation, not a perfect representation" an accurate way to describe this?</summary><p>Yes. The transform matrices are models that approximate real color vision, so results are close to the real experience but can differ slightly. Exact hues are not guaranteed.</p></details>
+<details class="faq-item"><summary>Can it be used for design review?</summary><p>Yes. It is useful for checking the direction in which colors appear under each vision type. Because the matrices are approximations, exact hue or saturation is not guaranteed, so for projects where accessibility review actually matters, cross-checking against another verified color blindness simulation tool is safer.</p></details>
+<details class="faq-item"><summary>What's the difference between protanopia and deuteranopia?</summary><p>Protanopia involves missing or non-functional red-sensing cone cells, while deuteranopia involves the green-sensing cones. The affected cone type differs, but both result in difficulty distinguishing red from green.</p></details>
+<details class="faq-item"><summary>Is my image uploaded to a server?</summary><p>No. Everything from loading the image to drawing it on a canvas and transforming its pixels happens entirely in the browser — the file is never transmitted anywhere.</p></details>
+<details class="faq-item"><summary>Can this tool diagnose color blindness?</summary><p>No. This is a design-review tool meant to give color-normal users a sense of how an image might look to others — actual diagnosis requires a professional eye exam, such as an Ishihara test.</p></details></div>
+</main>
+<script>
+const LANGS=['ko','en'];let _lang='ko',_img=null;
+const TYPES=[
+  {key:'normal',matrix:null},
+  {key:'protanopia',matrix:[0.567,0.433,0,0,0.558,0.442,0,0,0,0.242,0.758,0]},
+  {key:'deuteranopia',matrix:[0.625,0.375,0,0,0.7,0.3,0,0,0,0.3,0.7,0]},
+  {key:'tritanopia',matrix:[0.95,0.05,0,0,0,0.433,0.567,0,0,0,0.475,0.525]},
+  {key:'achromatopsia',matrix:[0.299,0.587,0.114,0,0.299,0.587,0.114,0,0.299,0.587,0.114,0]},
+  {key:'protanomaly',matrix:[0.817,0.183,0,0,0.333,0.667,0,0,0,0.125,0.875,0]},
+  {key:'deuteranomaly',matrix:[0.8,0.2,0,0,0.258,0.742,0,0,0,0.142,0.858,0]},
+];
+const NAMES={
+  ko:{normal:'정상 시각',protanopia:'제1색맹 (적색맹)',deuteranopia:'제2색맹 (녹색맹)',tritanopia:'제3색맹 (청황색맹)',achromatopsia:'전색맹',protanomaly:'제1색약',deuteranomaly:'제2색약'},
+  en:{normal:'Normal vision',protanopia:'Protanopia (red blind)',deuteranopia:'Deuteranopia (green blind)',tritanopia:'Tritanopia (blue-yellow)',achromatopsia:'Achromatopsia (total)',protanomaly:'Protanomaly (mild red)',deuteranomaly:'Deuteranomaly (mild green)'},
+};
+const INFO={
+  ko:{normal:'색각 정상',protanopia:'남성의 약 1%',deuteranopia:'남성의 약 1%',tritanopia:'0.003%',achromatopsia:'0.001%',protanomaly:'남성의 1%',deuteranomaly:'남성의 5%'},
+  en:{normal:'Base reference',protanopia:'~1% of males',deuteranopia:'~1% of males',tritanopia:'0.003%',achromatopsia:'0.001%',protanomaly:'~1% of males',deuteranomaly:'~5% of males'},
+};
+const _i18n={
+  ko:{h1Accent:'색맹',sub:'이미지를 다양한 색각 유형으로 시뮬레이션합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',dropText:'이미지를 드래그하거나 클릭하세요',dlBtn:'다운로드',
+    seoHtml:`<h2>색맹 시뮬레이터</h2><p>각 색각 유형의 변환 행렬은 R·G·B 각 출력 채널마다 4개 값(가중치 3개 + 보정값 1개)씩 총 12개 숫자로 이루어져 있고, 변환 함수(<code>applyMatrix</code>)는 채널마다 해당 3개 가중치를 읽어 계산합니다(인덱스 0~2, 4~6, 8~10). 예를 들어 '전색맹' 행렬(표준 흑백 변환 공식이 3번 반복된 형태)을 순수한 빨간색(255,0,0)에 적용하면 R·G·B 값이 모두 같은 완전한 회색(76,76,76)이 나옵니다.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>'전색맹' 시뮬레이션 결과가 실제로 완전한 회색조로 나오나요?</summary><p>네. 순수한 빨간색(255,0,0)을 전색맹 필터에 넣으면 (76,76,76)처럼 R·G·B 값이 모두 같은 완전한 회색이 나옵니다.</p></details>
+<details class="faq-item"><summary>변환 행렬은 어떤 형식인가요?</summary><p>각 변환 행렬은 R·G·B 출력 채널마다 4개 값(가중치 3개+보정값 1개)씩 3행 4열, 총 12개 숫자로 구성된 표준 형식입니다. 계산 코드는 채널마다 해당 3개 가중치(인덱스 0~2, 4~6, 8~10)를 읽어 변환합니다.</p></details>
+<details class="faq-item"><summary>적록색맹(제1·제2색맹) 시뮬레이션도 같은 방식으로 계산되나요?</summary><p>네. '정상 시각'을 제외한 모든 유형이 같은 12개 값짜리 행렬 구조를 쓰고 같은 계산 함수를 거치므로 동일한 방식으로 변환됩니다. 전색맹에서 정답(완전한 회색)이 눈으로 바로 검증하기 쉬울 뿐입니다.</p></details>
+<details class="faq-item"><summary>"행렬 기반 근사값이라 완벽하지 않다"는 설명이 정확한 표현인가요?</summary><p>네. 변환 행렬은 실제 색각 경험을 근사한 모델이라, 결과는 실제 경험과 비슷하지만 미세하게 다를 수 있습니다. 정확한 색조까지 보장하는 것은 아닙니다.</p></details>
+<details class="faq-item"><summary>디자인 검토용으로 참고할 수 있나요?</summary><p>네. 각 색각 유형에서 색상이 어떻게 보이는지 방향성을 확인하는 데 쓸 수 있습니다. 다만 행렬 기반 근사값이라 정확한 색조나 채도까지 보장하지는 않으므로, 접근성 검토가 중요한 프로젝트라면 다른 검증된 색맹 시뮬레이션 도구와 함께 교차 확인하는 것이 안전합니다.</p></details>
+<details class="faq-item"><summary>적색맹과 녹색맹의 차이는 무엇인가요?</summary><p>적색맹(제1색맹)은 적색을 감지하는 원추세포가 없거나 기능이 떨어지고, 녹색맹(제2색맹)은 녹색을 감지하는 원추세포가 그렇습니다. 원인이 되는 원추세포는 다르지만 결과적으로 둘 다 적색과 녹색을 구별하기 어렵다는 공통점이 있습니다.</p></details>
+<details class="faq-item"><summary>이미지가 서버로 업로드되나요?</summary><p>아니요. 이미지 로딩부터 캔버스에 그려 픽셀을 변환하는 과정까지 모두 브라우저 안에서 이루어지며, 파일은 어디로도 전송되지 않습니다.</p></details>
+<details class="faq-item"><summary>이 도구로 색맹 여부를 진단할 수 있나요?</summary><p>아니요. 이 도구는 색각 정상인 사용자가 이미지가 어떻게 보일지 참고하는 디자인 검토용 도구이며, 실제 색맹 진단에는 안과에서의 이시하라 검사 등 전문적인 검사가 필요합니다.</p></details>`
+  },
+  en:{h1Accent:'Color Blindness',sub:'Simulate images for various color vision deficiencies',backLink:'← All Tools',langBtn:'🌐 한국어',dropText:'Drop an image or click to browse',dlBtn:'Download',
+    seoHtml:`<h2>Color Blindness Simulator</h2><p>Each vision-type's transform matrix is a standard 12-number layout — 4 values per R/G/B output channel (3 weights plus 1 offset) — and the transform function (<code>applyMatrix</code>) reads the 3 weights for each channel (indices 0–2, 4–6, 8–10). For example, applying the "achromatopsia" matrix (the standard grayscale-luminance formula repeated three times) to pure red (255,0,0) produces a neutral gray (76,76,76) with all three channels equal.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>Does the "achromatopsia" simulation actually produce a true grayscale image?</summary><p>Yes. Feeding pure red (255,0,0) into the achromatopsia filter produces a neutral gray like (76,76,76) with all three channels equal.</p></details>
+<details class="faq-item"><summary>What format do the transform matrices use?</summary><p>Each transform matrix is a standard 3-row-by-4-column layout — 4 values per R/G/B output channel (3 weights plus 1 offset), 12 numbers total. The calculation code reads the 3 weights for each channel (indices 0–2, 4–6, 8–10).</p></details>
+<details class="faq-item"><summary>Are the red-green colorblindness simulations (protanopia/deuteranopia) computed the same way?</summary><p>Yes. Every type except "Normal vision" uses the same 12-number matrix structure and goes through the identical calculation function, so they are all transformed the same way. Achromatopsia just makes the correct answer — pure gray — trivially easy to verify by eye.</p></details>
+<details class="faq-item"><summary>Is "matrix-based approximation, not a perfect representation" an accurate way to describe this?</summary><p>Yes. The transform matrices are models that approximate real color vision, so results are close to the real experience but can differ slightly. Exact hues are not guaranteed.</p></details>
+<details class="faq-item"><summary>Can it be used for design review?</summary><p>Yes. It is useful for checking the direction in which colors appear under each vision type. Because the matrices are approximations, exact hue or saturation is not guaranteed, so for projects where accessibility review actually matters, cross-checking against another verified color blindness simulation tool is safer.</p></details>
+<details class="faq-item"><summary>What's the difference between protanopia and deuteranopia?</summary><p>Protanopia involves missing or non-functional red-sensing cone cells, while deuteranopia involves the green-sensing cones. The affected cone type differs, but both result in difficulty distinguishing red from green.</p></details>
+<details class="faq-item"><summary>Is my image uploaded to a server?</summary><p>No. Everything from loading the image to drawing it on a canvas and transforming its pixels happens entirely in the browser — the file is never transmitted anywhere.</p></details>
+<details class="faq-item"><summary>Can this tool diagnose color blindness?</summary><p>No. This is a design-review tool meant to give color-normal users a sense of how an image might look to others — actual diagnosis requires a professional eye exam, such as an Ishihara test.</p></details>`
+  },
+};
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
+function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+function applyLang(){
+  const t=_i18n[_lang];document.documentElement.lang=_lang;
+  ['h1Accent','subEl','backLink','langBtn','dropText'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id==='subEl'?'sub':id];});
+  document.getElementById('seoDiv').innerHTML=t.seoHtml;
+  if(_img)renderAll();
+}
+const dz=document.getElementById('dropZone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files[0])loadImg(e.dataTransfer.files[0]);});
+document.getElementById('fileInput').addEventListener('change',e=>{if(e.target.files[0])loadImg(e.target.files[0]);});
+function loadImg(file){
+  const reader=new FileReader();reader.onload=ev=>{const img=new Image();img.onload=()=>{_img=img;renderAll();};img.src=ev.target.result;};reader.readAsDataURL(file);
+}
+// 행렬은 채널당 4개 값(가중치 3개 + 보정값 1개)씩 12개 숫자이므로 인덱스 0-2, 4-6, 8-10을 읽는다.
+function applyMatrix(imgData,matrix){
+  const d=imgData.data;
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i],g=d[i+1],b=d[i+2];
+    d[i]=Math.min(255,Math.max(0,r*matrix[0]+g*matrix[1]+b*matrix[2]));
+    d[i+1]=Math.min(255,Math.max(0,r*matrix[4]+g*matrix[5]+b*matrix[6]));
+    d[i+2]=Math.min(255,Math.max(0,r*matrix[8]+g*matrix[9]+b*matrix[10]));
+  }
+  return imgData;
+}
+function renderAll(){
+  const t=_i18n[_lang];const names=NAMES[_lang];const info=INFO[_lang];
+  document.getElementById('typeRow').style.display='block';
+  const grid=document.getElementById('simGrid');grid.innerHTML='';
+  const maxW=400;const scale=_img.width>maxW?maxW/_img.width:1;const W=Math.round(_img.width*scale),H=Math.round(_img.height*scale);
+  TYPES.forEach(type=>{
+    const card=document.createElement('div');card.className='sim-card';
+    const header=document.createElement('div');header.className='sim-header';
+    header.innerHTML=`<span class="sim-name">${names[type.key]}</span><span class="sim-info">${info[type.key]||''}</span>`;
+    const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;canvas.className='sim-canvas';
+    const ctx=canvas.getContext('2d');ctx.drawImage(_img,0,0,W,H);
+    if(type.matrix){const imgData=ctx.getImageData(0,0,W,H);ctx.putImageData(applyMatrix(imgData,type.matrix),0,0);}
+    const dlRow=document.createElement('div');dlRow.className='dl-row';
+    const dlBtn=document.createElement('button');dlBtn.className='dl-btn';dlBtn.textContent=t.dlBtn;
+    dlBtn.onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download=`${type.key}.png`;a.click();};
+    dlRow.appendChild(dlBtn);card.append(header,canvas,dlRow);grid.appendChild(card);
+  });
+  document.getElementById('pillRow').innerHTML='';
+}
+_lang=detectLang();applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<div class="guide-links" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/color-blindness-simulator-accuracy-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 How Colorblind Simulators Render Gray — Simulation Principles →</a></div>
+<div class="guide-links-en" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/color-blindness-simulator-accuracy-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 Read the guide: The Hidden Bug in Color Blindness Simulators →</a></div>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

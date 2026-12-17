@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cron Expression Generator</title>
+<meta name="description" content="Cron expression generator. Build and validate cron expressions with buttons and preview upcoming run times. Also supports the Spring @Scheduled format.">
+<meta name="keywords" content="cron 표현식, cron expression generator, cron builder, spring scheduled, crontab, cron validator">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+  .section-title{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-dim); margin-bottom:12px; font-family:var(--sans);}
+  .field-input{font-family:var(--mono); font-size:18px; color:var(--cyan); background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:6px; padding:6px 12px; width:100px; outline:none; text-align:center;}
+  .field-input:focus{border-color:var(--cyan);}
+  .manual-field{width:100%; font-family:var(--mono); font-size:20px; background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:8px; padding:10px 14px; color:var(--cyan); outline:none;}
+  .manual-field:focus{border-color:var(--cyan);}
+.guide-links{display:none;}
+html[lang="ko"] .guide-links{display:block;}
+.guide-links-en{display:none;}
+html[lang="en"] .guide-links-en{display:block;}
+</style>
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});
+  gtag('js', new Date());
+  gtag('config', 'G-NR6VJF0534');
+</script>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cron Expression Generator">
+<meta property="og:description" content="Cron expression generator. Build and validate cron expressions with buttons and preview upcoming run times. Also supports the Spring @Scheduled format.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cron Expression Generator">
+<meta name="twitter:description" content="Cron expression generator. Build and validate cron expressions with buttons and preview upcoming run times. Also supports the Spring @Scheduled format.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<link rel="canonical" href="https://modoohub.com/cron-generator-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/cron-generator.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/cron-generator-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/cron-generator.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Cron Expression Generator","url":"https://modoohub.com/cron-generator-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Cron expression generator. Build and validate cron expressions with buttons and preview upcoming run times. Also supports the Spring @Scheduled format."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What is the difference between Spring @Scheduled and standard cron?","acceptedAnswer":{"@type":"Answer","text":"Spring adds a second field at the start, making it 6 fields total. The second value (0–59) comes before the minute. Example: \"0 0 9 * * MON-FRI\" runs every weekday at 9:00:00 AM."}},{"@type":"Question","name":"What does */5 * * * * mean?","acceptedAnswer":{"@type":"Answer","text":"It runs every 5 minutes. The */n syntax means \"every n units\" — */10 runs every 10 minutes, */2 in the hour field runs every 2 hours, and so on."}},{"@type":"Question","name":"How do I run a job on weekdays at 9am only?","acceptedAnswer":{"@type":"Answer","text":"Use 0 9 * * 1-5. The range 1-5 means Monday (1) through Friday (5). To run on weekends only, use 0 9 * * 0,6."}},{"@type":"Question","name":"How do I run a job on the last day of the month?","acceptedAnswer":{"@type":"Answer","text":"Use L in the day-of-month field. In Spring (@Scheduled, 6 fields including seconds) that is 0 0 0 L * *; in Quartz, with ? in the day-of-week field, 0 0 0 L * ?. The 5-field expression this generator builds (0 0 L * *) is for the next-run preview — standard Linux crontab and Jenkins' built-in scheduler do not support L, so it will not run if registered there as-is."}},{"@type":"Question","name":"What happens if the server is down and a cron job is missed?","acceptedAnswer":{"@type":"Answer","text":"Standard cron does not replay missed jobs. When the server recovers, it simply waits for the next scheduled time. For missed-job recovery, consider Quartz Scheduler or APScheduler instead of plain cron."}},{"@type":"Question","name":"What do L (Last) and W (Weekday) mean in cron expressions?","acceptedAnswer":{"@type":"Answer","text":"L means \"last\" — in the day-of-month field it is the last day of the month; in the day-of-week field it follows a number, as in 5L (the last Friday in Spring numbering). W in the day-of-month field selects the nearest weekday (e.g. 15W). L, W, and # are Quartz and Spring Cron (6-field) extensions and are not supported by standard Linux crontab or Jenkins' built-in scheduler."}},{"@type":"Question","name":"How do I debug a cron job that is not running at the expected time?","acceptedAnswer":{"@type":"Answer","text":"1) Check server timezone (TZ setting), 2) inspect cron logs (/var/log/cron), 3) verify registered jobs with crontab -l, 4) check the cron daemon status. Timezone mismatch is the most common cause."}},{"@type":"Question","name":"My cron job fails because of different environment variables. How do I fix this?","acceptedAnswer":{"@type":"Answer","text":"Cron loads only a minimal set of environment variables. Set required PATH and other variables explicitly at the start of your script, or add `source /etc/profile` to load the full environment."}}]}</script>
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← Modoo Hub</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='cron-generator.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools" aria-current="page">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Developer · Instrument">Developer · Instrument</div>
+  <h1 id="h1Title">Cron Expression<br><span>Generator</span></h1>
+  <p class="subtitle" id="h1Sub">Build cron expressions by clicking and preview next execution times</p>
+
+  <div class="readout" style="position:static; margin-bottom:24px;">
+    <div class="readout-head"><span class="readout-label" id="labelExpr">Generated Cron Expression</span></div>
+    <div class="bmi-display"><span class="bmi-num" id="cronExpr" onclick="copyExpr()" style="font-size:26px; cursor:pointer; word-break:break-all;" tabindex="0" role="button">0 0 * * *</span></div>
+    <div class="pill-row" id="cronParts" style="margin-top:14px;"><div class="pill-chip"><span>Minute</span>0</div><div class="pill-chip"><span>Hour</span>0</div><div class="pill-chip"><span>Day</span>*</div><div class="pill-chip"><span>Month</span>*</div><div class="pill-chip"><span>Day</span>*</div></div>
+    <div class="delta-line" id="cronDesc">→ AM 12:00</div>
+    <button class="calc-btn" id="copyBtn" onclick="copyExpr()">Copy</button>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <div class="section-title" id="labelPresets">Common expressions</div>
+    <div class="chip-grid" id="presetGrid"><button class="chip-btn" onclick="applyPreset('0 * * * *','Every hour')"><span class="chip-name">Every hour</span><span class="chip-val">0 * * * *</span></button><button class="chip-btn" onclick="applyPreset('0 0 * * *','Every midnight')"><span class="chip-name">Every midnight</span><span class="chip-val">0 0 * * *</span></button><button class="chip-btn" onclick="applyPreset('0 9 * * *','Every day 9am')"><span class="chip-name">Every day 9am</span><span class="chip-val">0 9 * * *</span></button><button class="chip-btn" onclick="applyPreset('0 9 * * 1-5','Weekdays 9am')"><span class="chip-name">Weekdays 9am</span><span class="chip-val">0 9 * * 1-5</span></button><button class="chip-btn" onclick="applyPreset('0 0 1 * *','1st of month')"><span class="chip-name">1st of month</span><span class="chip-val">0 0 1 * *</span></button><button class="chip-btn" onclick="applyPreset('*/5 * * * *','Every 5 min')"><span class="chip-name">Every 5 min</span><span class="chip-val">*/5 * * * *</span></button><button class="chip-btn" onclick="applyPreset('*/30 * * * *','Every 30 min')"><span class="chip-name">Every 30 min</span><span class="chip-val">*/30 * * * *</span></button><button class="chip-btn" onclick="applyPreset('0 0 * * 0','Every Sunday')"><span class="chip-name">Every Sunday</span><span class="chip-val">0 0 * * 0</span></button><button class="chip-btn" onclick="applyPreset('0 0 * * 1','Every Monday')"><span class="chip-name">Every Monday</span><span class="chip-val">0 0 * * 1</span></button><button class="chip-btn" onclick="applyPreset('0 18 * * 1-5','Weekdays 6pm')"><span class="chip-name">Weekdays 6pm</span><span class="chip-val">0 18 * * 1-5</span></button></div>
+  </div>
+
+  <div class="section-title" id="labelBuilder" style="margin-bottom:12px;">Build manually</div>
+  <div class="panel" id="builderEl" style="margin-bottom:24px;">
+    <div class="card">
+      <div class="field-label"><span>Minute</span><input type="text" class="field-input" id="f-min" value="0" oninput="buildCron()"></div>
+      <div class="formula" style="margin-bottom:10px;">0–59 · * (every) · */5 (every 5 min)</div>
+      <div class="options-row"><button class="opt-btn" onclick="setField('f-min','*')" aria-pressed="false">Every *</button><button class="opt-btn" onclick="setField('f-min','0')" aria-pressed="false">At 0</button><button class="opt-btn" onclick="setField('f-min','*/5')" aria-pressed="false">Every 5</button><button class="opt-btn" onclick="setField('f-min','*/10')" aria-pressed="false">Every 10</button><button class="opt-btn" onclick="setField('f-min','*/15')" aria-pressed="false">Every 15</button><button class="opt-btn" onclick="setField('f-min','*/30')" aria-pressed="false">Every 30</button></div>
+    </div>
+    <div class="card">
+      <div class="field-label"><span>Hour</span><input type="text" class="field-input" id="f-hour" value="0" oninput="buildCron()"></div>
+      <div class="formula" style="margin-bottom:10px;">0–23 · * (every hour) · 9-18 (9am–6pm)</div>
+      <div class="options-row"><button class="opt-btn" onclick="setField('f-hour','*')" aria-pressed="false">Every *</button><button class="opt-btn" onclick="setField('f-hour','0')" aria-pressed="false">Midnight 0</button><button class="opt-btn" onclick="setField('f-hour','9')" aria-pressed="false">9am</button><button class="opt-btn" onclick="setField('f-hour','12')" aria-pressed="false">Noon 12</button><button class="opt-btn" onclick="setField('f-hour','18')" aria-pressed="false">6pm 18</button><button class="opt-btn" onclick="setField('f-hour','*/6')" aria-pressed="false">Every 6h</button></div>
+    </div>
+    <div class="card">
+      <div class="field-label"><span>Day of Month</span><input type="text" class="field-input" id="f-dom" value="*" oninput="buildCron()"></div>
+      <div class="formula" style="margin-bottom:10px;">1–31 · * (every day)</div>
+      <div class="options-row"><button class="opt-btn" onclick="setField('f-dom','*')" aria-pressed="false">Every *</button><button class="opt-btn" onclick="setField('f-dom','1')" aria-pressed="false">1st</button><button class="opt-btn" onclick="setField('f-dom','15')" aria-pressed="false">15th</button><button class="opt-btn" onclick="setField('f-dom','1,15')" aria-pressed="false">1st&amp;15th</button><button class="opt-btn" onclick="setField('f-dom','L')" aria-pressed="false">Last L</button></div>
+    </div>
+    <div class="card">
+      <div class="field-label"><span>Month</span><input type="text" class="field-input" id="f-mon" value="*" oninput="buildCron()"></div>
+      <div class="formula" style="margin-bottom:10px;">1–12 · * (every month)</div>
+      <div class="options-row"><button class="opt-btn" onclick="setField('f-mon','*')" aria-pressed="false">Every *</button><button class="opt-btn" onclick="setField('f-mon','1')" aria-pressed="false">Jan 1</button><button class="opt-btn" onclick="setField('f-mon','*/3')" aria-pressed="false">Quarterly</button><button class="opt-btn" onclick="setField('f-mon','*/6')" aria-pressed="false">Biannual</button></div>
+    </div>
+    <div class="card">
+      <div class="field-label"><span>Day of Week</span><input type="text" class="field-input" id="f-dow" value="*" oninput="buildCron()"></div>
+      <div class="formula" style="margin-bottom:10px;">0=Sun 1=Mon 2=Tue 3=Wed 4=Thu 5=Fri 6=Sat</div>
+      <div class="options-row"><button class="opt-btn" onclick="setField('f-dow','*')" aria-pressed="false">Every *</button><button class="opt-btn" onclick="setField('f-dow','1-5')" aria-pressed="false">Weekdays</button><button class="opt-btn" onclick="setField('f-dow','0,6')" aria-pressed="false">Weekend</button><button class="opt-btn" onclick="setField('f-dow','1')" aria-pressed="false">Monday</button><button class="opt-btn" onclick="setField('f-dow','5')" aria-pressed="false">Friday</button><button class="opt-btn" onclick="setField('f-dow','0')" aria-pressed="false">Sunday</button></div>
+    </div></div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <label class="section-title" id="labelManual" style="margin-bottom:10px;" for="manualExpr">Direct input &amp; validate</label><input type="text" class="manual-field" id="manualExpr" placeholder="* * * * *" oninput="validateManual()">
+    <div class="note" id="manualHint">Type an expression to sync with the builder</div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <div class="section-title" id="labelNext">Next scheduled runs</div>
+    <div id="nextRuns"><div class="row"><span class="lk">1</span><span class="lv">2026.12.18 (Fri) 00:00</span></div><div class="row"><span class="lk">2</span><span class="lv">2026.12.19 (Sat) 00:00</span></div><div class="row"><span class="lk">3</span><span class="lv">2026.12.20 (Sun) 00:00</span></div><div class="row"><span class="lk">4</span><span class="lv">2026.12.21 (Mon) 00:00</span></div><div class="row"><span class="lk">5</span><span class="lv">2026.12.22 (Tue) 00:00</span></div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <div class="section-title" id="labelRef">Special characters</div>
+    <div class="kv-grid" id="refGrid"><div class="kv-item"><div class="kv-key">*</div><div class="kv-val">Any value</div></div><div class="kv-item"><div class="kv-key">,</div><div class="kv-val">List (1,3,5)</div></div><div class="kv-item"><div class="kv-key">-</div><div class="kv-val">Range (1-5)</div></div><div class="kv-item"><div class="kv-key">/</div><div class="kv-val">Step (*/5)</div></div><div class="kv-item"><div class="kv-key">L</div><div class="kv-val">Last (day)</div></div><div class="kv-item"><div class="kv-key">?</div><div class="kv-val">No specific (Spring)</div></div></div>
+  </div>
+
+  <div class="seo" data-i18n="seoHtml"><h2>What is a Cron Expression?</h2><p>Cron is a time-based job scheduler in Unix-like systems. A cron expression consists of 5 fields — minute, hour, day, month, and weekday — and is used in Spring @Scheduled, Jenkins, GitHub Actions, and Linux crontab.</p><details class="faq-item"><summary>What is the difference between Spring @Scheduled and standard cron?</summary><p>Spring adds a second field at the start, making it 6 fields total. The second value (0–59) comes before the minute. Example: "0 0 9 * * MON-FRI" runs every weekday at 9:00:00 AM.</p></details><details class="faq-item"><summary>What does */5 * * * * mean?</summary><p>It runs every 5 minutes. The */n syntax means "every n units" — */10 runs every 10 minutes, */2 in the hour field runs every 2 hours, and so on.</p></details><details class="faq-item"><summary>How do I run a job on weekdays at 9am only?</summary><p>Use 0 9 * * 1-5. The range 1-5 means Monday (1) through Friday (5). To run on weekends only, use 0 9 * * 0,6.</p></details><details class="faq-item"><summary>How do I run a job on the last day of the month?</summary><p>Use L in the day-of-month field. In Spring (@Scheduled, 6 fields including seconds) that is 0 0 0 L * *; in Quartz, with ? in the day-of-week field, 0 0 0 L * ?. The 5-field expression this generator builds (0 0 L * *) is for the next-run preview — standard Linux crontab and Jenkins' built-in scheduler do not support L, so it will not run if registered there as-is.</p></details><details class="faq-item"><summary>What happens if the server is down and a cron job is missed?</summary><p>Standard cron does not replay missed jobs. When the server recovers, it simply waits for the next scheduled time. For missed-job recovery, consider Quartz Scheduler or APScheduler instead of plain cron.</p></details><details class="faq-item"><summary>What do L (Last) and W (Weekday) mean in cron expressions?</summary><p>L means "last" — in the day-of-month field it is the last day of the month; in the day-of-week field it follows a number, as in 5L (the last Friday in Spring numbering). W in the day-of-month field selects the nearest weekday (e.g. 15W). L, W, and # are Quartz and Spring Cron (6-field) extensions and are not supported by standard Linux crontab or Jenkins' built-in scheduler.</p></details><details class="faq-item"><summary>How do I debug a cron job that is not running at the expected time?</summary><p>1) Check server timezone (TZ setting), 2) inspect cron logs (/var/log/cron), 3) verify registered jobs with crontab -l, 4) check the cron daemon status. Timezone mismatch is the most common cause.</p></details><details class="faq-item"><summary>My cron job fails because of different environment variables. How do I fix this?</summary><p>Cron loads only a minimal set of environment variables. Set required PATH and other variables explicitly at the start of your script, or add `source /etc/profile` to load the full environment.</p></details></div>
+  <footer id="footerText"><span id="footerNote">Standard 5-field cron · Spring @Scheduled requires an extra second field at the start</span> · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+</main>
+<script>
+const i18n = {
+  ko: {
+    pageTitle:'Cron 표현식 생성기',
+    h1:'Cron 표현식<br><span>생성기</span>',
+    sub:'클릭만으로 cron 표현식을 생성하고 다음 실행 시간을 확인하세요',
+    backLink:'← 모두의 툴', langBtn:'🌐 EN',
+    labelExpr:'생성된 Cron 표현식', copyBtn:'복사하기', copyDone:'복사됨 ✓',
+    labelPresets:'자주 쓰는 표현식', labelBuilder:'직접 만들기',
+    labelManual:'직접 입력 & 검증', manualHint:'표현식을 직접 입력하면 자동으로 빌더에 반영됩니다',
+    labelNext:'다음 실행 예정 시간', labelRef:'특수 문자 참고',
+    seoHtml:'<h2>Cron 표현식이란?</h2><p>Cron은 Unix 계열 시스템에서 특정 시간에 자동으로 작업을 실행하는 스케줄러입니다. Cron 표현식은 "분 시 일 월 요일" 5개 필드로 구성되며, Spring @Scheduled, Jenkins, GitHub Actions, Linux crontab 등에서 사용합니다.</p><details class="faq-item"><summary>Spring @Scheduled cron과 표준 cron의 차이는?</summary><p>Spring은 초(second) 필드가 추가되어 6개 필드를 사용합니다. 맨 앞에 초(0~59)를 추가해야 합니다. 예: "0 0 9 * * MON-FRI"</p></details><details class="faq-item"><summary>*/5 * * * * 는 무슨 의미인가요?</summary><p>매 5분마다 실행을 의미합니다. */n은 n분(시간/일)마다 실행하는 간격 표현입니다. 예) */10은 10분마다, 시 필드의 */2는 2시간마다를 의미합니다.</p></details><details class="faq-item"><summary>평일 오전 9시에만 실행하려면?</summary><p>0 9 * * 1-5 를 사용합니다. 1-5는 월요일(1)부터 금요일(5)까지를 의미합니다. 주말만 실행하려면 0 9 * * 0,6 을 사용합니다.</p></details><details class="faq-item"><summary>매월 말일에 실행하려면?</summary><p>일 필드에 L을 사용합니다. Spring(@Scheduled, 초 포함 6필드)에서는 0 0 0 L * *, Quartz에서는 요일 자리에 ?를 써서 0 0 0 L * ? 로 적습니다. 이 생성기가 만드는 5필드 표현식(0 0 L * *)은 다음 실행 미리보기용이며, 표준 Linux crontab과 Jenkins 기본 스케줄러는 L을 지원하지 않으므로 그대로 등록하면 동작하지 않습니다.</p></details><details class="faq-item"><summary>서버가 꺼져 있어 작업이 누락되면 어떻게 되나요?</summary><p>표준 cron은 누락된 작업을 자동으로 재실행하지 않습니다. 서버가 복구되면 다음 예정 시간에만 실행됩니다. 누락된 작업 처리가 필요하면 Quartz Scheduler나 APScheduler 같은 라이브러리를 고려하세요.</p></details><details class="faq-item"><summary>크론 표현식에서 L(Last)과 W(Weekday)는 무엇인가요?</summary><p>L은 "마지막"을 의미합니다. 날짜 필드의 L은 해당 월의 마지막 날이고, 요일 필드에서는 숫자 뒤에 붙여 5L(Spring 기준 마지막 금요일)처럼 마지막 해당 요일을 뜻합니다. W는 날짜 필드에서 가장 가까운 평일을 선택합니다(예: 15W). L·W·#는 Quartz와 Spring Cron(6필드)의 확장 문법으로, 표준 Linux crontab과 Jenkins 기본 스케줄러에서는 지원되지 않습니다.</p></details><details class="faq-item"><summary>크론잡이 예상 시간에 실행되지 않으면 어떻게 디버깅하나요?</summary><p>1) 서버 시간대 확인(TZ 설정), 2) 크론 로그 확인(/var/log/cron), 3) crontab -l로 등록 확인, 4) crond 서비스 상태 점검. 시간대 불일치가 가장 흔한 원인입니다.</p></details><details class="faq-item"><summary>크론잡 실행 시 환경 변수 문제가 발생합니다.</summary><p>크론은 최소한의 환경 변수만 로드합니다. 스크립트 시작 부분에 PATH 등 필요한 환경 변수를 명시하거나 `source /etc/profile`을 추가해 전체 환경을 로드하세요.</p></details>',
+    footer:'표준 cron(5필드) 기준 · Spring @Scheduled는 앞에 초(0~59) 필드 추가 필요',
+    presets:[
+      {name:'매 시간 정각',expr:'0 * * * *'},{name:'매일 자정',expr:'0 0 * * *'},
+      {name:'매일 오전 9시',expr:'0 9 * * *'},{name:'평일 오전 9시',expr:'0 9 * * 1-5'},
+      {name:'매월 1일 자정',expr:'0 0 1 * *'},{name:'5분마다',expr:'*/5 * * * *'},
+      {name:'30분마다',expr:'*/30 * * * *'},{name:'매주 일요일',expr:'0 0 * * 0'},
+      {name:'매주 월요일',expr:'0 0 * * 1'},{name:'평일 오후 6시',expr:'0 18 * * 1-5'},
+    ],
+    fields:[
+      {name:'분 (Minute)',desc:'0–59 · * (매분) · */5 (5분마다)',opts:[{l:'매분 *',v:'*'},{l:'정각 0',v:'0'},{l:'5분마다',v:'*/5'},{l:'10분마다',v:'*/10'},{l:'15분마다',v:'*/15'},{l:'30분마다',v:'*/30'}]},
+      {name:'시 (Hour)',desc:'0–23 · * (매시) · 9-18 (9시~18시)',opts:[{l:'매시 *',v:'*'},{l:'자정 0',v:'0'},{l:'오전 9',v:'9'},{l:'정오 12',v:'12'},{l:'오후 6',v:'18'},{l:'6시간마다',v:'*/6'}]},
+      {name:'일 (Day)',desc:'1–31 · * (매일) · 1,15 (1일과 15일)',opts:[{l:'매일 *',v:'*'},{l:'1일',v:'1'},{l:'15일',v:'15'},{l:'1일,15일',v:'1,15'},{l:'말일 L',v:'L'}]},
+      {name:'월 (Month)',desc:'1–12 · * (매월)',opts:[{l:'매월 *',v:'*'},{l:'1월',v:'1'},{l:'분기마다',v:'*/3'},{l:'반기마다',v:'*/6'}]},
+      {name:'요일 (Day of Week)',desc:'0=일 1=월 2=화 3=수 4=목 5=금 6=토',opts:[{l:'매일 *',v:'*'},{l:'평일',v:'1-5'},{l:'주말',v:'0,6'},{l:'월요일',v:'1'},{l:'금요일',v:'5'},{l:'일요일',v:'0'}]},
+    ],
+    refs:[{e:'*',d:'모든 값'},{e:',',d:'여러 값 (1,3,5)'},{e:'-',d:'범위 (1-5)'},{e:'/',d:'간격 (*/5)'},{e:'L',d:'마지막 (말일)'},{e:'?',d:'미지정 (Spring용)'}],
+    days:['일','월','화','수','목','금','토'],
+  },
+  en: {
+    pageTitle:'Cron Expression Generator',
+    h1:'Cron Expression<br><span>Generator</span>',
+    sub:'Build cron expressions by clicking and preview next execution times',
+    backLink:'← Modoo Hub', langBtn:'🌐 한국어',
+    labelExpr:'Generated Cron Expression', copyBtn:'Copy', copyDone:'Copied ✓',
+    labelPresets:'Common expressions', labelBuilder:'Build manually',
+    labelManual:'Direct input & validate', manualHint:'Type an expression to sync with the builder',
+    labelNext:'Next scheduled runs', labelRef:'Special characters',
+    seoHtml:'<h2>What is a Cron Expression?</h2><p>Cron is a time-based job scheduler in Unix-like systems. A cron expression consists of 5 fields — minute, hour, day, month, and weekday — and is used in Spring @Scheduled, Jenkins, GitHub Actions, and Linux crontab.</p><details class="faq-item"><summary>What is the difference between Spring @Scheduled and standard cron?</summary><p>Spring adds a second field at the start, making it 6 fields total. The second value (0–59) comes before the minute. Example: "0 0 9 * * MON-FRI" runs every weekday at 9:00:00 AM.</p></details><details class="faq-item"><summary>What does */5 * * * * mean?</summary><p>It runs every 5 minutes. The */n syntax means "every n units" — */10 runs every 10 minutes, */2 in the hour field runs every 2 hours, and so on.</p></details><details class="faq-item"><summary>How do I run a job on weekdays at 9am only?</summary><p>Use 0 9 * * 1-5. The range 1-5 means Monday (1) through Friday (5). To run on weekends only, use 0 9 * * 0,6.</p></details><details class="faq-item"><summary>How do I run a job on the last day of the month?</summary><p>Use L in the day-of-month field. In Spring (@Scheduled, 6 fields including seconds) that is 0 0 0 L * *; in Quartz, with ? in the day-of-week field, 0 0 0 L * ?. The 5-field expression this generator builds (0 0 L * *) is for the next-run preview — standard Linux crontab and Jenkins\' built-in scheduler do not support L, so it will not run if registered there as-is.</p></details><details class="faq-item"><summary>What happens if the server is down and a cron job is missed?</summary><p>Standard cron does not replay missed jobs. When the server recovers, it simply waits for the next scheduled time. For missed-job recovery, consider Quartz Scheduler or APScheduler instead of plain cron.</p></details><details class="faq-item"><summary>What do L (Last) and W (Weekday) mean in cron expressions?</summary><p>L means "last" — in the day-of-month field it is the last day of the month; in the day-of-week field it follows a number, as in 5L (the last Friday in Spring numbering). W in the day-of-month field selects the nearest weekday (e.g. 15W). L, W, and # are Quartz and Spring Cron (6-field) extensions and are not supported by standard Linux crontab or Jenkins\' built-in scheduler.</p></details><details class="faq-item"><summary>How do I debug a cron job that is not running at the expected time?</summary><p>1) Check server timezone (TZ setting), 2) inspect cron logs (/var/log/cron), 3) verify registered jobs with crontab -l, 4) check the cron daemon status. Timezone mismatch is the most common cause.</p></details><details class="faq-item"><summary>My cron job fails because of different environment variables. How do I fix this?</summary><p>Cron loads only a minimal set of environment variables. Set required PATH and other variables explicitly at the start of your script, or add `source /etc/profile` to load the full environment.</p></details>',
+    footer:'Standard 5-field cron · Spring @Scheduled requires an extra second field at the start',
+    days:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    presets:[
+      {name:'Every hour',expr:'0 * * * *'},{name:'Every midnight',expr:'0 0 * * *'},
+      {name:'Every day 9am',expr:'0 9 * * *'},{name:'Weekdays 9am',expr:'0 9 * * 1-5'},
+      {name:'1st of month',expr:'0 0 1 * *'},{name:'Every 5 min',expr:'*/5 * * * *'},
+      {name:'Every 30 min',expr:'*/30 * * * *'},{name:'Every Sunday',expr:'0 0 * * 0'},
+      {name:'Every Monday',expr:'0 0 * * 1'},{name:'Weekdays 6pm',expr:'0 18 * * 1-5'},
+    ],
+    fields:[
+      {name:'Minute',desc:'0–59 · * (every) · */5 (every 5 min)',opts:[{l:'Every *',v:'*'},{l:'At 0',v:'0'},{l:'Every 5',v:'*/5'},{l:'Every 10',v:'*/10'},{l:'Every 15',v:'*/15'},{l:'Every 30',v:'*/30'}]},
+      {name:'Hour',desc:'0–23 · * (every hour) · 9-18 (9am–6pm)',opts:[{l:'Every *',v:'*'},{l:'Midnight 0',v:'0'},{l:'9am',v:'9'},{l:'Noon 12',v:'12'},{l:'6pm 18',v:'18'},{l:'Every 6h',v:'*/6'}]},
+      {name:'Day of Month',desc:'1–31 · * (every day)',opts:[{l:'Every *',v:'*'},{l:'1st',v:'1'},{l:'15th',v:'15'},{l:'1st&15th',v:'1,15'},{l:'Last L',v:'L'}]},
+      {name:'Month',desc:'1–12 · * (every month)',opts:[{l:'Every *',v:'*'},{l:'Jan 1',v:'1'},{l:'Quarterly',v:'*/3'},{l:'Biannual',v:'*/6'}]},
+      {name:'Day of Week',desc:'0=Sun 1=Mon 2=Tue 3=Wed 4=Thu 5=Fri 6=Sat',opts:[{l:'Every *',v:'*'},{l:'Weekdays',v:'1-5'},{l:'Weekend',v:'0,6'},{l:'Monday',v:'1'},{l:'Friday',v:'5'},{l:'Sunday',v:'0'}]},
+    ],
+    refs:[{e:'*',d:'Any value'},{e:',',d:'List (1,3,5)'},{e:'-',d:'Range (1-5)'},{e:'/',d:'Step (*/5)'},{e:'L',d:'Last (day)'},{e:'?',d:'No specific (Spring)'}],
+  },
+  zh: {
+    pageTitle: 'Cron 表达式生成器 - 在线 Cron 工具',
+    h1: 'Cron <span>表达式生成器</span>',
+    sub: '可视化生成并校验 cron 表达式',
+    backLink: '← 首页',
+    langBtn: '🌐 한국어',
+    labelExpr: '生成的表达式',
+    copyBtn: '复制', copyDone: '已复制 ✓',
+    labelPresets: '常用预设',
+    labelBuilder: '可视化构建器',
+    labelManual: '手动输入与校验',
+    manualHint: '输入表达式后可同步到构建器',
+    labelNext: '下次执行时间',
+    labelRef: '特殊字符说明',
+    seoHtml: '<h2>什么是 Cron 表达式？</h2><p>Cron 是类 Unix 系统中的定时任务调度器。Cron 表达式通常由"分钟、小时、日、月、星期"5 个字段组成，广泛用于 Spring @Scheduled、Jenkins、GitHub Actions、Linux crontab 等场景。</p><details class="faq-item"><summary>Spring @Scheduled 与标准 cron 有什么区别？</summary><p>Spring 在最前面增加了秒字段，共 6 个字段。例如 "0 0 9 * * MON-FRI" 表示每周一至五早上 9:00:00 执行。</p></details><details class="faq-item"><summary>*/5 * * * * 是什么意思？</summary><p>表示每 5 分钟执行一次。*/n 表示每隔 n 个单位执行一次，例如 */10 是每 10 分钟，小时字段的 */2 是每 2 小时。</p></details><details class="faq-item"><summary>如何只在工作日早 9 点执行？</summary><p>使用 0 9 * * 1-5。1-5 表示周一到周五。若只在周末执行，使用 0 9 * * 0,6。</p></details><details class="faq-item"><summary>如何在每月最后一天执行？</summary><p>在日字段使用 L：0 0 L * * 表示每月最后一天午夜执行。注意标准 Linux crontab 不支持 L，Jenkins、Spring 等调度器才支持。</p></details><details class="faq-item"><summary>服务器宕机导致任务错过会怎样？</summary><p>标准 cron 不会自动补执行错过的任务，服务器恢复后只等待下次计划时间执行。如需错过任务补偿，建议使用 Quartz Scheduler 或 APScheduler 等专业调度框架。</p></details><details class="faq-item"><summary>Cron 表达式中的 L（Last）和 W（Weekday）是什么？</summary><p>L 表示"最后"。在日期字段中表示当月最后一天，在星期字段中表示该星期几的最后一次出现。W 表示最近的工作日。Quartz 和 Spring Cron 支持这些字符。</p></details><details class="faq-item"><summary>如果 crontab 没有按预期时间执行，如何调试？</summary><p>1) 检查服务器时区（TZ 设置），2) 查看 cron 日志（/var/log/cron），3) 用 crontab -l 确认已注册的任务，4) 检查 crond 服务状态。时区不一致是最常见的原因。</p></details><details class="faq-item"><summary>执行 cron 任务时出现环境变量问题怎么办？</summary><p>cron 只加载最基本的环境变量。请在脚本开头显式设置所需的 PATH 等变量，或添加 `source /etc/profile` 来加载完整环境。</p></details>',
+    footer: '标准 5 字段 cron · Spring @Scheduled 需额外秒字段',
+    days:['日','一','二','三','四','五','六'],
+    presets:[
+      {name:'每小时整点',expr:'0 * * * *'},{name:'每天午夜',expr:'0 0 * * *'},
+      {name:'每天早9点',expr:'0 9 * * *'},{name:'工作日早9点',expr:'0 9 * * 1-5'},
+      {name:'每月1日',expr:'0 0 1 * *'},{name:'每5分钟',expr:'*/5 * * * *'},
+      {name:'每30分钟',expr:'*/30 * * * *'},{name:'每周日',expr:'0 0 * * 0'},
+      {name:'每周一',expr:'0 0 * * 1'},{name:'工作日下午6点',expr:'0 18 * * 1-5'},
+    ],
+    fields:[
+      {name:'分钟',desc:'0–59 · * (每分) · */5 (每5分)',opts:[{l:'每分 *',v:'*'},{l:'整点 0',v:'0'},{l:'每5分',v:'*/5'},{l:'每10分',v:'*/10'},{l:'每15分',v:'*/15'},{l:'每30分',v:'*/30'}]},
+      {name:'小时',desc:'0–23 · * (每时) · 9-18 (9~18点)',opts:[{l:'每时 *',v:'*'},{l:'午夜 0',v:'0'},{l:'早9点',v:'9'},{l:'正午 12',v:'12'},{l:'下午6点',v:'18'},{l:'每6小时',v:'*/6'}]},
+      {name:'日',desc:'1–31 · * (每天)',opts:[{l:'每天 *',v:'*'},{l:'1日',v:'1'},{l:'15日',v:'15'},{l:'1日,15日',v:'1,15'},{l:'最后一天 L',v:'L'}]},
+      {name:'月',desc:'1–12 · * (每月)',opts:[{l:'每月 *',v:'*'},{l:'1月',v:'1'},{l:'每季度',v:'*/3'},{l:'每半年',v:'*/6'}]},
+      {name:'星期',desc:'0=日 1=一 2=二 3=三 4=四 5=五 6=六',opts:[{l:'每天 *',v:'*'},{l:'工作日',v:'1-5'},{l:'周末',v:'0,6'},{l:'周一',v:'1'},{l:'周五',v:'5'},{l:'周日',v:'0'}]},
+    ],
+    refs:[{e:'*',d:'任意值'},{e:',',d:'列表 (1,3,5)'},{e:'-',d:'范围 (1-5)'},{e:'/',d:'间隔 (*/5)'},{e:'L',d:'最后一天'},{e:'?',d:'不指定 (Spring)'}],
+  },
+  ja: {
+    pageTitle: 'Cron 式ジェネレーター - 無料オンラインツール',
+    h1: 'Cron <span>式ジェネレーター</span>',
+    sub: 'クリックで cron 式を生成し、次回実行時刻を確認できます',
+    backLink: '← ホーム',
+    langBtn: '🌐 한국어',
+    labelExpr: '生成された Cron 式',
+    copyBtn: 'コピー', copyDone: 'コピー済み ✓',
+    labelPresets: 'よく使う式',
+    labelBuilder: 'ビジュアルビルダー',
+    labelManual: '手動入力と検証',
+    manualHint: '式を入力するとビルダーに反映されます',
+    labelNext: '次回実行予定時刻',
+    labelRef: '特殊文字の説明',
+    seoHtml: '<h2>Cron 式とは？</h2><p>Cron は Unix 系システムで特定の時刻にジョブを自動実行するスケジューラです。Cron 式は「分 時 日 月 曜日」の 5 フィールドで構成され、Spring @Scheduled、Jenkins、GitHub Actions、Linux crontab などで使用されます。</p><details class="faq-item"><summary>Spring @Scheduled と標準 cron の違いは？</summary><p>Spring は先頭に秒フィールドが追加され、合計 6 フィールドになります。例: "0 0 9 * * MON-FRI" は平日の 9:00:00 に実行されます。</p></details><details class="faq-item"><summary>*/5 * * * * の意味は？</summary><p>5 分ごとに実行されます。*/n は n 単位ごとに実行する間隔指定です。*/10 は 10 分ごと、時フィールドの */2 は 2 時間ごとを意味します。</p></details><details class="faq-item"><summary>平日の午前 9 時だけ実行するには？</summary><p>0 9 * * 1-5 を使います。1-5 は月曜（1）から金曜（5）を意味します。週末だけ実行するには 0 9 * * 0,6 を使います。</p></details><details class="faq-item"><summary>毎月の最終日に実行するには？</summary><p>日フィールドに L を使います。例: 0 0 L * *（毎月最終日の深夜）。L は標準 Linux crontab では未対応で、Jenkins、Spring 等の一部スケジューラのみサポートします。</p></details><details class="faq-item"><summary>サーバーが停止してジョブが実行されなかった場合は？</summary><p>標準 cron は実行されなかったジョブを自動で再実行しません。サーバー復旧後は次の予定時刻まで待機します。ジョブの取りこぼし対応が必要な場合は Quartz Scheduler や APScheduler などを検討してください。</p></details><details class="faq-item"><summary>Cron式のL（Last）とW（Weekday）とは？</summary><p>Lは「最後」を意味します。日付フィールドではその月の最終日、曜日フィールドではその曜日の最後の出現を意味します。Wは最も近い平日を選択します。QuartzとSpring Cronでサポートされています。</p></details><details class="faq-item"><summary>crontabが想定した時刻に実行されない場合、どうデバッグしますか？</summary><p>1) サーバーのタイムゾーン確認（TZ設定）、2) cronログ確認（/var/log/cron）、3) crontab -lで登録内容を確認、4) crondサービスの状態確認。タイムゾーンの不一致が最も多い原因です。</p></details><details class="faq-item"><summary>cronジョブ実行時に環境変数の問題が発生します。</summary><p>cronは最小限の環境変数しか読み込みません。スクリプトの先頭で必要なPATHなどの環境変数を明示するか、`source /etc/profile`を追加して環境全体を読み込んでください。</p></details>',
+    footer: '標準 5 フィールド cron · Spring @Scheduled は先頭に秒フィールドが必要',
+    days:['日','月','火','水','木','金','土'],
+    presets:[
+      {name:'毎時整刻',expr:'0 * * * *'},{name:'毎日深夜',expr:'0 0 * * *'},
+      {name:'毎日午前9時',expr:'0 9 * * *'},{name:'平日午前9時',expr:'0 9 * * 1-5'},
+      {name:'毎月1日',expr:'0 0 1 * *'},{name:'5分ごと',expr:'*/5 * * * *'},
+      {name:'30分ごと',expr:'*/30 * * * *'},{name:'毎週日曜',expr:'0 0 * * 0'},
+      {name:'毎週月曜',expr:'0 0 * * 1'},{name:'平日午後6時',expr:'0 18 * * 1-5'},
+    ],
+    fields:[
+      {name:'分',desc:'0–59 · * (毎分) · */5 (5分ごと)',opts:[{l:'毎分 *',v:'*'},{l:'整刻 0',v:'0'},{l:'5分ごと',v:'*/5'},{l:'10分ごと',v:'*/10'},{l:'15分ごと',v:'*/15'},{l:'30分ごと',v:'*/30'}]},
+      {name:'時',desc:'0–23 · * (毎時) · 9-18 (9時〜18時)',opts:[{l:'毎時 *',v:'*'},{l:'深夜 0',v:'0'},{l:'午前9時',v:'9'},{l:'正午 12',v:'12'},{l:'午後6時',v:'18'},{l:'6時間ごと',v:'*/6'}]},
+      {name:'日',desc:'1–31 · * (毎日)',opts:[{l:'毎日 *',v:'*'},{l:'1日',v:'1'},{l:'15日',v:'15'},{l:'1日,15日',v:'1,15'},{l:'最終日 L',v:'L'}]},
+      {name:'月',desc:'1–12 · * (毎月)',opts:[{l:'毎月 *',v:'*'},{l:'1月',v:'1'},{l:'四半期ごと',v:'*/3'},{l:'半年ごと',v:'*/6'}]},
+      {name:'曜日',desc:'0=日 1=月 2=火 3=水 4=木 5=金 6=土',opts:[{l:'毎日 *',v:'*'},{l:'平日',v:'1-5'},{l:'週末',v:'0,6'},{l:'月曜',v:'1'},{l:'金曜',v:'5'},{l:'日曜',v:'0'}]},
+    ],
+    refs:[{e:'*',d:'任意の値'},{e:',',d:'リスト (1,3,5)'},{e:'-',d:'範囲 (1-5)'},{e:'/',d:'間隔 (*/5)'},{e:'L',d:'最終日'},{e:'?',d:'指定なし (Spring)'}],
+  }
+};
+
+let lang = (new URLSearchParams(location.search).get('lang')||localStorage.getItem('modoo_lang')||localStorage.getItem('lang'));
+if (!lang || !i18n[lang]) {
+  const nav = navigator.language || '';
+  if (nav.startsWith('zh')) lang = 'en';
+  else if (nav.startsWith('ja')) lang = 'en';
+  else if (nav.startsWith('ko')) lang = 'ko';
+  else lang = 'en';
+}
+const fieldIds = ['f-min','f-hour','f-dom','f-mon','f-dow'];
+
+function applyLang() {
+  const t = i18n[lang];
+  document.documentElement.lang = lang;
+  document.title = t.pageTitle;
+  if (document.getElementById('h1Title')) document.getElementById('h1Title').innerHTML = t.h1;
+  if (document.getElementById('h1Sub')) document.getElementById('h1Sub').textContent = t.sub;
+  if (document.getElementById('backLink')) document.getElementById('backLink').textContent = t.backLink;
+  if (document.getElementById('langBtn')) document.getElementById('langBtn').textContent = t.langBtn;
+  if (document.getElementById('labelExpr')) document.getElementById('labelExpr').textContent = t.labelExpr;
+  if (document.getElementById('copyBtn')) document.getElementById('copyBtn').textContent = t.copyBtn;
+  if (document.getElementById('labelPresets')) document.getElementById('labelPresets').textContent = t.labelPresets;
+  if (document.getElementById('labelBuilder')) document.getElementById('labelBuilder').textContent = t.labelBuilder;
+  if (document.getElementById('labelManual')) document.getElementById('labelManual').textContent = t.labelManual;
+  if (document.getElementById('manualHint')) document.getElementById('manualHint').textContent = t.manualHint;
+  if (document.getElementById('labelNext')) document.getElementById('labelNext').textContent = t.labelNext;
+  if (document.getElementById('labelRef')) document.getElementById('labelRef').textContent = t.labelRef;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const v=t[el.dataset.i18n];if(v!==undefined)el.innerHTML=v;});
+  if (document.getElementById('footerText')) document.getElementById('footerNote').textContent = t.footer;
+  renderPresets(); renderBuilder(); renderRefs(); buildCron();
+}
+
+function toggleLang() {
+  const order = ['ko','en'];
+  const idx = order.indexOf(lang);
+  lang = order[(idx + 1) % order.length];
+  localStorage.setItem('modoo_lang', lang);
+  applyLang();
+}
+
+function renderPresets() {
+  if (document.getElementById('presetGrid')) document.getElementById('presetGrid').innerHTML = i18n[lang].presets.map(p=>
+    `<button class="chip-btn" onclick="applyPreset('${p.expr}','${p.name}')"><span class="chip-name">${p.name}</span><span class="chip-val">${p.expr}</span></button>`
+  ).join('');
+}
+
+function renderBuilder() {
+  const defaults = ['0','0','*','*','*'];
+  const cur = fieldIds.map(id=>{const el=document.getElementById(id);return el?el.value:null;});
+  if (document.getElementById('builderEl')) document.getElementById('builderEl').innerHTML = i18n[lang].fields.map((f,i)=>`
+    <div class="card">
+      <div class="field-label"><span>${f.name}</span><input type="text" class="field-input" id="${fieldIds[i]}" value="${cur[i]!==null?cur[i]:defaults[i]}" oninput="buildCron()"></div>
+      <div class="formula" style="margin-bottom:10px;">${f.desc}</div>
+      <div class="options-row">${f.opts.map(o=>`<button class="opt-btn" onclick="setField('${fieldIds[i]}','${o.v}')">${o.l}</button>`).join('')}</div>
+    </div>`
+  ).join('');
+}
+
+function renderRefs() {
+  if (document.getElementById('refGrid')) document.getElementById('refGrid').innerHTML = i18n[lang].refs.map(r=>
+    `<div class="kv-item"><div class="kv-key">${r.e}</div><div class="kv-val">${r.d}</div></div>`
+  ).join('');
+}
+
+function getFields() {
+  return fieldIds.map(id=>(document.getElementById(id)||{value:'*'}).value.trim()||'*');
+}
+
+function buildCron() {
+  const f = getFields();
+  const expr = f.join(' ');
+  if (document.getElementById('cronExpr')) document.getElementById('cronExpr').textContent = expr;
+  document.getElementById('manualExpr').value = expr;
+  const labels = i18n[lang].fields.map(f=>f.name.split(' ')[0]);
+  if (document.getElementById('cronParts')) document.getElementById('cronParts').innerHTML = f.map((v,i)=>`<div class="pill-chip"><span>${labels[i]}</span>${v}</div>`).join('');
+  updateDesc(f);
+  updateNextRuns(expr);
+}
+
+function setField(id,val) { document.getElementById(id).value=val; buildCron(); }
+
+function applyPreset(expr, name) {
+  const parts = expr.split(' ');
+  if(parts.length!==5) return;
+  fieldIds.forEach((id,i)=>document.getElementById(id).value=parts[i]);
+  if (document.getElementById('cronExpr')) document.getElementById('cronExpr').textContent = expr;
+  document.getElementById('manualExpr').value=expr;
+  if (document.getElementById('cronDesc')) document.getElementById('cronDesc').textContent = '→ '+name;
+  if (document.getElementById('cronParts')) document.getElementById('cronParts').innerHTML = parts.map((v,i)=>`<div class="pill-chip"><span>${i18n[lang].fields[i].name.split(' ')[0]}</span>${v}</div>`).join('');
+  updateNextRuns(expr);
+}
+
+function validateManual() {
+  const val = document.getElementById('manualExpr').value.trim();
+  const parts = val.split(/\s+/);
+  if(parts.length!==5) return;
+  fieldIds.forEach((id,i)=>{ if(document.getElementById(id)) document.getElementById(id).value=parts[i]; });
+  if (document.getElementById('cronExpr')) document.getElementById('cronExpr').textContent = val;
+  updateDesc(parts);
+  updateNextRuns(val);
+}
+
+function updateDesc(f) {
+  const isKo = lang==='ko';
+  const isZh = lang==='zh';
+  let timeDesc='';
+  if(f[0].startsWith('*/') && f[1]==='*') {
+    if(isKo) timeDesc=`${f[0].slice(2)}분마다`;
+    else if(isZh) timeDesc=`每${f[0].slice(2)}分钟`;
+    else timeDesc=`Every ${f[0].slice(2)} min`;
+  } else if(f[1].startsWith('*/')) {
+    if(isKo) timeDesc=`${f[1].slice(2)}시간마다`;
+    else if(isZh) timeDesc=`每${f[1].slice(2)}小时`;
+    else timeDesc=`Every ${f[1].slice(2)} hours`;
+  } else if(f[1]==='*') {
+    if(f[0]==='*') { if(isKo) timeDesc='매분'; else if(isZh) timeDesc='每分钟'; else timeDesc='Every minute'; }
+    else { if(isKo) timeDesc=`매시 ${f[0]}분`; else if(isZh) timeDesc=`每小时第${f[0]}分`; else timeDesc=`At ${f[0]} min past every hour`; }
+  } else {
+    const h=parseInt(f[1]); const m=f[0]==='*'?'00':f[0].padStart(2,'0');
+    if(isKo) timeDesc=`${h>=12?'오후':'오전'} ${h>12?h-12:h}시 ${m}분`;
+    else if(isZh) timeDesc=`${h>=12?'下午':'上午'} ${h>12?h-12:h===0?12:h}:${m}`;
+    else timeDesc=`${h>=12?'PM':'AM'} ${h>12?h-12:h===0?12:h}:${m}`;
+  }
+  if (document.getElementById('cronDesc')) document.getElementById('cronDesc').textContent = '→ '+timeDesc+(isKo?' 실행':isZh?' 执行':'');
+}
+
+function updateNextRuns(expr) {
+  const parts=expr.split(/\s+/);
+  if(parts.length!==5) return;
+  const runs=calcNextRuns(parts,5);
+  if (document.getElementById('nextRuns')) document.getElementById('nextRuns').innerHTML = runs.map((d,i)=>`<div class="row"><span class="lk">${i+1}</span><span class="lv">${formatDate(d)}</span></div>`).join('');
+}
+
+function calcNextRuns(parts,count) {
+  const results=[];
+  let d=new Date(); d.setSeconds(0,0); d.setMinutes(d.getMinutes()+1);
+  let tries=0;
+  while(results.length<count&&tries<100000){
+    tries++;
+    const domExpr=parts[2];
+    const domMatch=domExpr==='L'?(d.getDate()===new Date(d.getFullYear(),d.getMonth()+1,0).getDate()):matchField(d.getDate(),domExpr,1,31);
+    if(matchField(d.getMonth()+1,parts[3],1,12)&&domMatch&&matchDow(d.getDay(),parts[4])&&matchField(d.getHours(),parts[1],0,23)&&matchField(d.getMinutes(),parts[0],0,59)) results.push(new Date(d));
+    d.setMinutes(d.getMinutes()+1);
+  }
+  return results;
+}
+
+function matchField(val,expr,min,max){if(expr==='*'||expr==='?') return true;if(expr.startsWith('*/')) return val%parseInt(expr.slice(2))===0;if(expr.includes(',')) return expr.split(',').some(p=>matchField(val,p.trim(),min,max));if(expr.includes('-')){const[a,b]=expr.split('-').map(Number);return val>=a&&val<=b;}return parseInt(expr)===val;}
+function matchDow(day,expr){if(expr==='*'||expr==='?') return true;if(expr.includes(',')) return expr.split(',').some(p=>matchDow(day,p.trim()));if(expr.includes('-')){const[a,b]=expr.split('-').map(Number);return day>=a&&day<=b;}return parseInt(expr)===day;}
+
+function formatDate(d) {
+  const days=i18n[lang].days;
+  const pad=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} (${days[d.getDay()]}) ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function copyExpr() {
+  const expr=document.getElementById('cronExpr').textContent;
+  navigator.clipboard.writeText(expr).then(()=>{
+    const btn=document.getElementById('copyBtn');
+    btn.textContent=i18n[lang].copyDone;
+    btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent=i18n[lang].copyBtn;btn.classList.remove('copied');},2000);
+  });
+}
+
+applyLang();
+</script>
+<script src="theme-instrument.js"></script>
+<div class="guide-links" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/cron-spring-quartz-vs-crontab.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 Spring/Quartz Cron이 표준 crontab과 다른 이유 가이드 →</a></div>
+<div class="guide-links-en" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/cron-spring-quartz-vs-crontab-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 Read the guide: Spring/Quartz Cron vs Standard crontab →</a></div>
+<script src="related.js"></script>
+
+
+</body></html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SVG Viewer | MODOO HUB</title>
+<meta name="description" content="Paste SVG code for a live rendered preview. Change the background color, zoom in and out and download. Free online SVG viewer.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/svg-viewer-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/svg-viewer.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/svg-viewer-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/svg-viewer.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+.ctrl-row{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;}
+.zoom-val{font-size:12px; color:var(--text-dim); font-family:var(--mono);}
+.bg-chips{display:flex; gap:6px; flex-wrap:wrap;}
+.bg-chip{width:22px; height:22px; border-radius:50%; cursor:pointer; border:2px solid transparent;}
+.bg-chip.active{border-color:var(--cyan);}
+.preview-wrap{background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:8px; min-height:280px; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative;}
+.preview-inner{display:flex; align-items:center; justify-content:center; transform-origin:center center; transition:transform .15s;}
+.preview-inner svg{max-width:100%; max-height:100%;}
+.err{color:var(--danger); font-size:12px; margin-top:6px;}
+.info-row{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+.info-chip{font-size:12px; color:var(--text-dim); background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); padding:4px 10px; border-radius:6px; font-family:var(--sans);}
+.info-chip span{color:var(--cyan);}
+.guide-links{display:none;}
+html[lang="ko"] .guide-links{display:block;}
+.guide-links-en{display:none;}
+html[lang="en"] .guide-links-en{display:block;}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SVG Viewer","url":"https://modoohub.com/svg-viewer-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Paste SVG code and instantly preview the rendered result. Supports zoom, background color toggle, and SVG download."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"If it renders with no error, does that mean the SVG is fully valid?","acceptedAnswer":{"@type":"Answer","text":"Not necessarily. DOMParser's check only catches XML syntax errors like unclosed or mismatched tags — it doesn't validate whether attribute values are semantically correct per the SVG spec. No error means \"well-formed XML,\" not \"fully spec-compliant SVG.\""}},{"@type":"Question","name":"If my SVG contains a script tag, will it run?","acceptedAnswer":{"@type":"Answer","text":"No. This tool wraps successfully-parsed code in a Blob and displays it via an <img> tag's src, and browsers block script execution and event handlers inside SVGs loaded as images. That makes it a reasonably safe way to preview SVG code from an untrusted source."}},{"@type":"Question","name":"Why doesn't the image degrade even at 4x zoom?","acceptedAnswer":{"@type":"Answer","text":"Zoom doesn't re-render anything — it scales the already-displayed element with CSS transform:scale(). Since SVG is a vector format defined by paths rather than a pixel grid, scaling it this way doesn't blur edges or introduce jagged artifacts the way a raster image like PNG would."}},{"@type":"Question","name":"Where does the viewBox/w/h info below the preview come from?","acceptedAnswer":{"@type":"Answer","text":"It reads the viewBox, width, and height attributes directly off the SVG root element via getAttribute() — it doesn't calculate or infer anything. If your code doesn't declare one of these, it's shown as \"—\" rather than a guessed value."}},{"@type":"Question","name":"Can I upload an SVG file instead of pasting code?","acceptedAnswer":{"@type":"Answer","text":"No, only pasting text is supported. If you need to open a .svg file, open it first in a text editor or code editor, copy its contents, and paste that here."}},{"@type":"Question","name":"Do CSS and SMIL animations play?","acceptedAnswer":{"@type":"Answer","text":"Yes — since only script execution is blocked for image-sourced SVGs, CSS animations and SMIL elements like <animate> are part of the image's own rendering and play normally."}},{"@type":"Question","name":"What are the gray and dark background options for?","acceptedAnswer":{"@type":"Answer","text":"An icon designed for a transparent background can look fine on white but disappear against a dark UI. These options (light gray #f0f0f0, dark navy #1a1a2e) let you preview against backgrounds closer to where the icon will actually be used. The transparent option shows a checkerboard pattern to mark transparent areas."}},{"@type":"Question","name":"What information shows up when parsing fails?","acceptedAnswer":{"@type":"Answer","text":"It shows the first line of the browser's parsererror message, truncated to 80 characters — usually a hint about where the XML parser gave up, such as which line has an unclosed tag."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/svg-viewer-en.html">
+<meta property="og:title" content="SVG Viewer | MODOO HUB">
+<meta property="og:description" content="Paste SVG code for a live rendered preview. Change the background color, zoom in and out and download. Free online SVG viewer.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SVG Viewer | MODOO HUB">
+<meta name="twitter:description" content="Paste SVG code for a live rendered preview. Change the background color, zoom in and out and download. Free online SVG viewer.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='svg-viewer.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools" aria-current="page">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Image · Instrument">Image · Instrument</div>
+  <h1>SVG <span id="h1b">Viewer</span></h1>
+  <p class="subtitle" id="subEl">Paste SVG code and instantly preview the rendered result</p>
+  <div class="grid">
+    <div class="editor-box">
+      <label class="editor-label" id="lblCode" for="svgCode">SVG Code</label><textarea id="svgCode" placeholder="&lt;svg ...&gt;...&lt;/svg&gt;" oninput="render()" spellcheck="false"></textarea>
+      <div id="errMsg" class="err"></div>
+    </div>
+    <div class="box">
+      <div class="ctrl-row">
+        <button class="btn" onclick="zoom(-0.25)" id="btnZoomOut">−</button>
+        <span class="zoom-val" id="zoomVal">100%</span>
+        <button class="btn" onclick="zoom(0.25)" id="btnZoomIn">+</button>
+        <button class="btn" onclick="resetZoom()" id="btnReset">Reset</button>
+        <div class="bg-chips" id="bgChips"><div class="bg-chip active" style="background:repeating-conic-gradient(#888 0% 25%, #444 0% 50%) 0 0/8px 8px;" onclick="setBg('transparent')" tabindex="0" role="button" aria-pressed="true"></div><div class="bg-chip" style="background:#ffffff;" onclick="setBg('#ffffff')" tabindex="0" role="button" aria-pressed="false"></div><div class="bg-chip" style="background:#000000;" onclick="setBg('#000000')" tabindex="0" role="button" aria-pressed="false"></div><div class="bg-chip" style="background:#f0f0f0;" onclick="setBg('#f0f0f0')" tabindex="0" role="button" aria-pressed="false"></div><div class="bg-chip" style="background:#1a1a2e;" onclick="setBg('#1a1a2e')" tabindex="0" role="button" aria-pressed="false"></div></div>
+      </div>
+      <div class="preview-wrap" id="previewWrap">
+        <div class="preview-inner" id="previewInner"><img src="blob:http://localhost:8766/b6efa581-4b90-407e-a3f8-067076eea8fa" style="max-width: 100%; max-height: 280px;"></div>
+      </div>
+      <div class="info-row" id="infoRow"><div class="info-chip">viewBox: <span>0 0 100 100</span></div><div class="info-chip">w: <span>100</span></div><div class="info-chip">h: <span>100</span></div></div>
+      <div class="toolbar" style="margin-top:10px;">
+        <button class="btn primary" onclick="downloadSvg()" id="btnDl">Download SVG</button>
+        <button class="btn" onclick="copySvg()" id="btnCopy">Copy code</button>
+      </div>
+    </div>
+  </div>
+  <div class="seo" id="seoDiv"><h2>SVG Viewer</h2><p>Your code is first parsed as XML with <code>DOMParser</code>, which checks for a <code>&lt;parsererror&gt;</code> element to catch mismatched tags or broken syntax. Once parsing succeeds, the original code string is wrapped in a Blob and rendered via an <code>&lt;img&gt;</code> tag's <code>src</code> — a choice that means any <code>&lt;script&gt;</code> tag inside the SVG never executes, since browsers treat image-sourced SVGs as static images. Zoom doesn't re-render the image; it applies a CSS <code>transform:scale()</code> to the displayed element, so since SVG is a vector format defined by mathematical paths rather than pixels, zooming in up to 4x stays crisp instead of pixelating the way a raster image would.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>If it renders with no error, does that mean the SVG is fully valid?</summary><p>Not necessarily. DOMParser's check only catches XML syntax errors like unclosed or mismatched tags — it doesn't validate whether attribute values are semantically correct per the SVG spec. No error means "well-formed XML," not "fully spec-compliant SVG."</p></details>
+<details class="faq-item"><summary>If my SVG contains a script tag, will it run?</summary><p>No. This tool wraps successfully-parsed code in a Blob and displays it via an &lt;img&gt; tag's src, and browsers block script execution and event handlers inside SVGs loaded as images. That makes it a reasonably safe way to preview SVG code from an untrusted source.</p></details>
+<details class="faq-item"><summary>Why doesn't the image degrade even at 4x zoom?</summary><p>Zoom doesn't re-render anything — it scales the already-displayed element with CSS <code>transform:scale()</code>. Since SVG is a vector format defined by paths rather than a pixel grid, scaling it this way doesn't blur edges or introduce jagged artifacts the way a raster image like PNG would.</p></details>
+<details class="faq-item"><summary>Where does the viewBox/w/h info below the preview come from?</summary><p>It reads the <code>viewBox</code>, <code>width</code>, and <code>height</code> attributes directly off the SVG root element via <code>getAttribute()</code> — it doesn't calculate or infer anything. If your code doesn't declare one of these, it's shown as "—" rather than a guessed value.</p></details>
+<details class="faq-item"><summary>Can I upload an SVG file instead of pasting code?</summary><p>No, only pasting text is supported. If you need to open a .svg file, open it first in a text editor or code editor, copy its contents, and paste that here.</p></details>
+<details class="faq-item"><summary>Do CSS and SMIL animations play?</summary><p>Yes — since only script execution is blocked for image-sourced SVGs, CSS animations and SMIL elements like &lt;animate&gt; are part of the image's own rendering and play normally.</p></details>
+<details class="faq-item"><summary>What are the gray and dark background options for?</summary><p>An icon designed for a transparent background can look fine on white but disappear against a dark UI. These options (light gray #f0f0f0, dark navy #1a1a2e) let you preview against backgrounds closer to where the icon will actually be used. The transparent option shows a checkerboard pattern to mark transparent areas.</p></details>
+<details class="faq-item"><summary>What information shows up when parsing fails?</summary><p>It shows the first line of the browser's parsererror message, truncated to 80 characters — usually a hint about where the XML parser gave up, such as which line has an unclosed tag.</p></details></div>
+</main>
+<script>
+const LANGS=['ko','en'];
+let _lang='ko',_scale=1;
+const BG_COLORS=['transparent','#ffffff','#000000','#f0f0f0','#1a1a2e'];
+let _bg='transparent';
+const _i18n={
+  ko:{h1b:'뷰어',sub:'SVG 코드를 붙여 넣으면 실시간 렌더링 미리보기',backLink:'← 모두의 툴',langBtn:'🌐 EN',pageTitle:'SVG 뷰어 | MODOO HUB',lblCode:'SVG 코드',btnDl:'SVG 다운로드',btnCopy:'코드 복사',copied:'복사됨!',errInvalid:'유효한 SVG가 아닙니다.',
+    seoHtml:`<h2>SVG 뷰어</h2><p>입력한 코드는 먼저 <code>DOMParser</code>로 XML 문서로 파싱되어 <code>&lt;parsererror&gt;</code> 요소가 있는지 검사하는 방식으로 태그 짝이 안 맞거나 문법이 깨진 SVG를 걸러냅니다. 파싱에 성공하면 원본 코드 문자열을 그대로 Blob으로 만들어 <code>&lt;img&gt;</code> 태그의 <code>src</code>로 렌더링하는데, 이 방식은 SVG 내부에 <code>&lt;script&gt;</code> 태그가 포함돼 있어도 이미지로 취급되어 스크립트가 실행되지 않는다는 안전상의 장점이 있습니다. 줌 기능은 이미지를 다시 그리는 것이 아니라 CSS <code>transform:scale()</code>로 확대·축소하므로, 벡터 그래픽인 SVG는 4배까지 확대해도 래스터 이미지처럼 픽셀이 깨지지 않고 선명하게 유지됩니다.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>오류 메시지 없이 렌더링되면 SVG가 완벽하게 유효하다는 뜻인가요?</summary><p>아니요. DOMParser의 검사는 태그가 올바르게 열리고 닫혔는지 같은 XML 문법 오류만 잡아내며, SVG 스펙상 속성값이 의미적으로 올바른지까지는 검증하지 않습니다. 오류가 안 뜨는 것은 "문법적으로 잘 만들어진 XML"이라는 뜻이지 "SVG 스펙을 완전히 준수한다"는 보장은 아닙니다.</p></details>
+<details class="faq-item"><summary>SVG 안에 스크립트 태그가 있으면 실행되나요?</summary><p>실행되지 않습니다. 이 도구는 파싱에 성공한 코드를 Blob으로 만들어 &lt;img&gt; 태그의 src로 표시하는데, 브라우저는 이미지로 로드된 SVG 내부의 &lt;script&gt;나 이벤트 핸들러를 실행하지 않도록 제한합니다. 외부에서 받은 SVG 코드를 안전하게 미리보기에 적합한 방식입니다.</p></details>
+<details class="faq-item"><summary>줌을 4배까지 늘려도 화질이 깨지지 않는 이유는?</summary><p>줌은 이미지를 다시 렌더링하는 것이 아니라 CSS의 <code>transform:scale()</code>로 화면에 표시된 요소 자체를 확대하는 방식입니다. SVG는 픽셀이 아닌 수학적 경로로 정의된 벡터 포맷이라, 이렇게 확대해도 PNG 같은 래스터 이미지와 달리 경계선이 흐려지거나 계단현상이 생기지 않습니다.</p></details>
+<details class="faq-item"><summary>미리보기 아래 viewBox·w·h 정보는 어떻게 얻나요?</summary><p>SVG 루트 요소의 <code>viewBox</code>, <code>width</code>, <code>height</code> 속성값을 <code>getAttribute()</code>로 그대로 읽어와 표시합니다. 계산해서 추정하는 것이 아니므로, 원본 코드에 해당 속성이 없으면 값을 유추하지 않고 '—'로 표시됩니다.</p></details>
+<details class="faq-item"><summary>SVG 파일을 업로드해서 열 수 있나요?</summary><p>아니요, 코드를 텍스트로 붙여 넣는 방식만 지원합니다. .svg 파일을 열어야 한다면 메모장이나 코드 편집기로 먼저 열어 내용을 복사한 뒤 붙여 넣어야 합니다.</p></details>
+<details class="faq-item"><summary>CSS 애니메이션이나 SMIL 애니메이션이 들어간 SVG도 재생되나요?</summary><p>네, &lt;img&gt; 태그로 표시되는 SVG는 스크립트만 차단될 뿐 CSS 애니메이션과 SMIL(&lt;animate&gt; 등) 애니메이션은 이미지 자체의 렌더링 기능이라 정상적으로 재생됩니다.</p></details>
+<details class="faq-item"><summary>배경색 옵션의 회색·어두운 색은 어떤 용도인가요?</summary><p>투명 배경으로 만든 아이콘은 흰 배경에서는 잘 보여도 어두운 UI 위에서는 잘 안 보이는 경우가 있어, 실제 배치될 환경과 비슷한 배경(밝은 회색 #f0f0f0, 어두운 남색 계열 #1a1a2e)에서 미리 확인할 수 있도록 넣어둔 옵션입니다. 투명 배경 선택 시에는 체커보드 패턴으로 투명 영역을 표시합니다.</p></details>
+<details class="faq-item"><summary>파싱 오류가 나면 어떤 정보가 표시되나요?</summary><p>브라우저의 parsererror 메시지 중 첫 줄을 80자까지만 잘라 보여줍니다. 보통 어느 줄에서 태그가 닫히지 않았는지 등 XML 파서가 실패한 위치에 대한 힌트가 담겨 있습니다.</p></details>`
+  },
+  en:{h1b:'Viewer',sub:'Paste SVG code and instantly preview the rendered result',backLink:'← All Tools',langBtn:'🌐 한국어',pageTitle:'SVG Viewer | MODOO HUB',lblCode:'SVG Code',btnDl:'Download SVG',btnCopy:'Copy code',copied:'Copied!',errInvalid:'Not valid SVG.',
+    seoHtml:`<h2>SVG Viewer</h2><p>Your code is first parsed as XML with <code>DOMParser</code>, which checks for a <code>&lt;parsererror&gt;</code> element to catch mismatched tags or broken syntax. Once parsing succeeds, the original code string is wrapped in a Blob and rendered via an <code>&lt;img&gt;</code> tag's <code>src</code> — a choice that means any <code>&lt;script&gt;</code> tag inside the SVG never executes, since browsers treat image-sourced SVGs as static images. Zoom doesn't re-render the image; it applies a CSS <code>transform:scale()</code> to the displayed element, so since SVG is a vector format defined by mathematical paths rather than pixels, zooming in up to 4x stays crisp instead of pixelating the way a raster image would.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>If it renders with no error, does that mean the SVG is fully valid?</summary><p>Not necessarily. DOMParser's check only catches XML syntax errors like unclosed or mismatched tags — it doesn't validate whether attribute values are semantically correct per the SVG spec. No error means "well-formed XML," not "fully spec-compliant SVG."</p></details>
+<details class="faq-item"><summary>If my SVG contains a script tag, will it run?</summary><p>No. This tool wraps successfully-parsed code in a Blob and displays it via an &lt;img&gt; tag's src, and browsers block script execution and event handlers inside SVGs loaded as images. That makes it a reasonably safe way to preview SVG code from an untrusted source.</p></details>
+<details class="faq-item"><summary>Why doesn't the image degrade even at 4x zoom?</summary><p>Zoom doesn't re-render anything — it scales the already-displayed element with CSS <code>transform:scale()</code>. Since SVG is a vector format defined by paths rather than a pixel grid, scaling it this way doesn't blur edges or introduce jagged artifacts the way a raster image like PNG would.</p></details>
+<details class="faq-item"><summary>Where does the viewBox/w/h info below the preview come from?</summary><p>It reads the <code>viewBox</code>, <code>width</code>, and <code>height</code> attributes directly off the SVG root element via <code>getAttribute()</code> — it doesn't calculate or infer anything. If your code doesn't declare one of these, it's shown as "—" rather than a guessed value.</p></details>
+<details class="faq-item"><summary>Can I upload an SVG file instead of pasting code?</summary><p>No, only pasting text is supported. If you need to open a .svg file, open it first in a text editor or code editor, copy its contents, and paste that here.</p></details>
+<details class="faq-item"><summary>Do CSS and SMIL animations play?</summary><p>Yes — since only script execution is blocked for image-sourced SVGs, CSS animations and SMIL elements like &lt;animate&gt; are part of the image's own rendering and play normally.</p></details>
+<details class="faq-item"><summary>What are the gray and dark background options for?</summary><p>An icon designed for a transparent background can look fine on white but disappear against a dark UI. These options (light gray #f0f0f0, dark navy #1a1a2e) let you preview against backgrounds closer to where the icon will actually be used. The transparent option shows a checkerboard pattern to mark transparent areas.</p></details>
+<details class="faq-item"><summary>What information shows up when parsing fails?</summary><p>It shows the first line of the browser's parsererror message, truncated to 80 characters — usually a hint about where the XML parser gave up, such as which line has an unclosed tag.</p></details>`
+  },
+};
+const DEFAULT_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="40" fill="#fbbf24" opacity="0.9"/>
+  <text x="50" y="55" text-anchor="middle" font-size="14" fill="#000" font-family="sans-serif">SVG</text>
+</svg>`;
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
+function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+function buildBgChips(){
+  document.getElementById('bgChips').innerHTML=BG_COLORS.map(c=>`<div class="bg-chip${_bg===c?' active':''}" style="background:${c==='transparent'?'repeating-conic-gradient(#888 0% 25%, #444 0% 50%) 0 0/8px 8px':c};" onclick="setBg('${c}')"></div>`).join('');
+}
+function setBg(c){_bg=c;buildBgChips();document.getElementById('previewWrap').style.background=c==='transparent'?'repeating-conic-gradient(#333 0% 25%, #1a1a1a 0% 50%) 0 0/16px 16px':c;}
+function zoom(d){_scale=Math.max(.25,Math.min(4,_scale+d));document.getElementById('previewInner').style.transform=`scale(${_scale})`;document.getElementById('zoomVal').textContent=Math.round(_scale*100)+'%';}
+function resetZoom(){_scale=1;document.getElementById('previewInner').style.transform='scale(1)';document.getElementById('zoomVal').textContent='100%';}
+function render(){
+  const t=_i18n[_lang];const code=document.getElementById('svgCode').value.trim();
+  const errEl=document.getElementById('errMsg');errEl.textContent='';
+  if(!code){document.getElementById('previewInner').innerHTML='';document.getElementById('infoRow').innerHTML='';return;}
+  if(!code.toLowerCase().includes('<svg')){errEl.textContent=t.errInvalid;document.getElementById('previewInner').innerHTML='';return;}
+  const parser=new DOMParser();const doc=parser.parseFromString(code,'image/svg+xml');
+  const perr=doc.querySelector('parsererror');
+  if(perr){errEl.textContent=t.errInvalid+' '+perr.textContent.split('\n')[0].slice(0,80);document.getElementById('previewInner').innerHTML='';return;}
+  const svg=doc.querySelector('svg');
+  if(!svg){errEl.textContent=t.errInvalid;return;}
+  const vb=svg.getAttribute('viewBox')||'—';
+  const w=svg.getAttribute('width')||'—';
+  const h=svg.getAttribute('height')||'—';
+  const blob=new Blob([code],{type:'image/svg+xml'});
+  const url=URL.createObjectURL(blob);
+  const img=document.createElement('img');img.style.maxWidth='100%';img.style.maxHeight='280px';img.src=url;
+  document.getElementById('previewInner').innerHTML='';document.getElementById('previewInner').appendChild(img);
+  document.getElementById('infoRow').innerHTML=`<div class="info-chip">viewBox: <span>${vb}</span></div><div class="info-chip">w: <span>${w}</span></div><div class="info-chip">h: <span>${h}</span></div>`;
+}
+function downloadSvg(){
+  const code=document.getElementById('svgCode').value.trim();if(!code)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'image/svg+xml'}));a.download='image.svg';a.click();
+}
+function copySvg(){
+  const t=_i18n[_lang];const b=document.getElementById('btnCopy');
+  navigator.clipboard.writeText(document.getElementById('svgCode').value).then(()=>{b.textContent=t.copied;setTimeout(()=>b.textContent=t.btnCopy,1500);});
+}
+function applyLang(){
+  const t=_i18n[_lang];document.documentElement.lang=_lang;document.title=t.pageTitle;
+  document.getElementById('h1b').textContent=t.h1b;document.getElementById('subEl').textContent=t.sub;
+  document.getElementById('backLink').textContent=t.backLink;document.getElementById('langBtn').textContent=t.langBtn;
+  document.getElementById('lblCode').textContent=t.lblCode;document.getElementById('btnDl').textContent=t.btnDl;document.getElementById('btnCopy').textContent=t.btnCopy;
+  document.getElementById('seoDiv').innerHTML=t.seoHtml;buildBgChips();
+}
+document.getElementById('svgCode').value=DEFAULT_SVG;
+_lang=detectLang();applyLang();render();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<div class="guide-links" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/svg-viewer-script-execution-blocked-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 How SVG Preview Handles Script Tags — img+Blob Safety →</a></div>
+<div class="guide-links-en" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/svg-viewer-script-execution-blocked-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 Read the guide: Why Script Tags Don't Execute in SVG Preview →</a></div>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GraphQL Query Builder - Build GraphQL Queries Visually | MODOO HUB</title>
+<meta name="description" content="Build GraphQL queries quickly with a visual UI. Set types, fields, arguments and variables and generate the query code instantly.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/graphql-query-builder-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/graphql-query-builder.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/graphql-query-builder-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/graphql-query-builder.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+/* page-specific: builder form panels + dynamic arg-row/output panel, not covered by shared theme */
+.layout{display:grid; grid-template-columns:1fr 1fr; gap:12px; position:relative; z-index:1;}
+@media(max-width:640px){.layout{grid-template-columns:1fr;}}
+.panel{background:var(--glass); border:1px solid var(--glass-border); border-radius:16px; padding:18px 20px; margin-bottom:12px; box-shadow:0 1px 0 var(--glass-hi) inset;}
+.label{font-size:12px; color:var(--text-dim); letter-spacing:.07em; text-transform:uppercase; font-family:var(--sans); margin-bottom:8px;}
+select{margin-bottom:8px;}
+.field-item{display:flex; align-items:center; gap:6px; padding:3px 0; font-size:12px; font-family:var(--mono);}
+.arg-row{display:flex; gap:6px; margin-bottom:6px;}
+.arg-row input{margin-bottom:0; flex:1;}
+.btn-row{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;}
+.btn{padding:8px 20px; border:1px solid var(--glass-border); border-radius:9px; font-size:12px; cursor:pointer; font-family:var(--sans); background:rgba(255,255,255,0.02); color:var(--text-muted); transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s,opacity .15s;}
+.btn:hover{border-color:var(--cyan); color:var(--text);}
+.btn.primary{background:linear-gradient(135deg,var(--violet),var(--cyan)); border-color:transparent; color:#0B0E13; font-weight:700; box-shadow:0 4px 16px rgba(139,124,250,0.3);}
+.btn.sm{padding:4px 10px; font-size:12px;}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"GraphQL Query Builder","url":"https://modoohub.com/graphql-query-builder-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Build GraphQL queries visually. Select operation type, define fields and arguments, and generate query code instantly."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"query vs mutation vs subscription?","acceptedAnswer":{"@type":"Answer","text":"query reads data (GET), mutation writes data (CREATE/UPDATE/DELETE), subscription listens for real-time events."}},{"@type":"Question","name":"Using variables ($variable)?","acceptedAnswer":{"@type":"Answer","text":"Enter $variableName as an argument value — variable declarations are added to the query header automatically."}},{"@type":"Question","name":"Nested fields?","acceptedAnswer":{"@type":"Answer","text":"This builder supports single-level fields. Edit the generated query directly or use the GraphQL Formatter for nested structures."}},{"@type":"Question","name":"Argument types?","acceptedAnswer":{"@type":"Answer","text":"For literal values, enter \"string\", 1 (number), or true (boolean). When you use a $variable, its type is inferred automatically from the argument name — ending in \"id\" gives ID!, names like count/limit/offset give Int!, names starting with is/has or \"active\" give Boolean!, everything else defaults to String!. Edit the generated query directly if you need a different type."}},{"@type":"Question","name":"What is GraphQL introspection?","acceptedAnswer":{"@type":"Answer","text":"Querying the server for schema info using __schema, __type, etc. Most GraphQL servers expose this for tooling."}},{"@type":"Question","name":"Fragments supported?","acceptedAnswer":{"@type":"Answer","text":"This builder focuses on basic queries. Add fragments manually to the generated query."}},{"@type":"Question","name":"GraphQL endpoint?","acceptedAnswer":{"@type":"Answer","text":"Most GraphQL APIs use a single endpoint (e.g. /graphql). Send POST requests with {query, variables} as JSON body."}},{"@type":"Question","name":"GraphQL vs REST?","acceptedAnswer":{"@type":"Answer","text":"GraphQL uses a single endpoint where clients specify exactly which fields they need — solving over-fetching/under-fetching with a strong type system."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/graphql-query-builder-en.html">
+<meta property="og:title" content="GraphQL Query Builder - Build GraphQL Queries Visually | MODOO HUB">
+<meta property="og:description" content="Build GraphQL queries quickly with a visual UI. Set types, fields, arguments and variables and generate the query code instantly.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GraphQL Query Builder - Build GraphQL Queries Visually | MODOO HUB">
+<meta name="twitter:description" content="Build GraphQL queries quickly with a visual UI. Set types, fields, arguments and variables and generate the query code instantly.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='graphql-query-builder.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools" aria-current="page">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Dev · Instrument">Dev · Instrument</div>
+  <h1><span>GraphQL</span> <span id="h1b">Query Builder</span></h1>
+  <p class="subtitle" id="subEl">Select operation, fields &amp; arguments → generate GraphQL query instantly</p>
+  <div class="layout">
+    <div>
+      <div class="panel">
+        <label class="label" id="labelOp" for="opType">Operation Type</label><select id="opType" onchange="build()">
+          <option value="query">query</option>
+          <option value="mutation">mutation</option>
+          <option value="subscription">subscription</option>
+        </select>
+        <label class="label" id="labelOpName" for="opName">Operation Name (optional)</label><input type="text" id="opName" placeholder="GetUser" oninput="build()">
+        <label class="label" id="labelRoot" for="rootField">Root Field</label><input type="text" id="rootField" placeholder="user" oninput="build()">
+        <div class="label" id="labelArgs">Arguments (key: value)</div>
+        <div id="argRows">
+          <div class="arg-row"><input type="text" class="arg-key" placeholder="id" oninput="build()" aria-label="Input" data-vh="in"><input type="text" class="arg-val" placeholder="&quot;1&quot;" oninput="build()" aria-label="Input" data-vh="in"><button class="btn sm" onclick="removeArg(this)">−</button></div>
+        </div>
+        <button class="btn sm" onclick="addArg()" id="btnAddArg">+ Add Argument</button>
+      </div>
+      <div class="panel">
+        <label class="label" id="labelFields" for="newField">Return Fields</label><input type="text" id="newField" placeholder="id name email" style="margin-bottom:6px" oninput="build()">
+        <div class="label" id="labelFieldHint" style="margin-top:4px;font-size:12px;">Separate multiple fields with spaces</div>
+      </div>
+    </div>
+    <div class="panel">
+      <label class="label" id="labelOut" for="queryOut">Generated Query</label><textarea id="queryOut" readonly="" rows="16"></textarea>
+      <div class="btn-row">
+        <button class="btn primary" onclick="copyOut()" id="btnCopy">Copy</button>
+        <button class="btn" onclick="resetAll()" id="btnClear">Reset</button>
+      </div>
+    </div>
+  </div>
+  <div class="seo" id="seoDiv"><p style="font-size:13px;margin-bottom:16px;"><a href="guides/graphql-query-builder-type-inference-naming-en.html" style="color:var(--cyan);">📖 Read the guide: GraphQL Query Builder's Type Inference — How Does It Guess From a Name Alone? →</a></p><h2>GraphQL Query Builder</h2><p>Visually build GraphQL queries, mutations, and subscriptions. Enter the root field, arguments, and return fields to generate correct GraphQL syntax instantly — leave return fields blank and it falls back to a single default line, { id }. Enter a $variableName as an argument value to add a variable declaration to the query header; its type is inferred automatically from the argument name (ending in "id" gives ID!, names like count/limit/offset give Int!, names starting with is/has or "active" give Boolean!, everything else defaults to String!). This builder only supports single-level fields, so edit the generated query directly for nested structures.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>query vs mutation vs subscription?</summary><p>query reads data (GET), mutation writes data (CREATE/UPDATE/DELETE), subscription listens for real-time events.</p></details>
+<details class="faq-item"><summary>Using variables ($variable)?</summary><p>Enter $variableName as an argument value — variable declarations are added to the query header automatically.</p></details>
+<details class="faq-item"><summary>Nested fields?</summary><p>This builder supports single-level fields. Edit the generated query directly or use the GraphQL Formatter for nested structures.</p></details>
+<details class="faq-item"><summary>Argument types?</summary><p>For literal values, enter "string", 1 (number), or true (boolean). When you use a $variable, its type is inferred automatically from the argument name — ending in "id" gives ID!, names like count/limit/offset give Int!, names starting with is/has or "active" give Boolean!, everything else defaults to String!. Edit the generated query directly if you need a different type.</p></details>
+<details class="faq-item"><summary>What is GraphQL introspection?</summary><p>Querying the server for schema info using __schema, __type, etc. Most GraphQL servers expose this for tooling.</p></details>
+<details class="faq-item"><summary>Fragments supported?</summary><p>This builder focuses on basic queries. Add fragments manually to the generated query.</p></details>
+<details class="faq-item"><summary>GraphQL endpoint?</summary><p>Most GraphQL APIs use a single endpoint (e.g. /graphql). Send POST requests with {query, variables} as JSON body.</p></details>
+<details class="faq-item"><summary>GraphQL vs REST?</summary><p>GraphQL uses a single endpoint where clients specify exactly which fields they need — solving over-fetching/under-fetching with a strong type system.</p></details></div>
+</main>
+<script>
+const _i18n={
+  ko:{pageTitle:'GraphQL 쿼리 빌더 - 시각적 GraphQL 쿼리 생성 | MODOO HUB',h1b:'쿼리 빌더',sub:'작업 유형·필드·인수 선택 → GraphQL 쿼리 즉시 생성',backLink:'← 모두의 툴',langBtn:'🌐 EN',labelOp:'작업 유형',labelOpName:'작업 이름 (선택)',labelRoot:'루트 필드',labelArgs:'인수 (key: value)',labelFields:'반환 필드',labelFieldHint:'공백으로 여러 필드 구분',labelOut:'생성된 쿼리',btnAddArg:'+ 인수 추가',btnCopy:'복사',btnClear:'초기화',copied:'복사됨 ✓',
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/graphql-query-builder-type-inference-naming.html" style="color:var(--cyan);">📖 GraphQL 쿼리 빌더의 타입 자동추론, 이름만 보고 어떻게 아나 가이드 보기</a></p><h2>GraphQL 쿼리 빌더란?</h2><p>GraphQL의 query, mutation, subscription을 시각적 UI로 빠르게 작성합니다. 루트 필드·인수·반환 필드를 입력하면 올바른 GraphQL 문법의 쿼리를 즉시 생성하며, 반환 필드를 비워두면 기본값으로 { id } 한 줄이 자동으로 채워집니다. 인수 값에 $변수명을 입력하면 쿼리 상단에 변수 선언이 추가되고, 타입은 인수 이름 패턴으로 자동 추론됩니다(id로 끝나면 ID!, count/limit/offset 등은 Int!, is/has로 시작하거나 active 등은 Boolean!, 그 외는 String!). 이 빌더는 단일 레벨 필드만 지원하므로 중첩 구조가 필요하면 생성된 쿼리를 직접 편집하세요.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>GraphQL query vs mutation 차이는?</summary><p>query는 데이터 읽기(GET), mutation은 데이터 쓰기(CREATE/UPDATE/DELETE), subscription은 실시간 이벤트 구독에 사용됩니다.</p></details>
+<details class="faq-item"><summary>변수($variable)를 사용하려면?</summary><p>인수 값에 $변수명 형식으로 입력하면 쿼리 헤더에 변수 선언이 추가됩니다. 예: id: $userId → query ($userId: ID!).</p></details>
+<details class="faq-item"><summary>중첩 필드는 어떻게 추가하나요?</summary><p>이 빌더는 단일 레벨 필드를 지원합니다. 중첩 구조는 생성된 쿼리를 직접 편집하거나 GraphQL Formatter를 사용하세요.</p></details>
+<details class="faq-item"><summary>인수 타입을 지정할 수 있나요?</summary><p>리터럴 값은 "string", 1(숫자), true(불리언) 형식으로 입력하면 됩니다. $변수를 쓰면 인수 이름 패턴으로 타입이 자동 추론됩니다 — id로 끝나면 ID!, count/limit/offset 등은 Int!, is/has로 시작하거나 active 등은 Boolean!, 그 외는 String!. 다른 타입이 필요하면 생성된 쿼리를 직접 수정하세요.</p></details>
+<details class="faq-item"><summary>GraphQL 인트로스펙션이란?</summary><p>GraphQL 서버에 스키마 정보를 쿼리하는 기능입니다. __schema, __type 등 내장 타입으로 서버의 지원 쿼리·타입을 조회할 수 있습니다.</p></details>
+<details class="faq-item"><summary>프래그먼트는 지원하나요?</summary><p>이 빌더는 기본 쿼리 생성에 집중합니다. 프래그먼트(fragment)는 생성된 쿼리를 직접 편집해 추가하세요.</p></details>
+<details class="faq-item"><summary>GraphQL 엔드포인트는?</summary><p>대부분의 GraphQL API는 단일 엔드포인트(예: /graphql)를 사용합니다. POST 요청으로 {query, variables}를 JSON body로 전송합니다.</p></details>
+<details class="faq-item"><summary>REST API와 차이점은?</summary><p>GraphQL은 단일 엔드포인트에서 클라이언트가 필요한 필드만 지정해 요청합니다. Over-fetching/Under-fetching 문제를 해결하고 타입 시스템을 통해 API 계약을 명확히 합니다.</p></details>`
+  },
+  en:{pageTitle:'GraphQL Query Builder - Build GraphQL Queries Visually | MODOO HUB',h1b:'Query Builder',sub:'Select operation, fields & arguments → generate GraphQL query instantly',backLink:'← All Tools',langBtn:'🌐 한국어',labelOp:'Operation Type',labelOpName:'Operation Name (optional)',labelRoot:'Root Field',labelArgs:'Arguments (key: value)',labelFields:'Return Fields',labelFieldHint:'Separate multiple fields with spaces',labelOut:'Generated Query',btnAddArg:'+ Add Argument',btnCopy:'Copy',btnClear:'Reset',copied:'Copied ✓',
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/graphql-query-builder-type-inference-naming-en.html" style="color:var(--cyan);">📖 Read the guide: GraphQL Query Builder's Type Inference — How Does It Guess From a Name Alone? →</a></p><h2>GraphQL Query Builder</h2><p>Visually build GraphQL queries, mutations, and subscriptions. Enter the root field, arguments, and return fields to generate correct GraphQL syntax instantly — leave return fields blank and it falls back to a single default line, { id }. Enter a $variableName as an argument value to add a variable declaration to the query header; its type is inferred automatically from the argument name (ending in "id" gives ID!, names like count/limit/offset give Int!, names starting with is/has or "active" give Boolean!, everything else defaults to String!). This builder only supports single-level fields, so edit the generated query directly for nested structures.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>query vs mutation vs subscription?</summary><p>query reads data (GET), mutation writes data (CREATE/UPDATE/DELETE), subscription listens for real-time events.</p></details>
+<details class="faq-item"><summary>Using variables ($variable)?</summary><p>Enter $variableName as an argument value — variable declarations are added to the query header automatically.</p></details>
+<details class="faq-item"><summary>Nested fields?</summary><p>This builder supports single-level fields. Edit the generated query directly or use the GraphQL Formatter for nested structures.</p></details>
+<details class="faq-item"><summary>Argument types?</summary><p>For literal values, enter "string", 1 (number), or true (boolean). When you use a $variable, its type is inferred automatically from the argument name — ending in "id" gives ID!, names like count/limit/offset give Int!, names starting with is/has or "active" give Boolean!, everything else defaults to String!. Edit the generated query directly if you need a different type.</p></details>
+<details class="faq-item"><summary>What is GraphQL introspection?</summary><p>Querying the server for schema info using __schema, __type, etc. Most GraphQL servers expose this for tooling.</p></details>
+<details class="faq-item"><summary>Fragments supported?</summary><p>This builder focuses on basic queries. Add fragments manually to the generated query.</p></details>
+<details class="faq-item"><summary>GraphQL endpoint?</summary><p>Most GraphQL APIs use a single endpoint (e.g. /graphql). Send POST requests with {query, variables} as JSON body.</p></details>
+<details class="faq-item"><summary>GraphQL vs REST?</summary><p>GraphQL uses a single endpoint where clients specify exactly which fields they need — solving over-fetching/under-fetching with a strong type system.</p></details>`
+  },
+};
+const LANGS=['ko','en'];
+let _lang='ko';
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
+function cycleLang(){const idx=LANGS.indexOf(_lang);_lang=LANGS[(idx+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+function applyLang(){
+  const t=_i18n[_lang];
+  document.documentElement.lang=_lang;document.title=t.pageTitle;
+  document.getElementById('h1b').textContent=t.h1b;document.getElementById('subEl').textContent=t.sub;
+  document.getElementById('backLink').textContent=t.backLink;document.getElementById('langBtn').textContent=t.langBtn;
+  ['labelOp','labelOpName','labelRoot','labelArgs','labelFields','labelFieldHint','labelOut','btnAddArg','btnCopy','btnClear'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.textContent=t[id];
+  });
+  document.getElementById('seoDiv').innerHTML=t.seoHtml;
+}
+function addArg(){
+  const row=document.createElement('div');row.className='arg-row';
+  row.innerHTML='<input type="text" class="arg-key" placeholder="key" oninput="build()"><input type="text" class="arg-val" placeholder="value" oninput="build()"><button class="btn sm" onclick="removeArg(this)">−</button>';
+  document.getElementById('argRows').appendChild(row);
+}
+function removeArg(btn){btn.closest('.arg-row').remove();build();}
+function resetAll(){
+  document.getElementById('opName').value='';document.getElementById('rootField').value='';document.getElementById('newField').value='';
+  document.getElementById('argRows').innerHTML='<div class="arg-row"><input type="text" class="arg-key" placeholder="id" oninput="build()"><input type="text" class="arg-val" placeholder=\'"1"\' oninput="build()"><button class="btn sm" onclick="removeArg(this)">−</button></div>';
+  document.getElementById('queryOut').value='';
+}
+function inferVarType(key){
+  if(/id$/i.test(key))return'ID!';
+  if(/^(is|has)[A-Z_]/i.test(key)||/^(active|enabled|disabled)$/i.test(key))return'Boolean!';
+  if(/^(count|limit|offset|page|number|num|amount|qty|quantity|year|month|day|age)$/i.test(key))return'Int!';
+  return'String!';
+}
+function build(){
+  const op=document.getElementById('opType').value;
+  const name=document.getElementById('opName').value.trim();
+  const root=document.getElementById('rootField').value.trim();
+  const fieldsRaw=document.getElementById('newField').value.trim();
+  const argRows=document.querySelectorAll('.arg-row');
+  const args=[];const vars=[];
+  argRows.forEach(r=>{
+    const k=r.querySelector('.arg-key').value.trim();
+    const v=r.querySelector('.arg-val').value.trim();
+    if(k&&v){
+      args.push(k+': '+v);
+      if(v.startsWith('$')){const vn=v.slice(1);vars.push('$'+vn+': '+inferVarType(k));}
+    }
+  });
+  const fields=fieldsRaw?fieldsRaw.split(/\s+/).filter(Boolean):[];
+  const varDecl=vars.length?'('+vars.join(', ')+')':'';
+  const argStr=args.length?'('+args.join(', ')+')':'';
+  const fieldBlock=fields.length?('{\n    '+fields.join('\n    ')+'\n  }'):'';
+  const opName=name?(' '+name):'';
+  let out=`${op}${opName}${varDecl} {\n  ${root||'fieldName'}${argStr}${fieldBlock?(' '+fieldBlock):' {\n    id\n  }'}\n}`;
+  document.getElementById('queryOut').value=out;
+}
+function copyOut(){
+  const t=_i18n[_lang];const v=document.getElementById('queryOut').value;if(!v)return;
+  navigator.clipboard.writeText(v).then(()=>{
+    const btn=document.getElementById('btnCopy');const orig=btn.textContent;
+    btn.textContent=t.copied;setTimeout(()=>btn.textContent=orig,2000);
+  });
+}
+_lang=detectLang();applyLang();build();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

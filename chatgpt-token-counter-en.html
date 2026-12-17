@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatGPT Token Counter - GPT-4 Context Window Check | MODOO HUB</title>
+<meta name="description" content="Estimate ChatGPT and GPT-6 token counts and check context limits. Calculates token limits and API costs for OpenAI models including GPT-6.2 Astra and Sol, GPT-6 Luna and GPT-4o.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/chatgpt-token-counter-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/chatgpt-token-counter.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/chatgpt-token-counter-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/chatgpt-token-counter.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="theme-instrument.css">
+<meta property="og:title" content="ChatGPT Token Counter - GPT-4 Context Window Check | MODOO HUB">
+<meta property="og:description" content="Estimate ChatGPT and GPT-6 token counts and check context limits. Calculates token limits and API costs for OpenAI models including GPT-6.2 Astra and Sol, GPT-6 Luna and GPT-4o.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ChatGPT Token Counter - GPT-4 Context Window Check | MODOO HUB">
+<meta name="twitter:description" content="Estimate ChatGPT and GPT-6 token counts and check context limits. Calculates token limits and API costs for OpenAI models including GPT-6.2 Astra and Sol, GPT-6 Luna and GPT-4o.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<meta property="og:url" content="https://modoohub.com/chatgpt-token-counter-en.html">
+<meta property="og:type" content="website">
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What are GPT tokens?","acceptedAnswer":{"@type":"Answer","text":"GPT tokens are subword units produced by OpenAI's BPE (Byte Pair Encoding) tokenizer (cl100k_base). English words average 1–2 tokens; Korean/Chinese characters average 2–3 tokens each. Spaces, punctuation, and numbers are also tokenized separately."}},{"@type":"Question","name":"tiktoken vs this tool's estimates — what's the difference?","acceptedAnswer":{"@type":"Answer","text":"tiktoken is OpenAI's official Python library that computes exact token counts. This tool uses a BPE approximation algorithm for instant browser-based estimation. Use this tool for quick checks; use tiktoken for billing-sensitive calculations."}},{"@type":"Question","name":"What is a context window?","acceptedAnswer":{"@type":"Answer","text":"The context window is the maximum number of tokens a model can process in one call. GPT-4o: 128K, GPT-4.1: ~1M, o1/o3: 200K. It includes your system prompt, all conversation history, and the current message. Exceeding it causes an API error or truncates earlier content."}},{"@type":"Question","name":"What is the message overhead in ChatGPT API?","acceptedAnswer":{"@type":"Answer","text":"The Chat Completions API adds ~4 tokens per message for formatting metadata (role, separators). With a long conversation, overhead accumulates: total overhead ≈ 4 × number of messages + 2. This tool shows a note about this."}},{"@type":"Question","name":"When do I need 128K vs 1M context?","acceptedAnswer":{"@type":"Answer","text":"128K handles most chatbots, code reviews, and document summaries comfortably. You need GPT-4.1's 1M context for entire books, large codebases, or lengthy legal documents in a single prompt. Wider context models cost proportionally more."}},{"@type":"Question","name":"What should I do when approaching the context limit?","acceptedAnswer":{"@type":"Answer","text":"Options: ①delete old conversation turns, ②summarize earlier history, ③use RAG to include only relevant chunks, ④switch to a higher-context model. The 80% warning in this tool gives you an early signal."}},{"@type":"Question","name":"How does this tool estimate Korean, Chinese, and Japanese text?","acceptedAnswer":{"@type":"Answer","text":"It auto-detects CJK characters (Hangul, Han, kana) via regex and applies a separate formula: CJK characters are estimated at 2.5 tokens per character, while Latin text/digits use 4 characters per token. E.g. 100 Korean characters ≈ 250 tokens, 100 Latin characters ≈ 25 tokens — approximating how the real GPT tokenizer tends to split a single CJK character into multiple subword tokens."}},{"@type":"Question","name":"GPT-4 vs GPT-4o token differences?","acceptedAnswer":{"@type":"Answer","text":"GPT-4 uses the cl100k_base tokenizer, while GPT-4o uses o200k_base. The larger o200k_base vocabulary often yields fewer tokens for the same text, especially in non-English languages such as Korean. This tool's estimator does not distinguish by model, so treat its counts as approximations. GPT-4o additionally supports image input, billed at 170 tokens per 512px tile. Image tokens are counted on top of text tokens."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ChatGPT Token Counter","url":"https://modoohub.com/chatgpt-token-counter-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Estimate token counts for ChatGPT, GPT-6.2 Astra/Sol, GPT-6 Luna and GPT-4o. Check context window usage and calculate API costs for OpenAI models."}</script>
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='chatgpt-token-counter.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools" aria-current="page">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="AI · Instrument">AI · Instrument</div>
+  <h1>ChatGPT <span id="h1Span">Token Counter</span></h1>
+  <p class="subtitle" id="subEl">Estimate ChatGPT &amp; GPT-4 tokens · Check context window usage</p>
+
+  <div class="card">
+    <div class="field-label">Model</div>
+    <div class="rbtn-row" id="modelTabs" role="group" aria-label="Model">
+    <div class="rbtn on" onclick="selectModel('gpt-6.2-astra')" tabindex="0" role="button" aria-pressed="true">GPT-6.2 Astra</div>
+  
+    <div class="rbtn" onclick="selectModel('gpt-6.2-sol')" tabindex="0" role="button" aria-pressed="false">GPT-6.2 Sol</div>
+  
+    <div class="rbtn" onclick="selectModel('gpt-6-luna')" tabindex="0" role="button" aria-pressed="false">GPT-6 Luna</div>
+  
+    <div class="rbtn" onclick="selectModel('gpt-4o')" tabindex="0" role="button" aria-pressed="false">GPT-4o (legacy)</div>
+  
+    <div class="rbtn" onclick="selectModel('gpt-4o-mini')" tabindex="0" role="button" aria-pressed="false">GPT-4o mini</div>
+  
+    <div class="rbtn" onclick="selectModel('gpt-4.1')" tabindex="0" role="button" aria-pressed="false">GPT-4.1</div>
+  
+    <div class="rbtn" onclick="selectModel('o1')" tabindex="0" role="button" aria-pressed="false">o1</div>
+  
+    <div class="rbtn" onclick="selectModel('o3-mini')" tabindex="0" role="button" aria-pressed="false">o3 mini</div>
+  </div>
+  </div>
+
+  <div class="box">
+    <div class="editor-label">
+      <span></span>
+      <span class="char-count" id="charInfo">0 chars</span>
+    </div>
+    <label class="vh" for="inputText">0</label><textarea id="inputText" placeholder="Paste your text here..." oninput="update()" style="min-height:200px;"></textarea>
+  </div>
+
+  <div class="cal-grid" style="grid-template-columns:repeat(3,1fr);">
+    <div class="cal-card"><div class="cal-val" id="sTokens">0</div><div class="cal-label" id="labelTokens">Est. Tokens</div></div>
+    <div class="cal-card"><div class="cal-val" id="sChars">0</div><div class="cal-label" id="labelChars">Characters</div></div>
+    <div class="cal-card"><div class="cal-val" id="sWords">0</div><div class="cal-label" id="labelWords">Words</div></div>
+  </div>
+
+  <div class="box">
+    <div class="readout-head">
+      <span class="readout-label" id="labelCtxUsage">Context Usage</span>
+      <span class="pill" id="ctxPct">0%</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" id="ctxBar" style="width:0%"></div>
+    </div>
+    <div class="cal-label" id="ctxNums">0 / 1,050,000 tokens</div>
+    <div class="bar-warning warn" id="warn80">⚠ You are using over 80% of the context window.</div>
+    <div class="bar-warning danger" id="warn95">⛔ Context window almost full (95%+). Consider truncating.</div>
+  </div>
+
+  <div class="cal-grid">
+    <div class="cal-card">
+      <div class="cal-label" id="labelInputCost">Input Cost (current tokens)</div>
+      <div class="cal-val" id="inCostVal">$0.000000</div>
+    </div>
+    <div class="cal-card">
+      <div class="cal-label" id="labelOutputCost">Est. Output Cost (2× input assumed)</div>
+      <div class="cal-val" id="outCostVal">$0.000000</div>
+    </div>
+  </div>
+
+  <div class="compat-note" id="msgOverhead">※ ChatGPT API adds ~4 overhead tokens per message for formatting.</div>
+  <div class="note" id="noteApprox">※ Token count is a BPE approximation. Use OpenAI's official tiktoken library for exact counts.</div>
+
+  <div class="seo" id="seoDiv"><h2>ChatGPT Token Counter</h2><p>OpenAI GPT models process text in <strong>tokens</strong> — subword units produced by BPE tokenization. API costs scale directly with token count, so accurate estimation is essential for budgeting. This tool auto-detects CJK characters (Korean, Chinese, Japanese kana) and applies a separate formula: Latin text/digits are estimated at 4 characters per token, while CJK characters are estimated at 2.5 tokens per character (e.g. 100 Latin characters ≈ 25 tokens, 100 Korean characters ≈ 250 tokens) — approximating how the real GPT tokenizer typically splits a single CJK character into multiple subword tokens. It estimates token counts for GPT-4o, GPT-4.1, o1, and o3 mini in real time, showing context window usage and estimated API costs.</p>
+<details class="faq-item"><summary>What are GPT tokens?</summary><p>GPT tokens are subword units produced by OpenAI's BPE (Byte Pair Encoding) tokenizer (cl100k_base). English words average 1–2 tokens; Korean/Chinese characters average 2–3 tokens each. Spaces, punctuation, and numbers are also tokenized separately.</p></details>
+<details class="faq-item"><summary>tiktoken vs this tool's estimates — what's the difference?</summary><p>tiktoken is OpenAI's official Python library that computes exact token counts. This tool uses a BPE approximation algorithm for instant browser-based estimation. Use this tool for quick checks; use tiktoken for billing-sensitive calculations.</p></details>
+<details class="faq-item"><summary>What is a context window?</summary><p>The context window is the maximum number of tokens a model can process in one call. GPT-4o: 128K, GPT-4.1: ~1M, o1/o3: 200K. It includes your system prompt, all conversation history, and the current message. Exceeding it causes an API error or truncates earlier content.</p></details>
+<details class="faq-item"><summary>What is the message overhead in ChatGPT API?</summary><p>The Chat Completions API adds ~4 tokens per message for formatting metadata (role, separators). With a long conversation, overhead accumulates: total overhead ≈ 4 × number of messages + 2. This tool shows a note about this.</p></details>
+<details class="faq-item"><summary>When do I need 128K vs 1M context?</summary><p>128K handles most chatbots, code reviews, and document summaries comfortably. You need GPT-4.1's 1M context for entire books, large codebases, or lengthy legal documents in a single prompt. Wider context models cost proportionally more.</p></details>
+<details class="faq-item"><summary>What should I do when approaching the context limit?</summary><p>Options: ①delete old conversation turns, ②summarize earlier history, ③use RAG to include only relevant chunks, ④switch to a higher-context model. The 80% warning in this tool gives you an early signal.</p></details>
+<details class="faq-item"><summary>How does this tool estimate Korean, Chinese, and Japanese text?</summary><p>It auto-detects CJK characters (Hangul, Han, kana) via regex and applies a separate formula: CJK characters are estimated at 2.5 tokens per character, while Latin text/digits use 4 characters per token. E.g. 100 Korean characters ≈ 250 tokens, 100 Latin characters ≈ 25 tokens — approximating how the real GPT tokenizer tends to split a single CJK character into multiple subword tokens.</p></details>
+<details class="faq-item"><summary>GPT-4 vs GPT-4o token differences?</summary><p>GPT-4 uses the cl100k_base tokenizer, while GPT-4o uses o200k_base. The larger o200k_base vocabulary often yields fewer tokens for the same text, especially in non-English languages such as Korean. This tool's estimator does not distinguish by model, so treat its counts as approximations. GPT-4o additionally supports image input, billed at 170 tokens per 512px tile. Image tokens are counted on top of text tokens.</p></details></div>
+  <footer>ChatGPT Token Counter · Free Online Tool · modoohub.com · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+</main>
+<script>
+const GPT_MODELS=[
+  {id:'gpt-6.2-astra', name:'GPT-6.2 Astra', ctx:1050000, inPer1M:8.00, outPer1M:40.00},
+  {id:'gpt-6.2-sol',   name:'GPT-6.2 Sol',   ctx:1050000, inPer1M:2.00, outPer1M:10.00},
+  {id:'gpt-6-luna',    name:'GPT-6 Luna',    ctx:1050000, inPer1M:0.10, outPer1M:0.50 },
+  {id:'gpt-4o',      name:'GPT-4o (레거시)', ctx:128000,  inPer1M:2.50,  outPer1M:10.00},
+  {id:'gpt-4o-mini', name:'GPT-4o mini', ctx:128000,  inPer1M:0.15,  outPer1M:0.60 },
+  {id:'gpt-4.1',     name:'GPT-4.1',     ctx:1047576, inPer1M:2.00,  outPer1M:8.00 },
+  {id:'o1',          name:'o1',          ctx:200000,  inPer1M:15.00, outPer1M:60.00},
+  {id:'o3-mini',     name:'o3 mini',     ctx:200000,  inPer1M:1.10,  outPer1M:4.40 },
+];
+let _selectedModel=GPT_MODELS[0];
+
+const _i18n={
+  ko:{
+    pageTitle:'ChatGPT 토큰 카운터 - GPT-4 컨텍스트 한도 확인 | MODOO HUB',
+    h1Span:'토큰 카운터',
+    sub:'ChatGPT·GPT-4 토큰 수 추정 · 컨텍스트 한도 확인',
+    backLink:'← 모두의 툴',langBtn:'🌐 EN',
+    placeholder:'텍스트를 입력하세요...',
+    labelTokens:'추정 토큰',labelChars:'문자수',labelWords:'단어수',
+    labelCtxUsage:'컨텍스트 사용량',
+    labelCtxWarning80:'⚠ 컨텍스트의 80% 이상을 사용 중입니다.',
+    labelCtxWarning95:'⛔ 컨텍스트 한도에 거의 도달했습니다 (95%+).',
+    labelInputCost:'입력 비용 (현재 토큰 기준)',
+    labelOutputCost:'예상 출력 비용 (2× 입력 추정)',
+    msgOverhead:'※ ChatGPT API는 메시지 포맷팅을 위해 메시지당 약 4개의 오버헤드 토큰을 추가합니다.',
+    noteApprox:'※ 토큰 수는 BPE 근사값입니다. 정확한 계산에는 OpenAI의 공식 tiktoken 라이브러리를 사용하세요.',
+    seoHtml:`<h2>ChatGPT 토큰 카운터란?</h2><p>OpenAI GPT 모델은 텍스트를 <strong>토큰</strong> 단위로 처리합니다. API 비용은 처리한 토큰 수에 비례하므로, 정확한 토큰 추정이 비용 관리에 필수적입니다. 이 도구는 한글·한자·가나 등 CJK 문자를 자동 감지해 별도 공식을 적용합니다 — 영문·숫자 등은 4자당 1토큰, CJK 문자는 1자당 2.5토큰으로 계산합니다(예: 영문 100자 ≈ 25토큰, 한글 100자 ≈ 250토큰). 이는 GPT 토크나이저가 CJK 문자 하나를 여러 서브워드 토큰으로 쪼개는 실제 경향을 근사한 값입니다. GPT-4o, GPT-4.1, o1, o3 mini 등 주요 OpenAI 모델의 토큰 수를 실시간으로 추정하고, 컨텍스트 윈도우 사용량과 예상 API 비용을 함께 보여줍니다.</p>
+<details class="faq-item"><summary>GPT 토큰이란 무엇인가요?</summary><p>GPT 토큰은 OpenAI 모델이 텍스트를 처리하는 기본 단위입니다. BPE(Byte Pair Encoding) 방식으로 텍스트를 서브워드 단위로 분리합니다. 영어 단어 1개 ≈ 1~2토큰, 한국어·중국어 문자 1개 ≈ 2~3토큰이 일반적입니다. 공백, 구두점도 토큰으로 계산됩니다.</p></details>
+<details class="faq-item"><summary>tiktoken과 이 도구의 추정값 차이는?</summary><p>tiktoken은 OpenAI가 공식 제공하는 Python 라이브러리로 정확한 토큰 수를 계산합니다. 이 도구는 BPE 패턴을 근사한 알고리즘으로 브라우저에서 빠르게 추정값을 제공합니다. 빠른 확인에는 이 도구를, 정밀한 비용 계산에는 tiktoken을 사용하세요.</p></details>
+<details class="faq-item"><summary>컨텍스트 윈도우란 무엇인가요?</summary><p>모델이 한 번에 처리할 수 있는 최대 토큰 수입니다. GPT-4o는 128K, GPT-4.1은 약 1M(100만), o1은 200K 토큰입니다. 시스템 프롬프트 + 대화 히스토리 + 현재 메시지가 모두 컨텍스트에 포함됩니다. 한도 초과 시 API 오류가 발생합니다.</p></details>
+<details class="faq-item"><summary>system/user/assistant 메시지 오버헤드는?</summary><p>Chat Completions API는 메시지 포맷팅을 위해 메시지당 ~4토큰을 추가합니다. 대화가 길어질수록 누적되는 오버헤드도 고려해야 합니다. 총 오버헤드 ≈ 4 × 메시지 수 + 2(대화 시작/종료).</p></details>
+<details class="faq-item"><summary>128K와 1M 컨텍스트 중 어떤 것을 선택하나요?</summary><p>128K는 대부분의 챗봇, 코드 리뷰, 문서 요약에 충분합니다. 책 전체, 대규모 코드베이스, 긴 법률 문서 등을 단일 프롬프트로 처리할 때 GPT-4.1의 1M 컨텍스트가 필요합니다. 더 넓은 컨텍스트는 비용도 비례하여 증가합니다.</p></details>
+<details class="faq-item"><summary>컨텍스트 한도에 가까워지면 어떻게 하나요?</summary><p>①오래된 대화 히스토리 삭제, ②이전 대화를 요약해 교체, ③RAG(검색 증강)로 관련 내용만 포함, ④더 긴 컨텍스트 모델로 전환 중 하나를 선택하세요. 한도 초과 전에 80% 경고 알림이 표시됩니다.</p></details>
+<details class="faq-item"><summary>한국어·중국어·일본어 텍스트는 어떻게 추정하나요?</summary><p>이 도구는 정규식으로 한글·한자·가나 등 CJK 문자를 자동 감지해 별도 공식을 적용합니다: CJK 문자는 1자당 2.5토큰, 영문·숫자는 4자당 1토큰으로 계산합니다. 예: 한글 100자 ≈ 250토큰, 영문 100자 ≈ 25토큰. 실제 GPT 토크나이저가 CJK 문자 하나를 여러 서브워드로 쪼개는 경향을 근사한 값입니다.</p></details>
+<details class="faq-item"><summary>GPT-4와 GPT-4o의 토큰 방식 차이는?</summary><p>GPT-4는 cl100k_base, GPT-4o는 o200k_base 토크나이저를 사용합니다. o200k_base는 어휘가 더 커서 특히 한국어 등 비영어 텍스트에서 같은 문장도 토큰 수가 더 적게 나올 수 있습니다. 이 도구의 추정 공식은 모델별로 구분하지 않으므로 근사값으로 보세요. GPT-4o는 이미지 입력 시 512px 타일 기준으로 타일당 170토큰이 추가됩니다. 이미지 토큰은 텍스트 토큰과 별도로 합산됩니다.</p></details>`,
+  },
+  en:{
+    pageTitle:'ChatGPT Token Counter - GPT-4 Context Window Check | MODOO HUB',
+    h1Span:'Token Counter',
+    sub:'Estimate ChatGPT & GPT-4 tokens · Check context window usage',
+    backLink:'← All Tools',langBtn:'🌐 한국어',
+    placeholder:'Paste your text here...',
+    labelTokens:'Est. Tokens',labelChars:'Characters',labelWords:'Words',
+    labelCtxUsage:'Context Usage',
+    labelCtxWarning80:'⚠ You are using over 80% of the context window.',
+    labelCtxWarning95:'⛔ Context window almost full (95%+). Consider truncating.',
+    labelInputCost:'Input Cost (current tokens)',
+    labelOutputCost:'Est. Output Cost (2× input assumed)',
+    msgOverhead:'※ ChatGPT API adds ~4 overhead tokens per message for formatting.',
+    noteApprox:'※ Token count is a BPE approximation. Use OpenAI\'s official tiktoken library for exact counts.',
+    seoHtml:`<h2>ChatGPT Token Counter</h2><p>OpenAI GPT models process text in <strong>tokens</strong> — subword units produced by BPE tokenization. API costs scale directly with token count, so accurate estimation is essential for budgeting. This tool auto-detects CJK characters (Korean, Chinese, Japanese kana) and applies a separate formula: Latin text/digits are estimated at 4 characters per token, while CJK characters are estimated at 2.5 tokens per character (e.g. 100 Latin characters ≈ 25 tokens, 100 Korean characters ≈ 250 tokens) — approximating how the real GPT tokenizer typically splits a single CJK character into multiple subword tokens. It estimates token counts for GPT-4o, GPT-4.1, o1, and o3 mini in real time, showing context window usage and estimated API costs.</p>
+<details class="faq-item"><summary>What are GPT tokens?</summary><p>GPT tokens are subword units produced by OpenAI's BPE (Byte Pair Encoding) tokenizer (cl100k_base). English words average 1–2 tokens; Korean/Chinese characters average 2–3 tokens each. Spaces, punctuation, and numbers are also tokenized separately.</p></details>
+<details class="faq-item"><summary>tiktoken vs this tool's estimates — what's the difference?</summary><p>tiktoken is OpenAI's official Python library that computes exact token counts. This tool uses a BPE approximation algorithm for instant browser-based estimation. Use this tool for quick checks; use tiktoken for billing-sensitive calculations.</p></details>
+<details class="faq-item"><summary>What is a context window?</summary><p>The context window is the maximum number of tokens a model can process in one call. GPT-4o: 128K, GPT-4.1: ~1M, o1/o3: 200K. It includes your system prompt, all conversation history, and the current message. Exceeding it causes an API error or truncates earlier content.</p></details>
+<details class="faq-item"><summary>What is the message overhead in ChatGPT API?</summary><p>The Chat Completions API adds ~4 tokens per message for formatting metadata (role, separators). With a long conversation, overhead accumulates: total overhead ≈ 4 × number of messages + 2. This tool shows a note about this.</p></details>
+<details class="faq-item"><summary>When do I need 128K vs 1M context?</summary><p>128K handles most chatbots, code reviews, and document summaries comfortably. You need GPT-4.1's 1M context for entire books, large codebases, or lengthy legal documents in a single prompt. Wider context models cost proportionally more.</p></details>
+<details class="faq-item"><summary>What should I do when approaching the context limit?</summary><p>Options: ①delete old conversation turns, ②summarize earlier history, ③use RAG to include only relevant chunks, ④switch to a higher-context model. The 80% warning in this tool gives you an early signal.</p></details>
+<details class="faq-item"><summary>How does this tool estimate Korean, Chinese, and Japanese text?</summary><p>It auto-detects CJK characters (Hangul, Han, kana) via regex and applies a separate formula: CJK characters are estimated at 2.5 tokens per character, while Latin text/digits use 4 characters per token. E.g. 100 Korean characters ≈ 250 tokens, 100 Latin characters ≈ 25 tokens — approximating how the real GPT tokenizer tends to split a single CJK character into multiple subword tokens.</p></details>
+<details class="faq-item"><summary>GPT-4 vs GPT-4o token differences?</summary><p>GPT-4 uses the cl100k_base tokenizer, while GPT-4o uses o200k_base. The larger o200k_base vocabulary often yields fewer tokens for the same text, especially in non-English languages such as Korean. This tool's estimator does not distinguish by model, so treat its counts as approximations. GPT-4o additionally supports image input, billed at 170 tokens per 512px tile. Image tokens are counted on top of text tokens.</p></details>`,
+  },
+};
+
+const LANGS=['ko','en'];
+let _lang='ko';
+
+function detectLang(){
+  const u=new URLSearchParams(location.search).get('lang');
+  if(u&&_i18n[u])return u;
+  const s=localStorage.getItem('modoo_lang');
+  if(s&&_i18n[s])return s;
+  const n=navigator.language?.slice(0,2);
+  return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';
+}
+
+function cycleLang(){
+  const idx=LANGS.indexOf(_lang);
+  _lang=LANGS[(idx+1)%LANGS.length];
+  localStorage.setItem('modoo_lang',_lang);
+  const url=new URL(location.href);
+  url.searchParams.set('lang',_lang);
+  history.replaceState({},'',url);
+  applyLang();
+}
+
+function applyLang(){
+  const t=_i18n[_lang];
+  document.documentElement.lang=_lang;
+  document.title=t.pageTitle;
+  document.getElementById('h1Span').textContent=t.h1Span;
+  document.getElementById('subEl').textContent=t.sub;
+  document.getElementById('backLink').textContent=t.backLink;
+  document.getElementById('langBtn').textContent=t.langBtn;
+  document.getElementById('inputText').placeholder=t.placeholder;
+  document.getElementById('labelTokens').textContent=t.labelTokens;
+  document.getElementById('labelChars').textContent=t.labelChars;
+  document.getElementById('labelWords').textContent=t.labelWords;
+  document.getElementById('labelCtxUsage').textContent=t.labelCtxUsage;
+  document.getElementById('warn80').textContent=t.labelCtxWarning80;
+  document.getElementById('warn95').textContent=t.labelCtxWarning95;
+  document.getElementById('labelInputCost').textContent=t.labelInputCost;
+  document.getElementById('labelOutputCost').textContent=t.labelOutputCost;
+  document.getElementById('msgOverhead').textContent=t.msgOverhead;
+  document.getElementById('noteApprox').textContent=t.noteApprox;
+  document.getElementById('seoDiv').innerHTML=t.seoHtml;
+  renderTabs();
+  update();
+}
+
+function renderTabs(){
+  document.getElementById('modelTabs').innerHTML=GPT_MODELS.map(m=>`
+    <div class="rbtn${m.id===_selectedModel.id?' on':''}" onclick="selectModel('${m.id}')">${m.name}</div>
+  `).join('');
+}
+
+function selectModel(id){
+  _selectedModel=GPT_MODELS.find(m=>m.id===id)||GPT_MODELS[0];
+  renderTabs();
+  update();
+}
+
+function estimateTokens(text){
+  if(!text)return 0;
+  const cjk=(text.match(/[　-鿿豈-﫿\uAC00-\uD7A3]/g)||[]).length;
+  const latin=text.length-cjk;
+  return Math.ceil(latin/4)+Math.ceil(cjk*2.5);
+}
+
+function fmtCost(n){
+  if(n===0)return '$0.000000';
+  if(n<0.000001)return '<$0.000001';
+  if(n<0.01)return '$'+n.toFixed(6);
+  if(n<1)return '$'+n.toFixed(4);
+  return '$'+n.toFixed(2);
+}
+
+function update(){
+  const text=document.getElementById('inputText').value;
+  const chars=text.length;
+  const words=(text.match(/\S+/g)||[]).length;
+  const tokens=estimateTokens(text);
+  const m=_selectedModel;
+
+  document.getElementById('charInfo').textContent=chars+' chars';
+  document.getElementById('sTokens').textContent=tokens.toLocaleString();
+  document.getElementById('sChars').textContent=chars.toLocaleString();
+  document.getElementById('sWords').textContent=words.toLocaleString();
+
+  const pct=Math.min(100,(tokens/m.ctx)*100);
+  const pctRnd=Math.round(pct*10)/10;
+  document.getElementById('ctxPct').textContent=pctRnd+'%';
+  document.getElementById('ctxNums').textContent=tokens.toLocaleString()+' / '+m.ctx.toLocaleString()+' tokens';
+
+  const bar=document.getElementById('ctxBar');
+  bar.style.width=Math.min(100,pct)+'%';
+  bar.className='bar-fill'+(pct>=95?' danger':pct>=80?' warn':'');
+
+  const w80=document.getElementById('warn80');
+  const w95=document.getElementById('warn95');
+  w80.className='bar-warning warn'+(pct>=80&&pct<95?' show':'');
+  w95.className='bar-warning danger'+(pct>=95?' show':'');
+
+  const inCost=(tokens/1_000_000)*m.inPer1M;
+  const outCost=(tokens*2/1_000_000)*m.outPer1M;
+  document.getElementById('inCostVal').textContent=fmtCost(inCost);
+  document.getElementById('outCostVal').textContent=fmtCost(outCost);
+}
+
+_lang=detectLang();
+applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

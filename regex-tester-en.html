@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regex Tester - Online Regular Expression Tester</title>
+<meta name="description" content="Regex tester. Apply a regular expression to your text in real time, highlight match positions and inspect capture groups and common regex presets.">
+<meta name="keywords" content="정규식 테스터, regex tester, regular expression, regex validator, regex online, 정규표현식">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+  .regex-row{display:flex; align-items:center; gap:8px;}
+  .regex-slash{font-family:var(--mono); font-size:22px; color:var(--text-dim);}
+  .regex-input{flex:1; background:transparent; border:none; outline:none; font-family:var(--mono); font-size:19px; color:var(--cyan);}
+  .flag-input{background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:6px; padding:4px 10px; font-family:var(--mono); font-size:15px; color:var(--text-muted); outline:none; width:70px;}
+  .flag-input:focus{border-color:var(--cyan);}
+  .flag-label{font-size:12px; color:var(--text-dim); font-family:var(--sans);}
+  .status{display:none;}
+  .status.show{display:flex; align-items:center; gap:8px;}
+  .status.none{border-color:rgba(232,193,85,0.35); color:var(--warn); background:rgba(232,193,85,0.08);}
+  .highlight-area,.match-results{display:none;}
+  .highlight-area.show,.match-results.show{display:block;}
+  .highlight-content{font-family:var(--mono); font-size:13.5px; line-height:1.8; white-space:pre-wrap; word-break:break-all; color:var(--text);}
+  .match{background:rgba(63,216,200,0.22); border-bottom:2px solid var(--cyan); border-radius:2px; color:var(--text);}
+  .match-count{font-size:13px; color:var(--text-muted); margin-bottom:12px; font-family:var(--mono);}
+  .match-list{display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto;}
+  .match-item{background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:10px; padding:10px 14px;}
+  .match-index{font-size:12px; color:var(--text-dim); margin-bottom:4px; font-family:var(--mono);}
+  .match-value{font-family:var(--mono); font-size:13px; color:var(--cyan);}
+  .match-groups{margin-top:6px;}
+  .match-group{font-size:12px; color:var(--text-muted); font-family:var(--mono); display:block;}
+  .preset-title{font-size:12px; color:var(--text-muted); letter-spacing:0.08em; margin-bottom:10px; text-transform:uppercase; font-family:var(--sans);}
+  .preset-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px;}
+  .preset-btn{background:var(--glass); border:1px solid var(--glass-border); border-radius:10px; padding:10px 14px; cursor:pointer; text-align:left; transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s,opacity .15s;}
+  .preset-btn:hover{border-color:var(--cyan);}
+  .preset-name{font-size:13px; color:var(--text); margin-bottom:3px;}
+  .preset-expr{font-family:var(--mono); font-size:12px; color:var(--cyan);}
+.guide-links{display:none;}
+html[lang="ko"] .guide-links{display:block;}
+.guide-links-en{display:none;}
+html[lang="en"] .guide-links-en{display:block;}
+</style>
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});
+  gtag('js', new Date());
+  gtag('config', 'G-NR6VJF0534');
+</script>
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/regex-tester-en.html">
+<meta property="og:title" content="Regex Tester - Online Regular Expression Tester">
+<meta property="og:description" content="Regex tester. Apply a regular expression to your text in real time, highlight match positions and inspect capture groups and common regex presets.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Regex Tester - Online Regular Expression Tester">
+<meta name="twitter:description" content="Regex tester. Apply a regular expression to your text in real time, highlight match positions and inspect capture groups and common regex presets.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<link rel="canonical" href="https://modoohub.com/regex-tester-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/regex-tester.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/regex-tester-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/regex-tester.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Regex Tester - Online Regular Expression Tester","url":"https://modoohub.com/regex-tester-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Regex tester. Apply a regular expression to your text in real time, highlight match positions and inspect capture groups and common regex presets."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What does the g flag do?","acceptedAnswer":{"@type":"Answer","text":"A. The global flag makes the regex engine find all matches, not just the first one. Without g, match() returns only the first match and exec() does not advance lastIndex. With g, exec() iterates on each call using lastIndex to continue from the previous position."}},{"@type":"Question","name":"How do I match Korean/Unicode text?","acceptedAnswer":{"@type":"Answer","text":"A. For Korean syllables: [가-힣]+. With the u flag, use Unicode property escapes: /\\p{Script=Hangul}/gu. For Japanese: /[\\u3040-\\u30FF\\u4E00-\\u9FAF]+/. For any letter in any language: /\\p{Letter}+/gu (requires u flag in modern environments)."}},{"@type":"Question","name":"Do you have an email regex?","acceptedAnswer":{"@type":"Answer","text":"A. Click the \"Email\" preset to apply it instantly. For production, RFC 5322 compliance requires an extremely complex regex. A practical approach is /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$/ plus additional server-side verification."}},{"@type":"Question","name":"How do I match special characters literally?","acceptedAnswer":{"@type":"Answer","text":"A. Escape with a backslash: \\. (dot), \\* (asterisk), \\+ (plus), \\? (question), \\( \\) (parens), \\[ \\] (brackets), \\{ \\} (braces), \\^ (caret), \\$ (dollar), \\| (pipe), \\/ (slash). In a character class [], only ], \\, ^, and - need escaping."}},{"@type":"Question","name":"What is lookahead/lookbehind?","acceptedAnswer":{"@type":"Answer","text":"A. (?=X) positive lookahead — matches position where X follows, without consuming X. (?!X) negative lookahead — matches where X does NOT follow. (?<=X) positive lookbehind — matches where X precedes. (?<!X) negative lookbehind. Example: /\\d+(?=px)/ matches numbers only when followed by \"px\"."}},{"@type":"Question","name":"What are capturing groups?","acceptedAnswer":{"@type":"Answer","text":"A. () creates a capturing group — the matched text is stored and accessible via match()[1], exec()[1], or $1 in replace(). (?:) is a non-capturing group — groups without capturing. (?<name>) is a named group, accessed via match.groups.name. Backreferences \\1 match the same text as what the group captured."}},{"@type":"Question","name":"What is greedy vs. lazy matching?","acceptedAnswer":{"@type":"Answer","text":"A. By default, *, +, and ? are greedy — they match as much as possible. Adding ? after them (*?, +?, ??) makes them lazy — matching as little as possible. Example: <.+> matches the entire string from first < to last >, while <.+?> matches only the first complete tag."}},{"@type":"Question","name":"How do I optimize regex performance?","acceptedAnswer":{"@type":"Answer","text":"A. 1) Avoid catastrophic backtracking from nested quantifiers like (a+)+. 2) Use anchors (^ and $) to limit the search space. 3) Cache compiled regex objects in variables. 4) Prefer specific character classes ([0-9]) over broad ones (.). 5) For simple substring checks, String.includes() is often faster than regex."}},{"@type":"Question","name":"How does the m (multiline) flag work?","acceptedAnswer":{"@type":"Answer","text":"A. With m, ^ and $ match at the start and end of each line (\\n boundary), not just the start and end of the whole string. Without m, ^ only matches the very beginning of the input. Example: /^\\d+$/m matches any line containing only digits."}},{"@type":"Question","name":"How do I use regex to replace text?","acceptedAnswer":{"@type":"Answer","text":"A. str.replace(/pattern/g, replacement) or str.replaceAll() in modern JS. Capture group references in replacement: $1, $2, or $& for the whole match. Function form: str.replace(/pattern/g, (match, g1, g2) => transform(g1)). Example: \"hello world\".replace(/(\\w+)/g, w => w[0].toUpperCase() + w.slice(1))."}},{"@type":"Question","name":"What are ReDoS attacks and how do I avoid them?","acceptedAnswer":{"@type":"Answer","text":"A. ReDoS (Regular expression Denial of Service) occurs when a crafted input causes catastrophic backtracking, making the regex take exponential time. Avoid nested quantifiers on overlapping patterns: (a+)+ or (a|a)+. Never pass untrusted user input directly into a regex pattern without escaping it: input.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\")."}},{"@type":"Question","name":"When should I use the u (unicode) flag?","acceptedAnswer":{"@type":"Answer","text":"A. The u flag enables full Unicode mode: emoji and 4-byte characters (surrogate pairs) are treated as single characters. /./u matches an emoji as one char, while /. / without u may match half of it. Unicode property escapes \\p{} and \\P{} require the u flag. Always use u when processing user-generated multilingual text."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"How to Test a Regular Expression","description":"Test and debug regex patterns against sample text with real-time match highlighting.","step":[{"@type":"HowToStep","position":1,"name":"Open the Regex Tester","text":"Navigate to the Regex Tester tool on MODOO HUB."},{"@type":"HowToStep","position":2,"name":"Enter your regex pattern","text":"Type your regular expression in the pattern field (without surrounding slashes)."},{"@type":"HowToStep","position":3,"name":"Set flags if needed","text":"Enable flags such as g (global), i (case-insensitive), or m (multiline)."},{"@type":"HowToStep","position":4,"name":"Paste test text and view matches","text":"Enter sample text in the test area; matching parts are highlighted in real time."}]}</script>
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← Modoo Hub</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='regex-tester.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools" aria-current="page">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <h1 id="h1Title">Regex<br><span>Tester</span></h1>
+  <p class="subtitle" id="h1Sub">Test regular expressions in real-time with match highlighting</p>
+
+  <div class="regex-input-wrap">
+    <span class="regex-slash">/</span>
+    <label class="vh" for="regexInput">regex pattern...</label><input type="text" class="regex-input" id="regexInput" placeholder="regex pattern..." oninput="test()">
+    <span class="regex-slash">/</span>
+    <label class="vh" for="flagInput" data-vh="in">Input</label><input type="text" class="flag-input" id="flagInput" value="g" oninput="test()" maxlength="6" placeholder="flags">
+  </div>
+
+  <div class="flags-row">
+    <span class="flag-label" id="flagLabel">Flags:</span>
+    <button class="flag-btn active" data-flag="g" onclick="toggleFlag('g')" id="flagG" aria-pressed="true">g global</button>
+    <button class="flag-btn" data-flag="i" onclick="toggleFlag('i')" id="flagI" aria-pressed="false">i ignore case</button>
+    <button class="flag-btn" data-flag="m" onclick="toggleFlag('m')" id="flagM" aria-pressed="false">m multiline</button>
+    <button class="flag-btn" data-flag="s" onclick="toggleFlag('s')" id="flagS" aria-pressed="false">s dotAll</button>
+  </div>
+
+  <div class="test-area">
+    <label class="area-label" id="labelTest" for="testInput">Test string</label><textarea id="testInput" oninput="test()"></textarea>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="highlight-area" id="highlightArea">
+    <div class="area-label" id="labelHighlight">Match highlights</div>
+    <div class="highlight-content" id="highlightContent"></div>
+  </div>
+
+  <div class="match-results" id="matchResults">
+    <div class="match-count" id="matchCount"></div>
+    <div class="match-list" id="matchList"></div>
+  </div>
+
+  <div class="presets">
+    <div class="preset-title" id="labelPresets">Common patterns</div>
+    <div class="preset-grid" id="presetGrid"><button class="preset-btn" onclick="applyPreset('[\w.-]+@[\w.-]+\.[a-zA-Z]{2,}','gi')"><div class="preset-name">Email</div><div class="preset-expr">[\w.-]+@[\w.-]+\.[a-zA-Z]{2,}</div></button><button class="preset-btn" onclick="applyPreset('\+?1?[-.\s]?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}','g')"><div class="preset-name">US Phone</div><div class="preset-expr">\+?1?[-.\s]?\(?\d{3}\)?[-.\s]?...</div></button><button class="preset-btn" onclick="applyPreset('https?://[^\s]+','gi')"><div class="preset-name">URL</div><div class="preset-expr">https?://[^\s]+</div></button><button class="preset-btn" onclick="applyPreset('\d{4}-\d{2}-\d{2}','g')"><div class="preset-name">Date (YYYY-MM-DD)</div><div class="preset-expr">\d{4}-\d{2}-\d{2}</div></button><button class="preset-btn" onclick="applyPreset('\d+','g')"><div class="preset-name">Numbers only</div><div class="preset-expr">\d+</div></button><button class="preset-btn" onclick="applyPreset('\b[a-zA-Z]+\b','g')"><div class="preset-name">Words only</div><div class="preset-expr">\b[a-zA-Z]+\b</div></button><button class="preset-btn" onclick="applyPreset('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$','gm')"><div class="preset-name">Email (strict)</div><div class="preset-expr">^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9....</div></button><button class="preset-btn" onclick="applyPreset('\b(?:\d{1,3}\.){3}\d{1,3}\b','g')"><div class="preset-name">IPv4 address</div><div class="preset-expr">\b(?:\d{1,3}\.){3}\d{1,3}\b</div></button></div>
+  </div>
+
+  <div class="seo">
+    <h2 id="seoTitle1">Regular Expressions (Regex) — Complete Guide</h2>
+    <p id="seoBody1">Regular expressions (regex) are a pattern language for finding, validating, and transforming character sequences in strings. <strong>Core metacharacters</strong>: .(any char), *(0+ times), +(1+ times), ?(0 or 1), ^(start), $(end), [](character class), ()(group). <strong>Key flags</strong>: g(global), i(case-insensitive), m(multiline), s(dotAll). <strong>Common shorthands</strong>: \d(digit), \w(word char), \s(whitespace), \b(word boundary), (?:)(non-capturing group), (?=)(lookahead). This tool uses JavaScript RegExp — all processing is in-browser with no server requests.<br><br><strong>Advanced: greedy matching and backtracking</strong> By default, * and + are greedy and match as much as possible; use *? and +? for lazy matching. Nested quantifiers can cause catastrophic backtracking and freeze the browser, so keep patterns simple and limit input length. Match Korean with the [가-힣] range, and validate emails by checking the name, @, domain, dot, and extension structure.</p>
+    <h3 class="seo-sub" id="exH3">Usage Examples</h3>
+    <ul class="seo-ul" id="exList"><li>Email validation: /^[\w.-]+@[\w.-]+\.[a-zA-Z]{2,}$/ — validate email format</li><li>Korean mobile: /01[016-9]-?\d{3,4}-?\d{4}/ — detect 010-1234-5678 format</li><li>URL extraction: /https?:\/\/[^\s]+/gi — extract all URLs from text</li><li>Date parsing: /\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])/ — validate YYYY-MM-DD</li><li>HTML tag strip: /&lt;[^&gt;]*&gt;/g — remove markup</li><li>Collapse whitespace: /\s+/g → replace with single space</li></ul>
+    <h2 id="seoTitle2">Frequently Asked Questions</h2>
+    <details class="faq-item" id="seoFaq1"><summary>Q. What does the g flag do?</summary><p>A. The global flag makes the regex engine find all matches, not just the first one. Without g, match() returns only the first match and exec() does not advance lastIndex. With g, exec() iterates on each call using lastIndex to continue from the previous position.</p></details>
+    <details class="faq-item" id="seoFaq2"><summary>Q. How do I match Korean/Unicode text?</summary><p>A. For Korean syllables: [가-힣]+. With the u flag, use Unicode property escapes: /\p{Script=Hangul}/gu. For Japanese: /[\u3040-\u30FF\u4E00-\u9FAF]+/. For any letter in any language: /\p{Letter}+/gu (requires u flag in modern environments).</p></details>
+    <details class="faq-item" id="seoFaq3"><summary>Q. Do you have an email regex?</summary><p>A. Click the "Email" preset to apply it instantly. For production, RFC 5322 compliance requires an extremely complex regex. A practical approach is /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/ plus additional server-side verification.</p></details>
+    <details class="faq-item" id="seoFaq4"><summary>Q. How do I match special characters literally?</summary><p>A. Escape with a backslash: \. (dot), \* (asterisk), \+ (plus), \? (question), \( \) (parens), \[ \] (brackets), \{ \} (braces), \^ (caret), \$ (dollar), \| (pipe), \/ (slash). In a character class [], only ], \, ^, and - need escaping.</p></details>
+    <details class="faq-item" id="seoFaq5"><summary>Q. What is lookahead/lookbehind?</summary><p>A. (?=X) positive lookahead — matches position where X follows, without consuming X. (?!X) negative lookahead — matches where X does NOT follow. (?&lt;=X) positive lookbehind — matches where X precedes. (?&lt;!X) negative lookbehind. Example: /\d+(?=px)/ matches numbers only when followed by "px".</p></details>
+    <details class="faq-item" id="seoFaq6"><summary>Q. What are capturing groups?</summary><p>A. () creates a capturing group — the matched text is stored and accessible via match()[1], exec()[1], or $1 in replace(). (?:) is a non-capturing group — groups without capturing. (?&lt;name&gt;) is a named group, accessed via match.groups.name. Backreferences \1 match the same text as what the group captured.</p></details>
+    <details class="faq-item" id="seoFaq7"><summary>Q. What is greedy vs. lazy matching?</summary><p>A. By default, *, +, and ? are greedy — they match as much as possible. Adding ? after them (*?, +?, ??) makes them lazy — matching as little as possible. Example: &lt;.+&gt; matches the entire string from first &lt; to last &gt;, while &lt;.+?&gt; matches only the first complete tag.</p></details>
+    <details class="faq-item" id="seoFaq8"><summary>Q. How do I optimize regex performance?</summary><p>A. 1) Avoid catastrophic backtracking from nested quantifiers like (a+)+. 2) Use anchors (^ and $) to limit the search space. 3) Cache compiled regex objects in variables. 4) Prefer specific character classes ([0-9]) over broad ones (.). 5) For simple substring checks, String.includes() is often faster than regex.</p></details>
+    <details class="faq-item" id="seoFaq9"><summary>Q. How does the m (multiline) flag work?</summary><p>A. With m, ^ and $ match at the start and end of each line (\n boundary), not just the start and end of the whole string. Without m, ^ only matches the very beginning of the input. Example: /^\d+$/m matches any line containing only digits.</p></details>
+    <details class="faq-item" id="seoFaq10"><summary>Q. How do I use regex to replace text?</summary><p>A. str.replace(/pattern/g, replacement) or str.replaceAll() in modern JS. Capture group references in replacement: $1, $2, or $&amp; for the whole match. Function form: str.replace(/pattern/g, (match, g1, g2) =&gt; transform(g1)). Example: "hello world".replace(/(\w+)/g, w =&gt; w[0].toUpperCase() + w.slice(1)).</p></details>
+    <details class="faq-item" id="seoFaq11"><summary>Q. What are ReDoS attacks and how do I avoid them?</summary><p>A. ReDoS (Regular expression Denial of Service) occurs when a crafted input causes catastrophic backtracking, making the regex take exponential time. Avoid nested quantifiers on overlapping patterns: (a+)+ or (a|a)+. Never pass untrusted user input directly into a regex pattern without escaping it: input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&amp;").</p></details>
+    <details class="faq-item" id="seoFaq12"><summary>Q. When should I use the u (unicode) flag?</summary><p>A. The u flag enables full Unicode mode: emoji and 4-byte characters (surrogate pairs) are treated as single characters. /./u matches an emoji as one char, while /. / without u may match half of it. Unicode property escapes \p{} and \P{} require the u flag. Always use u when processing user-generated multilingual text.</p></details>
+  </div>
+  <footer id="footerText"><span id="footerNote">JavaScript RegExp · Real-time processing, no server requests</span> · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+</main>
+<script>
+const i18n = {
+  ko: {
+    pageTitle:'정규식 테스터 - Regex 테스트 및 검증',
+    h1:'정규식<br><span>테스터</span>',
+    sub:'정규식을 실시간으로 테스트하고 매칭 결과를 확인하세요',
+    backLink:'← 모두의 툴', langBtn:'🌐 EN',
+    flagLabel:'플래그:',
+    flagG:'g 전체', flagI:'i 대소문자무시', flagM:'m 멀티라인', flagS:'s 줄바꿈포함',
+    labelTest:'테스트 문자열', labelHighlight:'매칭 하이라이트', labelPresets:'자주 쓰는 정규식',
+    regexPlaceholder:'regex pattern...', flagPlaceholder:'flags',
+    seoTitle1:'정규식(Regex) 완전 가이드',
+    seoBody1:'정규식(Regular Expression)은 문자열에서 특정 패턴을 찾거나 검증하는 강력한 문자 패턴 언어입니다. <strong>기본 메타문자</strong>: .(임의 문자), *(0회 이상), +(1회 이상), ?(0 또는 1회), ^(시작), $(끝), [](문자 클래스), ()(그룹). <strong>주요 플래그</strong>: g(전체 검색), i(대소문자 무시), m(멀티라인), s(줄바꿈 포함). <strong>자주 쓰는 패턴</strong>: \\d(숫자), \\w(영숫자+언더스코어), \\s(공백), \\b(단어 경계), (?:)(비캡처 그룹), (?=)(전방 탐색). JavaScript RegExp 기준으로 실시간 처리되며, 이 도구에서 입력한 내용은 서버로 전송되지 않습니다.<br><br><strong>심화: 탐욕적 매칭과 백트래킹</strong> 기본적으로 별표와 플러스는 탐욕적(greedy)이라 가능한 한 많이 매칭합니다. 최소 매칭은 물음표를 붙여 *?와 +?로 씁니다. 중첩된 수량자는 백트래킹이 폭발해 브라우저가 멈출 수 있으니 입력 길이를 제한하고 단순한 패턴을 쓰세요. 한글은 [가-힣] 범위로 매칭하고, 이메일은 이름·골뱅이·도메인·점·확장자 구조로 검증하는 것이 안전합니다.',
+    exH3:'활용 예시',
+    exList:'<li>이메일 검증: /^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$/ — 이메일 형식 확인</li><li>한국 휴대폰: /01[016-9]-?\\d{3,4}-?\\d{4}/ — 010-1234-5678 형식 검출</li><li>URL 추출: /https?:\\/\\/[^\\s]+/gi — 텍스트에서 URL 전체 추출</li><li>날짜 파싱: /\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])/ — YYYY-MM-DD 검증</li><li>HTML 태그 제거: /&lt;[^&gt;]*&gt;/g — 마크업 스트립</li><li>연속 공백 정리: /\\s+/g → 공백 단일화</li>',
+    seoTitle2:'자주 묻는 질문',
+    seoFaq1:'<summary>Q. g 플래그는 무엇인가요?</summary><p>A. global 플래그로 문자열 전체에서 패턴과 일치하는 모든 항목을 찾습니다. g 없이는 첫 번째 일치만 반환합니다. JavaScript에서 exec()는 g 플래그와 함께 lastIndex를 이동하며 순회합니다.</p>',
+    seoFaq2:'<summary>Q. 한글을 매칭하는 정규식은?</summary><p>A. [가-힣]+ 를 사용하면 한글 음절을 매칭할 수 있습니다. 자모 포함: [가-힣ㄱ-ㅎㅏ-ㅣ]+. 초성만: [ㄱ-ㅎ]+. 한글 단어 경계 처리에는 lookahead/lookbehind를 활용하세요.</p>',
+    seoFaq3:'<summary>Q. 이메일 유효성 검사 정규식은?</summary><p>A. 프리셋에서 "이메일"을 클릭하면 바로 적용됩니다. RFC 5322 완전 준수 정규식은 매우 복잡하므로, 실무에서는 /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$/ 수준을 사용하고 추가 로직으로 보완하는 것을 권장합니다.</p>',
+    seoFaq4:'<summary>Q. 정규식 특수문자를 그대로 매칭하려면?</summary><p>A. 백슬래시(\\)로 이스케이프합니다. 예) 점(.)을 매칭하려면 \\., 괄호를 매칭하려면 \\(, 물음표는 \\?. . * + ? ^ $ { } [ ] | ( ) 가 이스케이프 필요 문자입니다.</p>',
+    seoFaq5:'<summary>Q. 전방 탐색(lookahead)은 무엇인가요?</summary><p>A. (?=패턴)은 양의 전방 탐색으로, 뒤에 패턴이 있는 위치를 매칭하지만 패턴 자체는 캡처하지 않습니다. (?!패턴)은 음의 전방 탐색. 예) /\\d+(?=px)/는 숫자 뒤에 "px"가 오는 숫자만 매칭합니다.</p>',
+    seoFaq6:'<summary>Q. 그룹과 캡처링이란?</summary><p>A. ()는 캡처 그룹으로, 매칭된 부분을 별도로 추출합니다. (?:)는 비캡처 그룹으로 그룹화만 하고 추출하지 않습니다. (?&lt;이름&gt;)은 명명된 캡처 그룹. JavaScript에서 match()·exec()·replaceAll() 등에서 그룹 참조가 가능합니다.</p>',
+    seoFaq7:'<summary>Q. 탐욕적(greedy) vs 게으른(lazy) 매칭이란?</summary><p>A. 기본적으로 *, +, ?는 탐욕적으로 최대한 많이 매칭합니다. 뒤에 ?를 추가하면(*?, +?, ??)게으른 매칭으로 최소한만 매칭합니다. 예) &lt;.+&gt;는 전체 HTML을 먹지만, &lt;.+?&gt;는 첫 태그만 매칭합니다.</p>',
+    seoFaq8:'<summary>Q. 정규식 성능을 개선하는 방법은?</summary><p>A. 1) 재앙적 역추적(catastrophic backtracking)을 피하세요: 중첩된 정량자 (a+)+ 등. 2) 앵커(^, $)를 사용해 탐색 범위를 줄이세요. 3) 자주 쓰는 정규식은 변수에 저장해 재사용하세요. 4) 복잡한 패턴보다 문자열 메서드(includes, startsWith) 조합이 빠를 수 있습니다.</p>',
+    seoFaq9:'<summary>Q. m(multiline) 플래그는 어떻게 작동하나요?</summary><p>A. m 플래그를 사용하면 ^와 $가 문자열 전체의 시작/끝이 아닌 각 줄의 시작/끝과 매칭됩니다. 여러 줄에 걸친 텍스트에서 줄별로 검증할 때 유용합니다. 예) /^\\d+$/m는 여러 줄 중 숫자만 있는 줄을 찾습니다.</p>',
+    seoFaq10:'<summary>Q. 정규식으로 문자열을 치환(replace)하는 방법은?</summary><p>A. JavaScript: str.replace(/패턴/g, 치환값) 또는 str.replaceAll(). 캡처 그룹 참조는 $1, $2로. 함수형 치환: replace(/패턴/g, (match, g1) => g1.toUpperCase()). 예) "hello world".replace(/(\\w+)/g, match => match.toUpperCase()).</p>',
+    seoFaq11:'<summary>Q. 정규식과 입력값 보안에 주의할 점은?</summary><p>A. 사용자 입력을 정규식에 직접 삽입하면 ReDoS(정규식 서비스 거부) 공격에 취약합니다. 반드시 특수문자를 이스케이프하세요: str.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&"). 또한 정규식 자체를 사용자가 입력하게 허용할 때는 실행 시간 제한을 두세요.</p>',
+    seoFaq12:'<summary>Q. 정규식 플래그 u(unicode)는 언제 사용하나요?</summary><p>A. u 플래그는 유니코드 완전 지원 모드로, 이모지·4바이트 문자(서로게이트 페어)를 올바르게 처리합니다. /./u 는 이모지 하나를 하나의 문자로 인식합니다. /./없이는 이모지가 두 코드 유닛으로 분리됩니다. 유니코드 속성 이스케이프 \\p{Letter}도 u 플래그와 함께 사용합니다.</p>',
+    footer:'JavaScript RegExp 기준 · 실시간 처리, 서버 전송 없음',
+    statusNone:'⚠ 매칭 없음', statusErr:'✗ 잘못된 정규식: ',
+    matchCountTpl:(n)=>`${n}개 매칭`,
+    groupTpl:(i,v)=>`그룹${i+1}: ${v}`,
+    sampleText:`안녕하세요! 이메일은 test@example.com 이고\n전화번호는 010-1234-5678 입니다.\n홈페이지는 https://www.example.co.kr 입니다.`,
+    presets:[
+      {name:'이메일',pattern:'[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}',flags:'gi'},
+      {name:'한국 휴대폰',pattern:'01[016-9]-?\\d{3,4}-?\\d{4}',flags:'g'},
+      {name:'URL',pattern:'https?://[^\\s]+',flags:'gi'},
+      {name:'날짜 (YYYY-MM-DD)',pattern:'\\d{4}-\\d{2}-\\d{2}',flags:'g'},
+      {name:'한글만',pattern:'[가-힣]+',flags:'g'},
+      {name:'숫자만',pattern:'\\d+',flags:'g'},
+      {name:'이메일 (엄격)',pattern:'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$',flags:'gm'},
+      {name:'주민등록번호',pattern:'^\\d{6}(-\\d{7})?$',flags:'m'},
+    ],
+  },
+  en: {
+    pageTitle:'Regex Tester - Online Regular Expression Tester',
+    h1:'Regex<br><span>Tester</span>',
+    sub:'Test regular expressions in real-time with match highlighting',
+    backLink:'← Modoo Hub', langBtn:'🌐 한국어',
+    flagLabel:'Flags:',
+    flagG:'g global', flagI:'i ignore case', flagM:'m multiline', flagS:'s dotAll',
+    labelTest:'Test string', labelHighlight:'Match highlights', labelPresets:'Common patterns',
+    regexPlaceholder:'regex pattern...', flagPlaceholder:'flags',
+    seoTitle1:'Regular Expressions (Regex) — Complete Guide',
+    seoBody1:'Regular expressions (regex) are a pattern language for finding, validating, and transforming character sequences in strings. <strong>Core metacharacters</strong>: .(any char), *(0+ times), +(1+ times), ?(0 or 1), ^(start), $(end), [](character class), ()(group). <strong>Key flags</strong>: g(global), i(case-insensitive), m(multiline), s(dotAll). <strong>Common shorthands</strong>: \\d(digit), \\w(word char), \\s(whitespace), \\b(word boundary), (?:)(non-capturing group), (?=)(lookahead). This tool uses JavaScript RegExp — all processing is in-browser with no server requests.<br><br><strong>Advanced: greedy matching and backtracking</strong> By default, * and + are greedy and match as much as possible; use *? and +? for lazy matching. Nested quantifiers can cause catastrophic backtracking and freeze the browser, so keep patterns simple and limit input length. Match Korean with the [가-힣] range, and validate emails by checking the name, @, domain, dot, and extension structure.',
+    exH3:'Usage Examples',
+    exList:'<li>Email validation: /^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$/ — validate email format</li><li>Korean mobile: /01[016-9]-?\\d{3,4}-?\\d{4}/ — detect 010-1234-5678 format</li><li>URL extraction: /https?:\\/\\/[^\\s]+/gi — extract all URLs from text</li><li>Date parsing: /\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])/ — validate YYYY-MM-DD</li><li>HTML tag strip: /&lt;[^&gt;]*&gt;/g — remove markup</li><li>Collapse whitespace: /\\s+/g → replace with single space</li>',
+    seoTitle2:'Frequently Asked Questions',
+    seoFaq1:'<summary>Q. What does the g flag do?</summary><p>A. The global flag makes the regex engine find all matches, not just the first one. Without g, match() returns only the first match and exec() does not advance lastIndex. With g, exec() iterates on each call using lastIndex to continue from the previous position.</p>',
+    seoFaq2:'<summary>Q. How do I match Korean/Unicode text?</summary><p>A. For Korean syllables: [가-힣]+. With the u flag, use Unicode property escapes: /\\p{Script=Hangul}/gu. For Japanese: /[\\u3040-\\u30FF\\u4E00-\\u9FAF]+/. For any letter in any language: /\\p{Letter}+/gu (requires u flag in modern environments).</p>',
+    seoFaq3:'<summary>Q. Do you have an email regex?</summary><p>A. Click the "Email" preset to apply it instantly. For production, RFC 5322 compliance requires an extremely complex regex. A practical approach is /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$/ plus additional server-side verification.</p>',
+    seoFaq4:'<summary>Q. How do I match special characters literally?</summary><p>A. Escape with a backslash: \\. (dot), \\* (asterisk), \\+ (plus), \\? (question), \\( \\) (parens), \\[ \\] (brackets), \\{ \\} (braces), \\^ (caret), \\$ (dollar), \\| (pipe), \\/ (slash). In a character class [], only ], \\, ^, and - need escaping.</p>',
+    seoFaq5:'<summary>Q. What is lookahead/lookbehind?</summary><p>A. (?=X) positive lookahead — matches position where X follows, without consuming X. (?!X) negative lookahead — matches where X does NOT follow. (?&lt;=X) positive lookbehind — matches where X precedes. (?&lt;!X) negative lookbehind. Example: /\\d+(?=px)/ matches numbers only when followed by "px".</p>',
+    seoFaq6:'<summary>Q. What are capturing groups?</summary><p>A. () creates a capturing group — the matched text is stored and accessible via match()[1], exec()[1], or $1 in replace(). (?:) is a non-capturing group — groups without capturing. (?&lt;name&gt;) is a named group, accessed via match.groups.name. Backreferences \\1 match the same text as what the group captured.</p>',
+    seoFaq7:'<summary>Q. What is greedy vs. lazy matching?</summary><p>A. By default, *, +, and ? are greedy — they match as much as possible. Adding ? after them (*?, +?, ??) makes them lazy — matching as little as possible. Example: &lt;.+&gt; matches the entire string from first &lt; to last &gt;, while &lt;.+?&gt; matches only the first complete tag.</p>',
+    seoFaq8:'<summary>Q. How do I optimize regex performance?</summary><p>A. 1) Avoid catastrophic backtracking from nested quantifiers like (a+)+. 2) Use anchors (^ and $) to limit the search space. 3) Cache compiled regex objects in variables. 4) Prefer specific character classes ([0-9]) over broad ones (.). 5) For simple substring checks, String.includes() is often faster than regex.</p>',
+    seoFaq9:'<summary>Q. How does the m (multiline) flag work?</summary><p>A. With m, ^ and $ match at the start and end of each line (\\n boundary), not just the start and end of the whole string. Without m, ^ only matches the very beginning of the input. Example: /^\\d+$/m matches any line containing only digits.</p>',
+    seoFaq10:'<summary>Q. How do I use regex to replace text?</summary><p>A. str.replace(/pattern/g, replacement) or str.replaceAll() in modern JS. Capture group references in replacement: $1, $2, or $&amp; for the whole match. Function form: str.replace(/pattern/g, (match, g1, g2) => transform(g1)). Example: "hello world".replace(/(\\w+)/g, w => w[0].toUpperCase() + w.slice(1)).</p>',
+    seoFaq11:'<summary>Q. What are ReDoS attacks and how do I avoid them?</summary><p>A. ReDoS (Regular expression Denial of Service) occurs when a crafted input causes catastrophic backtracking, making the regex take exponential time. Avoid nested quantifiers on overlapping patterns: (a+)+ or (a|a)+. Never pass untrusted user input directly into a regex pattern without escaping it: input.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&").</p>',
+    seoFaq12:'<summary>Q. When should I use the u (unicode) flag?</summary><p>A. The u flag enables full Unicode mode: emoji and 4-byte characters (surrogate pairs) are treated as single characters. /./u matches an emoji as one char, while /. / without u may match half of it. Unicode property escapes \\p{} and \\P{} require the u flag. Always use u when processing user-generated multilingual text.</p>',
+    footer:'JavaScript RegExp · Real-time processing, no server requests',
+    statusNone:'⚠ No matches found', statusErr:'✗ Invalid regex: ',
+    matchCountTpl:(n)=>`${n} match${n===1?'':'es'}`,
+    groupTpl:(i,v)=>`Group ${i+1}: ${v}`,
+    sampleText:`Hello! Email: test@example.com\nPhone: +1-555-123-4567\nWebsite: https://www.example.com\nDate: 2026-06-01`,
+    presets:[
+      {name:'Email',pattern:'[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}',flags:'gi'},
+      {name:'US Phone',pattern:'\\+?1?[-.\\s]?\\(?\\d{3}\\)?[-.\\s]?\\d{3}[-.\\s]?\\d{4}',flags:'g'},
+      {name:'URL',pattern:'https?://[^\\s]+',flags:'gi'},
+      {name:'Date (YYYY-MM-DD)',pattern:'\\d{4}-\\d{2}-\\d{2}',flags:'g'},
+      {name:'Numbers only',pattern:'\\d+',flags:'g'},
+      {name:'Words only',pattern:'\\b[a-zA-Z]+\\b',flags:'g'},
+      {name:'Email (strict)',pattern:'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$',flags:'gm'},
+      {name:'IPv4 address',pattern:'\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b',flags:'g'},
+    ],
+  }
+};
+
+let lang = (new URLSearchParams(location.search).get('lang')||localStorage.getItem('modoo_lang')||localStorage.getItem('lang'));
+if (!lang || !i18n[lang]) {
+  const nav = navigator.language || '';
+  if (nav.startsWith('zh')) lang = 'en';
+  else if (nav.startsWith('ja')) lang = 'en';
+  else if (nav.startsWith('ko')) lang = 'ko';
+  else lang = 'en';
+}
+let activeFlags = new Set(['g']);
+
+function applyLang() {
+  const t = i18n[lang];
+  document.documentElement.lang = lang;
+  document.title = t.pageTitle;
+  if (document.getElementById('h1Title')) document.getElementById('h1Title').innerHTML = t.h1;
+  if (document.getElementById('h1Sub')) document.getElementById('h1Sub').textContent = t.sub;
+  if (document.getElementById('backLink')) document.getElementById('backLink').textContent = t.backLink;
+  if (document.getElementById('langBtn')) document.getElementById('langBtn').textContent = t.langBtn;
+  if (document.getElementById('flagLabel')) document.getElementById('flagLabel').textContent = t.flagLabel;
+  if (document.getElementById('flagG')) document.getElementById('flagG').textContent = t.flagG;
+  if (document.getElementById('flagI')) document.getElementById('flagI').textContent = t.flagI;
+  if (document.getElementById('flagM')) document.getElementById('flagM').textContent = t.flagM;
+  if (document.getElementById('flagS')) document.getElementById('flagS').textContent = t.flagS;
+  if (document.getElementById('labelTest')) document.getElementById('labelTest').textContent = t.labelTest;
+  if (document.getElementById('labelHighlight')) document.getElementById('labelHighlight').textContent = t.labelHighlight;
+  if (document.getElementById('labelPresets')) document.getElementById('labelPresets').textContent = t.labelPresets;
+  if (document.getElementById('regexInput')) document.getElementById('regexInput').placeholder = t.regexPlaceholder;
+  if (document.getElementById('flagInput')) document.getElementById('flagInput').placeholder = t.flagPlaceholder;
+  if (document.getElementById('seoTitle1')) document.getElementById('seoTitle1').textContent = t.seoTitle1;
+  if (document.getElementById('seoBody1')) document.getElementById('seoBody1').innerHTML = t.seoBody1;
+  if (document.getElementById('exH3')) document.getElementById('exH3').textContent = t.exH3;
+  if (document.getElementById('exList')) document.getElementById('exList').innerHTML = t.exList;
+  if (document.getElementById('seoTitle2')) document.getElementById('seoTitle2').textContent = t.seoTitle2;
+  ['seoFaq1','seoFaq2','seoFaq3','seoFaq4','seoFaq5','seoFaq6','seoFaq7','seoFaq8','seoFaq9','seoFaq10','seoFaq11','seoFaq12'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && t[id] !== undefined) el.innerHTML = t[id];
+  });
+  if (document.getElementById('footerText')) document.getElementById('footerNote').textContent = t.footer;
+  const _ti=document.getElementById('testInput');
+  const _other=lang==='ko'?'en':'ko';
+  if(_ti&&(!_ti.value||_ti.value===i18n[_other].sampleText))_ti.value=t.sampleText;
+  renderPresets();
+  test();
+}
+
+function toggleLang() {
+  const order = ['ko','en'];
+  const idx = order.indexOf(lang);
+  lang = order[(idx + 1) % order.length];
+  localStorage.setItem('modoo_lang', lang);
+  applyLang();
+}
+
+function renderPresets() {
+  if (document.getElementById('presetGrid')) document.getElementById('presetGrid').innerHTML = i18n[lang].presets.map(p=>
+    `<button class="preset-btn" onclick="applyPreset('${p.pattern.replace(/'/g,"\\'")}','${p.flags}')"><div class="preset-name">${p.name}</div><div class="preset-expr">${p.pattern.slice(0,30)}${p.pattern.length>30?'...':''}</div></button>`
+  ).join('');
+}
+
+function toggleFlag(f) {
+  if(activeFlags.has(f)) activeFlags.delete(f); else activeFlags.add(f);
+  document.querySelectorAll('.flag-btn').forEach(btn=>btn.classList.toggle('active',activeFlags.has(btn.dataset.flag)));
+  document.getElementById('flagInput').value=[...activeFlags].join('');
+  test();
+}
+
+function applyPreset(pattern,flags) {
+  document.getElementById('regexInput').value=pattern;
+  document.getElementById('flagInput').value=flags;
+  activeFlags=new Set(flags.split(''));
+  document.querySelectorAll('.flag-btn').forEach(btn=>btn.classList.toggle('active',activeFlags.has(btn.dataset.flag)));
+  test();
+}
+
+function escapeHtml(str) { return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function test() {
+  const pattern=document.getElementById('regexInput').value;
+  const flags=document.getElementById('flagInput').value;
+  const text=document.getElementById('testInput').value;
+  const statusEl=document.getElementById('status');
+  const highlightEl=document.getElementById('highlightArea');
+  const matchResultsEl=document.getElementById('matchResults');
+  const t=i18n[lang];
+
+  if(!pattern){statusEl.className='status';highlightEl.classList.remove('show');matchResultsEl.classList.remove('show');return;}
+
+  let regex;
+  try { regex=new RegExp(pattern,flags); }
+  catch(e){statusEl.className='status show err';statusEl.innerHTML='<span>'+t.statusErr+e.message+'</span>';highlightEl.classList.remove('show');matchResultsEl.classList.remove('show');return;}
+
+  let matches;
+  if(flags.includes('g')){matches=[...text.matchAll(new RegExp(pattern,flags))];}
+  else{const m=text.match(regex);matches=m?[m]:[];}
+  if(!matches.length){statusEl.className='status show none';statusEl.innerHTML='<span>'+t.statusNone+'</span>';highlightEl.classList.remove('show');matchResultsEl.classList.remove('show');return;}
+
+  statusEl.className='status show ok';
+  statusEl.innerHTML=`<span>✓ ${t.matchCountTpl(matches.length)}</span>`;
+
+  let highlighted='';let lastIndex=0;
+  for(const m of matches){highlighted+=escapeHtml(text.slice(lastIndex,m.index));highlighted+=`<span class="match">${escapeHtml(m[0])}</span>`;lastIndex=m.index+m[0].length;}
+  highlighted+=escapeHtml(text.slice(lastIndex));
+  if (document.getElementById('highlightContent')) document.getElementById('highlightContent').innerHTML = highlighted;
+  highlightEl.classList.add('show');
+
+  if (document.getElementById('matchCount')) document.getElementById('matchCount').textContent = t.matchCountTpl(matches.length);
+  if (document.getElementById('matchList')) document.getElementById('matchList').innerHTML = matches.map((m,i)=>{
+    const groups=m.slice(1).filter(g=>g!==undefined);
+    const groupsHtml=groups.length?`<div class="match-groups">${groups.map((g,gi)=>`<span class="match-group">${t.groupTpl(gi,g)}</span>`).join('')}</div>`:'';
+    return `<div class="match-item"><div class="match-index">#${i+1} · index: ${m.index}</div><div class="match-value">${escapeHtml(m[0])}</div>${groupsHtml}</div>`;
+  }).join('');
+  matchResultsEl.classList.add('show');
+}
+
+applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<div class="guide-links" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/regex-catastrophic-backtracking-redos-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 Greedy vs Lazy Regex Matching and Catastrophic Backtracking (ReDoS) Explained →</a></div>
+<div class="guide-links-en" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/regex-catastrophic-backtracking-redos-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 Read the guide: Greedy vs Lazy Regex Matching and ReDoS →</a></div>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

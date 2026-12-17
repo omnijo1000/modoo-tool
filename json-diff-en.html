@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Diff - Compare Two JSON Objects | MODOO HUB</title>
+<meta name="description" content="Paste two JSON documents to instantly compare their differences. Added, deleted and changed keys are color-coded. Online JSON diff tool.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="theme-instrument.css">
+<link rel="canonical" href="https://modoohub.com/json-diff-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/json-diff.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/json-diff-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/json-diff.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<style>
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+@media(max-width:600px){.cols{grid-template-columns:1fr;}}
+.cols textarea{min-height:200px;font-size:12px;line-height:1.6;background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:8px;padding:10px 12px;}
+.cols textarea:focus{border-color:var(--cyan);}
+.diff-result{margin-top:14px;display:none;}
+.diff-result.show{display:block;}
+.diff-stats{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.stat{padding:4px 12px;border-radius:6px;font-size:12px;font-family:var(--mono);}
+.stat.add{background:rgba(79,203,154,.14);color:var(--good);}
+.stat.del{background:rgba(242,114,94,.14);color:var(--danger);}
+.stat.mod{background:rgba(79,166,232,.14);color:var(--info);}
+.stat.same{background:rgba(255,255,255,0.03);color:var(--text-dim);}
+.diff-lines{font-family:var(--mono);font-size:12px;line-height:1.8;}
+.diff-line{padding:1px 8px;display:flex;gap:8px;border-radius:4px;}
+.diff-line.add{background:rgba(79,203,154,.07);}
+.diff-line.del{background:rgba(242,114,94,.07);}
+.diff-line.mod{background:rgba(79,166,232,.07);}
+.diff-sign{width:16px;flex-shrink:0;}
+.add .diff-sign{color:var(--good);}
+.del .diff-sign{color:var(--danger);}
+.mod .diff-sign{color:var(--info);}
+.guide-links{display:none;}
+html[lang="ko"] .guide-links{display:block;}
+.guide-links-en{display:none;}
+html[lang="en"] .guide-links-en{display:block;}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"JSON Diff","url":"https://modoohub.com/json-diff-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Compare two JSON objects and highlight added, deleted, and modified keys instantly."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Exactly how are arrays compared?","acceptedAnswer":{"@type":"Answer","text":"Array indices are treated like object keys, and the value at each matching index is compared. If an array element is itself an object or a nested array, comparison recurses into it — so with items: [{\"id\":1,\"v\":\"x\"}, {\"id\":2,\"v\":\"y\"}], changing just one field inside one array element flags only that field, not the whole item."}},{"@type":"Question","name":"What happens if an element is inserted or removed in the middle of an array?","acceptedAnswer":{"@type":"Answer","text":"Because comparison matches by index position, an addition or removal at the very end of an array is flagged correctly. But inserting something in the middle shifts every later element by one position, so those later elements — even though their actual content didn't change — can show up as \"modified.\" This is a known limitation of index-based diffing without LCS (longest common subsequence) alignment."}},{"@type":"Question","name":"Are nested objects supported?","acceptedAnswer":{"@type":"Answer","text":"Yes, nested objects and arrays are recursively traversed together. Nested paths are shown with dot notation (e.g. user.address.city)."}},{"@type":"Question","name":"Is null vs undefined detected?","acceptedAnswer":{"@type":"Answer","text":"null is a valid JSON value — changing null to another value is shown as modified. undefined does not exist in JSON and is treated as an add/delete (missing key)."}},{"@type":"Question","name":"Are type changes detected?","acceptedAnswer":{"@type":"Answer","text":"Any value difference, including type changes (e.g. \"30\" → 30), is shown as modified — including a value switching between array and non-array."}},{"@type":"Question","name":"Does key order matter?","acceptedAnswer":{"@type":"Answer","text":"For objects, no — key order isn't significant, so reordered keys with the same values are treated as identical. For arrays, order is part of the value, so a reordered array shows the affected indices as modified."}},{"@type":"Question","name":"Large JSON support?","acceptedAnswer":{"@type":"Answer","text":"Client-side JS handles hundreds of KB without issue. Very large files (several MB+) may cause performance slowdowns."}},{"@type":"Question","name":"JSON validation included?","acceptedAnswer":{"@type":"Answer","text":"Yes, each JSON is parsed before comparison. Parse errors are reported before the diff runs."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/json-diff-en.html">
+<meta property="og:title" content="JSON Diff - Compare Two JSON Objects | MODOO HUB">
+<meta property="og:description" content="Paste two JSON documents to instantly compare their differences. Added, deleted and changed keys are color-coded. Online JSON diff tool.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JSON Diff - Compare Two JSON Objects | MODOO HUB">
+<meta name="twitter:description" content="Paste two JSON documents to instantly compare their differences. Added, deleted and changed keys are color-coded. Online JSON diff tool.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='json-diff.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav can-scroll-right" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools" aria-current="page">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Data · Instrument">Data · Instrument</div>
+  <h1>JSON <span id="h1b">Diff</span></h1>
+  <p class="subtitle" id="subEl">Paste two JSON objects → instantly compare added, deleted, modified keys</p>
+  <div class="cols">
+    <div class="card">
+      <label class="field-label" for="jsonA" id="labelA">JSON A (base)</label>
+      <textarea id="jsonA" placeholder="{&quot;name&quot;:&quot;Alice&quot;,&quot;age&quot;:30,&quot;city&quot;:&quot;Seoul&quot;}"></textarea>
+    </div>
+    <div class="card">
+      <label class="field-label" for="jsonB" id="labelB">JSON B (compare)</label>
+      <textarea id="jsonB" placeholder="{&quot;name&quot;:&quot;Alice&quot;,&quot;age&quot;:31,&quot;email&quot;:&quot;alice@example.com&quot;}"></textarea>
+    </div>
+  </div>
+  <div class="rbtn-row" style="max-width:280px;" role="group" aria-label="JSON A (base)">
+    <button class="calc-btn" onclick="doDiff()" id="btnDiff" style="flex:1;">Compare</button>
+    <button class="rbtn" onclick="clearAll()" id="btnClear" style="flex:0 0 auto;padding:14px 20px;" aria-pressed="false">Clear</button>
+  </div>
+  <div class="card diff-result" id="diffResult">
+    <div class="diff-stats" id="diffStats"></div>
+    <div class="diff-lines" id="diffLines"></div>
+  </div>
+  <div class="seo" id="seoDiv"><h2>JSON Diff Tool</h2><p>Walks both JSON values together along the same structure, finding <strong>added entries (green)</strong>, <strong>deleted entries (red)</strong>, and <strong>modified values (blue)</strong> at each key (for objects) or index (for arrays). When both sides are objects or both are arrays, it recurses into them; arrays treat indices 0, 1, 2... as keys and compare each position separately — so in <code>{"tags":["a","b","c"]}</code>, if only the middle "b" changes to "x", you get a single <code>tags.1: b → x</code> line instead of the whole array being flagged as one big change. The catch: since positions are matched by index rather than aligned with an LCS-style algorithm, inserting a new element in the middle of an array shifts everything after it, which can make unrelated later elements look "modified" even though they didn't actually change. Useful for API response changes, config file comparison, and data migration validation.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>Exactly how are arrays compared?</summary><p>Array indices are treated like object keys, and the value at each matching index is compared. If an array element is itself an object or a nested array, comparison recurses into it — so with <code>items: [{"id":1,"v":"x"}, {"id":2,"v":"y"}]</code>, changing just one field inside one array element flags only that field, not the whole item.</p></details>
+<details class="faq-item"><summary>What happens if an element is inserted or removed in the middle of an array?</summary><p>Because comparison matches by index position, an addition or removal at the very end of an array is flagged correctly. But inserting something in the middle shifts every later element by one position, so those later elements — even though their actual content didn't change — can show up as "modified." This is a known limitation of index-based diffing without LCS (longest common subsequence) alignment.</p></details>
+<details class="faq-item"><summary>Are nested objects supported?</summary><p>Yes, nested objects and arrays are recursively traversed together. Nested paths are shown with dot notation (e.g. user.address.city).</p></details>
+<details class="faq-item"><summary>Is null vs undefined detected?</summary><p>null is a valid JSON value — changing null to another value is shown as modified. undefined does not exist in JSON and is treated as an add/delete (missing key).</p></details>
+<details class="faq-item"><summary>Are type changes detected?</summary><p>Any value difference, including type changes (e.g. "30" → 30), is shown as modified — including a value switching between array and non-array.</p></details>
+<details class="faq-item"><summary>Does key order matter?</summary><p>For objects, no — key order isn't significant, so reordered keys with the same values are treated as identical. For arrays, order is part of the value, so a reordered array shows the affected indices as modified.</p></details>
+<details class="faq-item"><summary>Large JSON support?</summary><p>Client-side JS handles hundreds of KB without issue. Very large files (several MB+) may cause performance slowdowns.</p></details>
+<details class="faq-item"><summary>JSON validation included?</summary><p>Yes, each JSON is parsed before comparison. Parse errors are reported before the diff runs.</p></details></div>
+</main>
+<script>
+const _i18n={
+  ko:{pageTitle:'JSON 비교기 - JSON Diff 도구 | MODOO HUB',h1b:'비교기',sub:'두 JSON 붙여넣기 → 추가·삭제·변경 키 즉시 비교',backLink:'← 모두의 툴',langBtn:'🌐 EN',labelA:'JSON A (기준)',labelB:'JSON B (비교)',btnDiff:'비교',btnClear:'초기화',added:'추가',deleted:'삭제',modified:'변경',same:'동일',errA:'JSON A 파싱 오류',errB:'JSON B 파싱 오류',
+    seoHtml:`<h2>JSON 비교기란?</h2><p>두 JSON을 같은 구조를 따라 함께 순회하며 키(객체) 또는 인덱스(배열) 단위로 <strong>추가된 항목(녹색)</strong>, <strong>삭제된 항목(빨간색)</strong>, <strong>변경된 값(파란색)</strong>을 찾아냅니다. 값이 둘 다 객체이거나 둘 다 배열이면 그 안으로 재귀적으로 들어가 비교하고, 배열은 인덱스 0, 1, 2...를 키처럼 취급해 각 위치의 값을 따로 비교합니다 — 즉 <code>{"tags":["a","b","c"]}</code>에서 가운데 "b"만 "x"로 바뀌면 배열 전체가 아니라 <code>tags.1: b → x</code> 한 줄만 변경으로 표시됩니다. 다만 이 방식은 인덱스 위치를 그대로 대응시키는 방식이라, 배열 중간에 새 요소를 끼워 넣으면(LCS 정렬 없이) 그 뒤의 모든 요소가 밀리면서 "변경"으로 잘못 표시될 수 있습니다. API 응답 변경 확인, 설정 파일 비교, 데이터 마이그레이션 검증 등에 유용합니다.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>배열 비교는 정확히 어떻게 되나요?</summary><p>배열은 인덱스를 객체의 키처럼 취급해 같은 인덱스의 값끼리 비교합니다. 배열 안에 객체나 중첩 배열이 있으면 그 안까지 재귀적으로 들어가 비교하므로, <code>items: [{"id":1,"v":"x"}, {"id":2,"v":"y"}]</code>처럼 배열 속 객체의 필드 하나만 바뀌어도 정확히 그 필드만 변경으로 표시됩니다.</p></details>
+<details class="faq-item"><summary>배열 중간에 요소가 추가/삭제되면 어떻게 표시되나요?</summary><p>인덱스 위치를 그대로 대응시켜 비교하기 때문에, 배열 맨 끝에 추가/삭제되는 경우는 정확히 추가·삭제로 표시되지만, 중간에 삽입하면 그 뒤의 모든 요소가 한 칸씩 밀리면서 실제로는 안 바뀐 값들도 "변경"으로 표시될 수 있습니다. 이는 LCS(최장 공통 부분열) 기반 정렬을 하지 않는 인덱스 비교 방식의 알려진 한계입니다.</p></details>
+<details class="faq-item"><summary>중첩 JSON도 비교 가능한가요?</summary><p>재귀적으로 중첩 객체와 배열을 함께 순회하며 비교합니다. 점(.) 표기법으로 중첩 경로를 표시합니다(예: user.address.city).</p></details>
+<details class="faq-item"><summary>null과 undefined 차이도 표시되나요?</summary><p>null은 JSON에서 유효한 값으로, null → 다른 값으로 변경되면 변경으로 표시됩니다. undefined는 JSON에 존재하지 않아 키 없음(추가/삭제)으로 처리됩니다.</p></details>
+<details class="faq-item"><summary>타입 변경(string → number)도 감지되나요?</summary><p>값이 다르면 타입 무관하게 변경으로 표시됩니다. 예: "30" → 30도 변경으로 표시됩니다. 배열과 배열 아닌 값 사이의 타입 변경도 동일하게 감지됩니다.</p></details>
+<details class="faq-item"><summary>JSON 순서가 다르면 어떻게 되나요?</summary><p>객체 키 순서는 의미가 없으므로, 순서가 달라도 값이 같으면 동일로 처리됩니다. 다만 배열은 순서 자체가 값의 일부이므로 순서가 다르면 해당 인덱스가 변경으로 표시됩니다.</p></details>
+<details class="faq-item"><summary>대용량 JSON도 비교 가능한가요?</summary><p>브라우저 내 JS로 처리하므로 수백 KB 규모는 문제 없습니다. 수 MB 이상의 대용량은 성능이 저하될 수 있습니다.</p></details>
+<details class="faq-item"><summary>JSON 유효성 검사도 함께 하나요?</summary><p>네, 비교 전에 각 JSON의 파싱 가능 여부를 먼저 검사합니다. 파싱 오류가 있으면 해당 오류를 먼저 알려줍니다.</p></details>`
+  },
+  en:{pageTitle:'JSON Diff - Compare Two JSON Objects | MODOO HUB',h1b:'Diff',sub:'Paste two JSON objects → instantly compare added, deleted, modified keys',backLink:'← All Tools',langBtn:'🌐 한국어',labelA:'JSON A (base)',labelB:'JSON B (compare)',btnDiff:'Compare',btnClear:'Clear',added:'added',deleted:'deleted',modified:'modified',same:'same',errA:'JSON A parse error',errB:'JSON B parse error',
+    seoHtml:`<h2>JSON Diff Tool</h2><p>Walks both JSON values together along the same structure, finding <strong>added entries (green)</strong>, <strong>deleted entries (red)</strong>, and <strong>modified values (blue)</strong> at each key (for objects) or index (for arrays). When both sides are objects or both are arrays, it recurses into them; arrays treat indices 0, 1, 2... as keys and compare each position separately — so in <code>{"tags":["a","b","c"]}</code>, if only the middle "b" changes to "x", you get a single <code>tags.1: b → x</code> line instead of the whole array being flagged as one big change. The catch: since positions are matched by index rather than aligned with an LCS-style algorithm, inserting a new element in the middle of an array shifts everything after it, which can make unrelated later elements look "modified" even though they didn't actually change. Useful for API response changes, config file comparison, and data migration validation.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>Exactly how are arrays compared?</summary><p>Array indices are treated like object keys, and the value at each matching index is compared. If an array element is itself an object or a nested array, comparison recurses into it — so with <code>items: [{"id":1,"v":"x"}, {"id":2,"v":"y"}]</code>, changing just one field inside one array element flags only that field, not the whole item.</p></details>
+<details class="faq-item"><summary>What happens if an element is inserted or removed in the middle of an array?</summary><p>Because comparison matches by index position, an addition or removal at the very end of an array is flagged correctly. But inserting something in the middle shifts every later element by one position, so those later elements — even though their actual content didn't change — can show up as "modified." This is a known limitation of index-based diffing without LCS (longest common subsequence) alignment.</p></details>
+<details class="faq-item"><summary>Are nested objects supported?</summary><p>Yes, nested objects and arrays are recursively traversed together. Nested paths are shown with dot notation (e.g. user.address.city).</p></details>
+<details class="faq-item"><summary>Is null vs undefined detected?</summary><p>null is a valid JSON value — changing null to another value is shown as modified. undefined does not exist in JSON and is treated as an add/delete (missing key).</p></details>
+<details class="faq-item"><summary>Are type changes detected?</summary><p>Any value difference, including type changes (e.g. "30" → 30), is shown as modified — including a value switching between array and non-array.</p></details>
+<details class="faq-item"><summary>Does key order matter?</summary><p>For objects, no — key order isn't significant, so reordered keys with the same values are treated as identical. For arrays, order is part of the value, so a reordered array shows the affected indices as modified.</p></details>
+<details class="faq-item"><summary>Large JSON support?</summary><p>Client-side JS handles hundreds of KB without issue. Very large files (several MB+) may cause performance slowdowns.</p></details>
+<details class="faq-item"><summary>JSON validation included?</summary><p>Yes, each JSON is parsed before comparison. Parse errors are reported before the diff runs.</p></details>`
+  },
+};
+const LANGS=['ko','en'];
+let _lang='ko';
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
+function cycleLang(){const idx=LANGS.indexOf(_lang);_lang=LANGS[(idx+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+function applyLang(){
+  const t=_i18n[_lang];
+  document.documentElement.lang=_lang;document.title=t.pageTitle;
+  document.getElementById('h1b').textContent=t.h1b;document.getElementById('subEl').textContent=t.sub;
+  document.getElementById('backLink').textContent=t.backLink;document.getElementById('langBtn').textContent=t.langBtn;
+  document.getElementById('labelA').textContent=t.labelA;document.getElementById('labelB').textContent=t.labelB;
+  document.getElementById('btnDiff').textContent=t.btnDiff;document.getElementById('btnClear').textContent=t.btnClear;
+  document.getElementById('seoDiv').innerHTML=t.seoHtml;
+  if(document.getElementById('jsonA').value.trim()||document.getElementById('jsonB').value.trim())doDiff();
+}
+function clearAll(){document.getElementById('jsonA').value='';document.getElementById('jsonB').value='';document.getElementById('diffResult').className='card diff-result';}
+function diffObjs(a,b,path){
+  const results=[];
+  const bothArr=Array.isArray(a)&&Array.isArray(b);
+  const keys=bothArr
+    ? Array.from({length:Math.max(a.length,b.length)},(_,i)=>String(i))
+    : [...new Set([...Object.keys(a),...Object.keys(b)])];
+  keys.forEach(k=>{
+    const fp=path?path+'.'+k:k;
+    const hasA=bothArr?Number(k)<a.length:(k in a);
+    const hasB=bothArr?Number(k)<b.length:(k in b);
+    if(!hasA){results.push({type:'add',path:fp,val:b[k]});}
+    else if(!hasB){results.push({type:'del',path:fp,val:a[k]});}
+    else if(typeof a[k]==='object'&&a[k]!==null&&typeof b[k]==='object'&&b[k]!==null&&Array.isArray(a[k])===Array.isArray(b[k])){
+      results.push(...diffObjs(a[k],b[k],fp));
+    } else {
+      const av=JSON.stringify(a[k]);const bv=JSON.stringify(b[k]);
+      if(av!==bv){results.push({type:'mod',path:fp,from:a[k],to:b[k]});}
+      else{results.push({type:'same',path:fp,val:a[k]});}
+    }
+  });
+  return results;
+}
+function doDiff(){
+  const t=_i18n[_lang];
+  const ra=document.getElementById('diffResult');
+  let a,b;
+  try{a=JSON.parse(document.getElementById('jsonA').value);}catch(e){ra.className='card diff-result show';document.getElementById('diffStats').innerHTML=`<span style="color:var(--danger)">${t.errA}: ${e.message}</span>`;document.getElementById('diffLines').innerHTML='';return;}
+  try{b=JSON.parse(document.getElementById('jsonB').value);}catch(e){ra.className='card diff-result show';document.getElementById('diffStats').innerHTML=`<span style="color:var(--danger)">${t.errB}: ${e.message}</span>`;document.getElementById('diffLines').innerHTML='';return;}
+  const results=diffObjs(a,b,'');
+  const counts={add:0,del:0,mod:0,same:0};
+  results.forEach(r=>counts[r.type]++);
+  document.getElementById('diffStats').innerHTML=
+    `<span class="stat add">+ ${counts.add} ${t.added}</span><span class="stat del">- ${counts.del} ${t.deleted}</span><span class="stat mod">~ ${counts.mod} ${t.modified}</span><span class="stat same">= ${counts.same} ${t.same}</span>`;
+  let lines='';
+  results.forEach(r=>{
+    if(r.type==='add') lines+=`<div class="diff-line add"><span class="diff-sign">+</span><span>${r.path}: ${JSON.stringify(r.val)}</span></div>`;
+    else if(r.type==='del') lines+=`<div class="diff-line del"><span class="diff-sign">-</span><span>${r.path}: ${JSON.stringify(r.val)}</span></div>`;
+    else if(r.type==='mod') lines+=`<div class="diff-line mod"><span class="diff-sign">~</span><span>${r.path}: ${JSON.stringify(r.from)} → ${JSON.stringify(r.to)}</span></div>`;
+    else lines+=`<div class="diff-line"><span class="diff-sign"> </span><span style="color:var(--text-dim)">${r.path}: ${JSON.stringify(r.val)}</span></div>`;
+  });
+  document.getElementById('diffLines').innerHTML=lines;
+  ra.className='card diff-result show';
+}
+_lang=detectLang();applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<div class="guide-links" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/json-array-diff-index-vs-lcs-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 The JSON Array Comparison Trap — Why Index Diff Breaks on Mid-Array Insertion →</a></div>
+<div class="guide-links-en" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/json-array-diff-index-vs-lcs-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 Read the guide: The JSON Array Comparison Trap →</a></div>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

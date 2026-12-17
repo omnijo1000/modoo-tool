@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHOIS Lookup — Modoo Tool</title>
+<meta name="description" content="Look up domain WHOIS information for free: registration date, expiry date, registrar and name servers.">
+<link rel="canonical" href="https://modoohub.com/whois-lookup-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/whois-lookup.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/whois-lookup-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/whois-lookup.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/fonts.css">
+<!-- GA -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"WHOIS Lookup","url":"https://modoohub.com/whois-lookup-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free WHOIS domain lookup. Check registrar, registration date, expiry date, nameservers, and domain status via RDAP protocol."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What is WHOIS?","acceptedAnswer":{"@type":"Answer","text":"WHOIS is an internet protocol for querying registration information for domain names, IP addresses, and ASNs. It shows who registered a domain, when, when it expires, the registrar, and nameservers."}},{"@type":"Question","name":"What is RDAP vs WHOIS?","acceptedAnswer":{"@type":"Answer","text":"RDAP (Registration Data Access Protocol) is the modern replacement for the older WHOIS protocol. It provides structured JSON responses over HTTPS, supports internationalization, and includes access controls for privacy compliance."}},{"@type":"Question","name":"What is domain privacy protection?","acceptedAnswer":{"@type":"Answer","text":"Privacy protection (WHOIS privacy) hides your personal details (name, email, phone) in public WHOIS records, replacing them with proxy information. After GDPR, many registrars now include this by default."}},{"@type":"Question","name":"Can I buy an expired domain?","acceptedAnswer":{"@type":"Answer","text":"Yes. After a domain expires, there's typically a grace period (30–75 days) where the original owner can renew it. After that, it may go to auction or become available for general registration."}},{"@type":"Question","name":"How do I find a domain's owner?","acceptedAnswer":{"@type":"Answer","text":"WHOIS/RDAP lookup shows registrant info. If privacy protection is active, the real owner is hidden — contact the domain's email or go through legal channels to get the registrar to disclose the registrant."}},{"@type":"Question","name":"How do I update WHOIS information?","acceptedAnswer":{"@type":"Answer","text":"Log in to your domain registrar's control panel to update contact information. Keep it accurate — outdated contact info can cause issues with domain renewal notices and transfer authorization."}},{"@type":"Question","name":"How does GDPR affect WHOIS?","acceptedAnswer":{"@type":"Answer","text":"Since GDPR (2018), European domain registrants' personal data must be protected. Most registrars now redact personal details globally, making public WHOIS records show proxy/redacted information instead of real owner data."}},{"@type":"Question","name":"What do domain status codes mean?","acceptedAnswer":{"@type":"Answer","text":"Common statuses: active (normal), clientTransferProhibited (transfer locked), pendingDelete (queued for deletion), redemptionPeriod (still recoverable), serverHold (DNS deactivated by registry). These affect what operations are allowed on the domain."}}]}</script>
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+.search-box{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px; max-width:560px;}
+.search-box input{flex:1 1 180px; min-width:0;}
+.loading{display:flex; align-items:center; gap:10px; color:var(--text-muted); font-size:14px; margin-bottom:16px;}
+.spinner{width:18px; height:18px; border:2px solid var(--glass-border); border-top-color:var(--cyan); border-radius:50%; animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.error-msg{color:var(--danger); background:rgba(242,114,94,.08); border:1px solid rgba(242,114,94,.2); border-radius:8px; padding:12px 16px; font-size:13px; margin-bottom:16px;}
+.hidden{display:none;}
+.result-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; margin-bottom:16px;}
+.info-card{background:var(--glass); border:1px solid var(--glass-border); border-radius:10px; padding:16px 18px;}
+.info-label{font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.5px; margin-bottom:5px;}
+.info-value{font-size:14px; color:var(--text); font-weight:600; word-break:break-all;}
+.info-value.mono{font-family:var(--mono); font-size:13px;}
+.info-value.domain{font-family:var(--mono); font-size:15px; background:linear-gradient(135deg,var(--violet),var(--cyan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;}
+.expiry-badge{display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700; margin-left:8px; vertical-align:middle;}
+.badge-danger{background:rgba(242,114,94,.15); color:var(--danger);}
+.badge-warn{background:rgba(232,193,85,.15); color:var(--warn);}
+.badge-ok{background:rgba(79,203,154,.15); color:var(--good);}
+.status-active{color:var(--good);}
+.status-expired{color:var(--danger);}
+.ns-list{list-style:none; margin-top:4px;}
+.ns-list li{font-family:var(--mono); font-size:12px; color:var(--text-muted); padding:2px 0;}
+.ns-list li::before{content:'▸ '; color:var(--text-dim);}
+.raw-section{margin-top:8px;}
+.raw-toggle{background:var(--glass); border:1px solid var(--glass-border); border-radius:8px; width:100%;}
+.raw-toggle summary{padding:10px 16px; cursor:pointer; font-size:13px; font-weight:600; color:var(--text-muted); list-style:none; display:flex; align-items:center; gap:8px;}
+.raw-toggle summary::-webkit-details-marker{display:none;}
+.raw-toggle[open] summary{border-bottom:1px solid var(--glass-border);}
+.raw-content{padding:14px 16px; font-family:var(--mono); font-size:12px; color:var(--text-dim); line-height:1.6; white-space:pre-wrap; word-break:break-all; max-height:300px; overflow-y:auto;}
+.privacy-note{font-size:12px; color:var(--text-dim); margin-top:8px;}
+.guide-links{display:none;}
+html[lang="ko"] .guide-links{display:block;}
+.guide-links-en{display:none;}
+html[lang="en"] .guide-links-en{display:block;}
+</style>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/whois-lookup-en.html">
+<meta property="og:title" content="WHOIS Lookup — Modoo Tool">
+<meta property="og:description" content="Look up domain WHOIS information for free: registration date, expiry date, registrar and name servers.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WHOIS Lookup — Modoo Tool">
+<meta name="twitter:description" content="Look up domain WHOIS information for free: registration date, expiry date, registrar and name servers.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" data-i18n="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='whois-lookup.html?lang=ko'" type="button" class="lang-toggle" data-i18n="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools" aria-current="page">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Dev · Instrument">Dev · Instrument</div>
+  <h1 data-i18n="h1">WHOIS <span>Lookup</span></h1>
+  <p class="subtitle" data-i18n="sub">Domain WHOIS info — registrar, registration &amp; expiry dates, nameservers</p>
+
+  <div class="search-box">
+    <label class="vh" for="domainInput" data-i18n="domainLabel">e.g. google.com</label><input type="text" id="domainInput" placeholder="e.g. google.com" autocomplete="off" spellcheck="false">
+    <button class="btn primary" onclick="doLookup()" data-i18n="btnLookup">Lookup</button>
+  </div>
+
+  <div id="loadingDiv" class="loading hidden">
+    <div class="spinner"></div>
+    <span data-i18n="loading">Looking up...</span>
+  </div>
+  <div id="errorDiv" class="error-msg hidden"></div>
+
+  <div id="resultsSection" class="hidden">
+    <div class="result-grid" id="infoGrid"></div>
+    <div class="raw-section">
+      <details class="raw-toggle" id="rawToggle">
+        <summary>📄 <span data-i18n="labelRaw">Raw WHOIS / RDAP Data</span></summary>
+        <pre class="raw-content" id="rawContent"></pre>
+      </details>
+    </div>
+  </div>
+
+  <p class="privacy-note" data-i18n="privacyNote">When you click Lookup, the domain is sent to a third-party RDAP server (rdap.org). Uses the RDAP protocol; some data may be hidden due to GDPR/privacy protection.</p>
+
+  <div class="seo"><div id="seoArea"><h2>What is WHOIS Lookup?</h2><p><strong>WHOIS</strong> is a protocol for querying domain registration information. It reveals who registered a domain, when it was registered, when it expires, the registrar, nameservers, and domain status. This tool uses the modern <strong>RDAP (Registration Data Access Protocol)</strong> for structured, reliable data. Use it to check domain ownership, track expiring domains, investigate spam, or verify registrar details before purchasing a domain.</p><h2 class="seo-sub">FAQ</h2><details class="faq-item"><summary>Q. What is WHOIS?</summary><p>A. WHOIS is an internet protocol for querying registration information for domain names, IP addresses, and ASNs. It shows who registered a domain, when, when it expires, the registrar, and nameservers.</p></details><details class="faq-item"><summary>Q. What is RDAP vs WHOIS?</summary><p>A. RDAP (Registration Data Access Protocol) is the modern replacement for the older WHOIS protocol. It provides structured JSON responses over HTTPS, supports internationalization, and includes access controls for privacy compliance.</p></details><details class="faq-item"><summary>Q. What is domain privacy protection?</summary><p>A. Privacy protection (WHOIS privacy) hides your personal details (name, email, phone) in public WHOIS records, replacing them with proxy information. After GDPR, many registrars now include this by default.</p></details><details class="faq-item"><summary>Q. Can I buy an expired domain?</summary><p>A. Yes. After a domain expires, there's typically a grace period (30–75 days) where the original owner can renew it. After that, it may go to auction or become available for general registration.</p></details><details class="faq-item"><summary>Q. How do I find a domain's owner?</summary><p>A. WHOIS/RDAP lookup shows registrant info. If privacy protection is active, the real owner is hidden — contact the domain's email or go through legal channels to get the registrar to disclose the registrant.</p></details><details class="faq-item"><summary>Q. How do I update WHOIS information?</summary><p>A. Log in to your domain registrar's control panel to update contact information. Keep it accurate — outdated contact info can cause issues with domain renewal notices and transfer authorization.</p></details><details class="faq-item"><summary>Q. How does GDPR affect WHOIS?</summary><p>A. Since GDPR (2018), European domain registrants' personal data must be protected. Most registrars now redact personal details globally, making public WHOIS records show proxy/redacted information instead of real owner data.</p></details><details class="faq-item"><summary>Q. What do domain status codes mean?</summary><p>A. Common statuses: active (normal), clientTransferProhibited (transfer locked), pendingDelete (queued for deletion), redemptionPeriod (still recoverable), serverHold (DNS deactivated by registry). These affect what operations are allowed on the domain.</p></details></div></div>
+</main>
+
+<script>
+function normalizeDomain(raw) {
+  return raw.trim().replace(/^https?:\/\//i,'').replace(/\/.*$/,'').toLowerCase();
+}
+
+function parseRdap(data) {
+  const events = {};
+  (data.events || []).forEach(e => { events[e.eventAction] = e.eventDate; });
+  const nameservers = (data.nameservers || []).map(ns => ns.ldhName || ns.unicodeName || '').filter(Boolean);
+  const status = (data.status || []).join(', ');
+  let registrar = '—';
+  if (data.entities) {
+    const reg = data.entities.find(e => e.roles && e.roles.includes('registrar'));
+    if (reg) {
+      const vcard = reg.vcardArray && reg.vcardArray[1];
+      if (vcard) {
+        const fn = vcard.find(v => v[0] === 'fn');
+        if (fn) registrar = fn[3] || '—';
+      }
+      if (registrar === '—' && reg.handle) registrar = reg.handle;
+    }
+  }
+  return {
+    domain: data.ldhName || data.unicodeName || '',
+    registrar,
+    registered: events['registration'] || events['Registration'] || '—',
+    expires: events['expiration'] || events['Expiration'] || '—',
+    updated: events['last changed'] || events['Last Changed'] || '—',
+    status,
+    nameservers,
+    raw: JSON.stringify(data, null, 2)
+  };
+}
+
+function daysUntil(dateStr) {
+  if (!dateStr || dateStr === '—') return null;
+  const d = new Date(dateStr);
+  if (isNaN(d)) return null;
+  return Math.ceil((d - Date.now()) / 86400000);
+}
+
+function formatDate(dateStr) {
+  if (!dateStr || dateStr === '—') return '—';
+  const d = new Date(dateStr);
+  if (isNaN(d)) return dateStr;
+  return d.toISOString().split('T')[0];
+}
+
+function showLoading(show) {
+  document.getElementById('loadingDiv').classList.toggle('hidden', !show);
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorDiv');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  document.getElementById('resultsSection').classList.add('hidden');
+}
+
+function hideError() {
+  document.getElementById('errorDiv').classList.add('hidden');
+}
+
+function renderResults(info) {
+  const t = _i18n[currentLang] || _i18n.ko;
+  const days = daysUntil(info.expires);
+  let expiryBadge = '';
+  if (days !== null) {
+    if (days < 0) expiryBadge = `<span class="expiry-badge badge-danger">${t.expired || 'EXPIRED'}</span>`;
+    else if (days < 30) expiryBadge = `<span class="expiry-badge badge-danger">${days}d</span>`;
+    else if (days < 90) expiryBadge = `<span class="expiry-badge badge-warn">${days}d</span>`;
+    else expiryBadge = `<span class="expiry-badge badge-ok">${days}d</span>`;
+  }
+
+  const isActive = info.status.toLowerCase().includes('active') || info.status.toLowerCase().includes('ok');
+  const statusClass = isActive ? 'status-active' : (info.status.toLowerCase().includes('expir') ? 'status-expired' : '');
+
+  const nsHtml = info.nameservers.length
+    ? `<ul class="ns-list">${info.nameservers.map(ns => `<li>${escHtml(ns)}</li>`).join('')}</ul>`
+    : '<span class="info-value mono">—</span>';
+
+  document.getElementById('infoGrid').innerHTML = `
+    <div class="info-card" style="grid-column:1/-1;">
+      <div class="info-label">${t.labelDomain || 'Domain'}</div>
+      <div class="info-value domain">${escHtml(info.domain) || '—'}</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">${t.labelRegistrar}</div>
+      <div class="info-value">${escHtml(info.registrar)}</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">${t.labelRegistered}</div>
+      <div class="info-value mono">${formatDate(info.registered)}</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">${t.labelExpires}</div>
+      <div class="info-value mono">${formatDate(info.expires)}${expiryBadge}</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">${t.labelUpdated}</div>
+      <div class="info-value mono">${formatDate(info.updated)}</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">${t.labelStatus}</div>
+      <div class="info-value ${statusClass}">${escHtml(info.status) || '—'}</div>
+    </div>
+    <div class="info-card" style="grid-column:1/-1;">
+      <div class="info-label">${t.labelNameservers}</div>
+      ${nsHtml}
+    </div>
+  `;
+
+  document.getElementById('rawContent').textContent = info.raw;
+  document.getElementById('resultsSection').classList.remove('hidden');
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function doLookup() {
+  const raw = document.getElementById('domainInput').value;
+  if (!raw.trim()) return;
+  const domain = normalizeDomain(raw);
+  hideError();
+  showLoading(true);
+  document.getElementById('resultsSection').classList.add('hidden');
+  try {
+    const r = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`);
+    if (!r.ok) {
+      if (r.status === 404) throw new Error('NOT_FOUND');
+      throw new Error('NETWORK');
+    }
+    const data = await r.json();
+    showLoading(false);
+    const info = parseRdap(data);
+    renderResults(info);
+  } catch(e) {
+    showLoading(false);
+    const t = _i18n[currentLang] || _i18n.ko;
+    if (e.message === 'NOT_FOUND') showError(t.errNotFound || 'Domain not found or WHOIS data unavailable.');
+    else showError(t.errNetwork);
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target === document.getElementById('domainInput') && e.key === 'Enter') doLookup();
+});
+
+const _i18n = {
+  ko: {domainLabel:'예: google.com',
+    pageTitle: 'WHOIS 조회 — 모두의 툴',
+    h1: 'WHOIS <span>조회</span>',
+    sub: '도메인 WHOIS 정보 조회·등록일·만료일·등록기관',
+    backLink: '← 모두의 툴', langBtn: '🌐 EN',
+    btnLookup: '조회',
+    labelDomain: '도메인', labelRegistrar: '등록기관', labelRegistered: '등록일',
+    labelExpires: '만료일', labelUpdated: '수정일', labelStatus: '상태',
+    labelNameservers: '네임서버', labelRaw: 'Raw WHOIS / RDAP 데이터',
+    loading: '조회 중...', expired: '만료됨',
+    errNetwork: '조회에 실패했습니다. 도메인을 확인하고 다시 시도하세요.',
+    errNotFound: '도메인을 찾을 수 없거나 WHOIS 데이터를 사용할 수 없습니다.',
+    privacyNote: '조회 버튼을 누르면 입력한 도메인이 제3자 RDAP 서버(rdap.org)로 전송됩니다. RDAP 프로토콜을 사용하며, GDPR에 의해 일부 정보가 비공개일 수 있습니다.',
+    seoHtml:`<h2>WHOIS란 무엇인가요?</h2><p><strong>WHOIS</strong>는 도메인 이름의 등록 정보를 조회하는 프로토콜입니다. 도메인 소유자(등록자), 등록기관, 등록일, 만료일, 네임서버, 도메인 상태 등을 확인할 수 있습니다. 이 도구는 현대적 RDAP(Registration Data Access Protocol)를 사용하여 구조화된 JSON 형식으로 도메인 정보를 제공합니다. 도메인 구입 전 소유권 확인, 만료 예정 도메인 추적, 스팸/피싱 신고 등 다양한 용도로 활용됩니다.</p><h2 class="seo-sub">자주 묻는 질문</h2><details class="faq-item"><summary>Q. WHOIS란 무엇인가요?</summary><p>A. WHOIS는 도메인 이름, IP 주소, 자율 시스템 번호(ASN) 등의 등록 정보를 조회하는 인터넷 프로토콜입니다. 도메인의 등록자, 등록기관, 등록일, 만료일, 네임서버 정보를 확인할 수 있습니다.</p></details><details class="faq-item"><summary>Q. RDAP와 WHOIS의 차이는 무엇인가요?</summary><p>A. RDAP(Registration Data Access Protocol)는 WHOIS의 현대적 대안입니다. HTTPS를 통해 JSON 형식의 구조화된 데이터를 제공하고, 국제화와 접근 제어를 지원합니다. 현재 대부분의 레지스트리가 RDAP를 지원합니다.</p></details><details class="faq-item"><summary>Q. 도메인 개인정보 보호(Privacy Protection)란?</summary><p>A. 도메인 등록 시 등록자 개인정보(이름, 이메일, 전화번호 등)를 숨기는 서비스입니다. GDPR 시행 이후 많은 레지스트라가 기본으로 적용하며, 등록자 정보 대신 프록시 정보가 표시됩니다.</p></details><details class="faq-item"><summary>Q. 만료된 도메인을 구입할 수 있나요?</summary><p>A. 네. 도메인 만료 후 일정 기간(보통 30~75일)의 유예 기간이 있습니다. 유예 기간 내에는 기존 소유자가 갱신할 수 있고, 이후에는 경매나 일반 등록을 통해 구입할 수 있습니다.</p></details><details class="faq-item"><summary>Q. 도메인 소유자를 확인하는 방법은?</summary><p>A. WHOIS/RDAP 조회로 등록자 정보를 확인할 수 있습니다. 단, 개인정보 보호 서비스가 적용된 경우 실제 소유자 정보는 표시되지 않으며, 이 경우 도메인 이름의 이메일로 연락하거나 법적 절차를 통해 레지스트라에 요청해야 합니다.</p></details><details class="faq-item"><summary>Q. WHOIS 정보를 수정하려면?</summary><p>A. 도메인을 구매한 레지스트라(가비아, 후이즈, GoDaddy 등)의 관리 패널에서 수정할 수 있습니다. 일부 정보는 본인 인증이 필요하며, 연락처 정보는 항상 최신 상태로 유지하는 것이 중요합니다.</p></details><details class="faq-item"><summary>Q. GDPR과 WHOIS의 관계는?</summary><p>A. 2018년 GDPR(일반 개인정보 보호 규정) 시행 이후, 유럽 도메인 등록자의 개인정보가 WHOIS에서 제한되기 시작했습니다. 현재는 전 세계적으로 많은 레지스트라가 개인정보를 기본 비공개로 처리합니다.</p></details><details class="faq-item"><summary>Q. 도메인 상태 코드의 의미는?</summary><p>A. 주요 도메인 상태: active(정상), clientTransferProhibited(이관 금지), pendingDelete(삭제 대기), redemptionPeriod(복구 가능 기간), serverHold(DNS 비활성화). 각 상태에 따라 도메인 이관이나 갱신이 제한될 수 있습니다.</p></details>`
+  },
+  en: {domainLabel:'e.g. google.com',
+    pageTitle: 'WHOIS Lookup — Modoo Tool',
+    h1: 'WHOIS <span>Lookup</span>',
+    sub: 'Domain WHOIS info — registrar, registration & expiry dates, nameservers',
+    backLink: '← All Tools', langBtn:'🌐 한국어',
+    btnLookup: 'Lookup',
+    labelDomain: 'Domain', labelRegistrar: 'Registrar', labelRegistered: 'Registered',
+    labelExpires: 'Expires', labelUpdated: 'Updated', labelStatus: 'Status',
+    labelNameservers: 'Nameservers', labelRaw: 'Raw WHOIS / RDAP Data',
+    loading: 'Looking up...', expired: 'EXPIRED',
+    errNetwork: 'Lookup failed. Please check the domain and try again.',
+    errNotFound: 'Domain not found or WHOIS data unavailable.',
+    privacyNote: 'When you click Lookup, the domain is sent to a third-party RDAP server (rdap.org). Uses the RDAP protocol; some data may be hidden due to GDPR/privacy protection.',
+    seoHtml:`<h2>What is WHOIS Lookup?</h2><p><strong>WHOIS</strong> is a protocol for querying domain registration information. It reveals who registered a domain, when it was registered, when it expires, the registrar, nameservers, and domain status. This tool uses the modern <strong>RDAP (Registration Data Access Protocol)</strong> for structured, reliable data. Use it to check domain ownership, track expiring domains, investigate spam, or verify registrar details before purchasing a domain.</p><h2 class="seo-sub">FAQ</h2><details class="faq-item"><summary>Q. What is WHOIS?</summary><p>A. WHOIS is an internet protocol for querying registration information for domain names, IP addresses, and ASNs. It shows who registered a domain, when, when it expires, the registrar, and nameservers.</p></details><details class="faq-item"><summary>Q. What is RDAP vs WHOIS?</summary><p>A. RDAP (Registration Data Access Protocol) is the modern replacement for the older WHOIS protocol. It provides structured JSON responses over HTTPS, supports internationalization, and includes access controls for privacy compliance.</p></details><details class="faq-item"><summary>Q. What is domain privacy protection?</summary><p>A. Privacy protection (WHOIS privacy) hides your personal details (name, email, phone) in public WHOIS records, replacing them with proxy information. After GDPR, many registrars now include this by default.</p></details><details class="faq-item"><summary>Q. Can I buy an expired domain?</summary><p>A. Yes. After a domain expires, there&apos;s typically a grace period (30–75 days) where the original owner can renew it. After that, it may go to auction or become available for general registration.</p></details><details class="faq-item"><summary>Q. How do I find a domain&apos;s owner?</summary><p>A. WHOIS/RDAP lookup shows registrant info. If privacy protection is active, the real owner is hidden — contact the domain&apos;s email or go through legal channels to get the registrar to disclose the registrant.</p></details><details class="faq-item"><summary>Q. How do I update WHOIS information?</summary><p>A. Log in to your domain registrar&apos;s control panel to update contact information. Keep it accurate — outdated contact info can cause issues with domain renewal notices and transfer authorization.</p></details><details class="faq-item"><summary>Q. How does GDPR affect WHOIS?</summary><p>A. Since GDPR (2018), European domain registrants&apos; personal data must be protected. Most registrars now redact personal details globally, making public WHOIS records show proxy/redacted information instead of real owner data.</p></details><details class="faq-item"><summary>Q. What do domain status codes mean?</summary><p>A. Common statuses: active (normal), clientTransferProhibited (transfer locked), pendingDelete (queued for deletion), redemptionPeriod (still recoverable), serverHold (DNS deactivated by registry). These affect what operations are allowed on the domain.</p></details>`
+  },
+};
+
+let currentLang = detectLang();
+function detectLang(){
+  const p=new URLSearchParams(location.search).get('lang');
+  if(p&&_i18n[p])return p;
+  const s=localStorage.getItem('modoo_lang');
+  if(s&&_i18n[s])return s;
+  const n=navigator.language||'';
+  if(n.startsWith('zh'))return 'en';
+  if(n.startsWith('ja'))return 'en';
+  if(n.startsWith('ko'))return 'ko';
+  return 'en';
+}
+function applyLang(l){
+  const t=_i18n[l]||_i18n.ko;
+  document.documentElement.lang=l;
+  document.title=t.pageTitle;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const v=t[el.dataset.i18n];
+    if(v!==undefined)el.innerHTML=v;
+  });
+  const inp=document.getElementById('domainInput');
+  if(inp)inp.placeholder=l==='ko'?'예: google.com':'e.g. google.com';
+  document.getElementById('seoArea').innerHTML=t.seoHtml;
+}
+function toggleLang(){
+  const order=['ko','en'];
+  const next=order[(order.indexOf(currentLang)+1)%order.length];
+  currentLang=next;
+  localStorage.setItem('modoo_lang',next);
+  const url=new URL(location.href);
+  url.searchParams.set('lang',next);
+  history.replaceState(null,'',url);
+  applyLang(next);
+}
+document.addEventListener('DOMContentLoaded',()=>applyLang(currentLang));
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<div class="guide-links" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/whois-rdap-protocol-transition-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 Is WHOIS Dead? Why RDAP Is Replacing It →</a></div>
+<div class="guide-links-en" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/whois-rdap-protocol-transition-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 Read the guide: Is WHOIS Dead? Why RDAP Is Replacing It →</a></div>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

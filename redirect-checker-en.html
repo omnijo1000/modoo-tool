@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redirect Checker - URL Redirect Chain Analyzer | MODOO HUB</title>
+<meta name="description" content="Analyze a URL redirect chain visually. Check 301, 302, 307 and 308 redirect types and the final destination URL, and diagnose SEO issues.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/redirect-checker-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/redirect-checker.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/redirect-checker-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/redirect-checker.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:title" content="Redirect Checker - URL Redirect Chain Analyzer | MODOO HUB">
+<meta property="og:description" content="Analyze a URL redirect chain visually. Check 301, 302, 307 and 308 redirect types and the final destination URL, and diagnose SEO issues.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Redirect Checker - URL Redirect Chain Analyzer | MODOO HUB">
+<meta name="twitter:description" content="Analyze a URL redirect chain visually. Check 301, 302, 307 and 308 redirect types and the final destination URL, and diagnose SEO issues.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<meta property="og:url" content="https://modoohub.com/redirect-checker-en.html">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+main{max-width:760px;}
+.cors-note{background:rgba(79,166,232,0.08);border:1px solid rgba(79,166,232,0.28);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--info);line-height:1.7;margin-bottom:20px;font-family:var(--sans);}
+.section-title{font-size:12px;font-family:var(--sans);color:var(--text-dim);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;}
+.hops-container{background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:12px;padding:16px;margin-bottom:16px;}
+.hop-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.hop-url-input{flex:1;background:rgba(0,0,0,0.2);border:1px solid var(--glass-border);border-radius:6px;padding:8px 10px;color:var(--text);font-size:12px;font-family:var(--mono);outline:none;}
+.hop-url-input:focus{border-color:var(--cyan);}
+.hop-status{width:80px;background:rgba(0,0,0,0.2);border:1px solid var(--glass-border);border-radius:6px;padding:8px 6px;color:var(--text);font-size:12px;font-family:var(--sans);outline:none;}
+.hop-status:focus{border-color:var(--cyan);}
+.hop-remove{width:28px;height:28px;border:1px solid var(--glass-border);border-radius:6px;background:none;color:var(--text-dim);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.hop-remove:hover{border-color:var(--danger);color:var(--danger);}
+.add-hop-btn{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-dim);background:none;border:1px dashed var(--glass-border);border-radius:6px;padding:7px 14px;cursor:pointer;font-family:var(--sans);width:100%;justify-content:center;margin-top:6px;}
+.add-hop-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+.redirect-chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0;padding:14px;background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:10px;}
+.redirect-hop{background:rgba(0,0,0,0.2);border:1px solid var(--glass-border);border-radius:6px;padding:8px 12px;font-family:var(--mono);font-size:12px;word-break:break-all;max-width:220px;color:var(--text-muted);}
+.redirect-arrow{color:var(--text-dim);font-size:18px;flex-shrink:0;}
+.status-label{font-size:12px;font-family:var(--sans);padding:2px 6px;border-radius:3px;margin-left:4px;}
+.status-301{color:var(--warn);}.status-301-bg{background:rgba(232,193,85,0.15);}
+.status-302{color:var(--info);}.status-302-bg{background:rgba(79,166,232,0.15);}
+.status-307{color:var(--violet);}.status-307-bg{background:rgba(139,124,250,0.15);}
+.status-308{color:var(--cyan);}.status-308-bg{background:rgba(63,216,200,0.15);}
+.status-200{color:var(--good);}.status-200-bg{background:rgba(79,203,154,0.15);}
+.status-other{color:var(--text-dim);}
+.analysis-panel{background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:12px;padding:16px;margin-bottom:16px;}
+.analysis-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--glass-border);font-size:13px;}
+.analysis-row:last-child{border-bottom:none;}
+.analysis-label{color:var(--text-dim);}
+.analysis-value{font-family:var(--mono);color:var(--text-muted);}
+.final-url{word-break:break-all;color:var(--good);font-size:12px;}
+.issues-list{margin-top:8px;display:flex;flex-direction:column;gap:6px;}
+.issue-item{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;background:rgba(0,0,0,0.2);border:1px solid var(--glass-border);border-radius:6px;font-size:12px;}
+.issue-icon{font-size:14px;flex-shrink:0;}
+.issue-text{color:var(--text-muted);line-height:1.6;}
+.issue-ok{color:var(--good);}
+.ref-table{background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:12px;overflow:hidden;margin-bottom:24px;}
+.ref-head{display:grid;grid-template-columns:70px 80px 1fr;padding:9px 14px;background:rgba(0,0,0,0.2);font-size:12px;font-family:var(--sans);color:var(--text-dim);letter-spacing:.06em;}
+.ref-row{display:grid;grid-template-columns:70px 80px 1fr;padding:10px 14px;border-top:1px solid var(--glass-border);font-size:12px;align-items:start;}
+.ref-row:hover{background:rgba(255,255,255,0.03);}
+.ref-code{font-family:var(--mono);font-weight:700;}
+.ref-perm{font-size:12px;}
+.ref-desc{font-size:12px;color:var(--text-muted);line-height:1.5;}
+footer{text-align:center;font-size:12px;color:var(--text-dim);margin-top:32px;}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Redirect Checker","url":"https://modoohub.com/redirect-checker-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Visualize and analyze URL redirect chains. Check 301, 302, 307, 308 redirect types, detect redirect loops, and identify SEO issues."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What is a URL redirect?","acceptedAnswer":{"@type":"Answer","text":"A redirect is an HTTP response (3xx status code) that tells the requesting client — browser or search bot — to fetch a different URL. The response includes a Location header with the destination URL. Which status code you use determines whether the redirect is permanent or temporary and whether the original HTTP method is preserved."}},{"@type":"Question","name":"What is the difference between 301 and 302?","acceptedAnswer":{"@type":"Answer","text":"301 (Moved Permanently) signals that the resource has moved forever — Google passes nearly 100% of PageRank to the new URL. 302 (Found / Moved Temporarily) suggests the move is temporary, so PageRank stays associated with the original URL. Always use 301 for permanent content moves; use 302 for A/B tests or temporary maintenance pages."}},{"@type":"Question","name":"What is the difference between 307 and 308 vs 302 and 301?","acceptedAnswer":{"@type":"Answer","text":"307 (Temporary Redirect) is like 302 but guarantees the original HTTP method (e.g., POST) is not changed to GET. 308 (Permanent Redirect) is like 301 but also preserves the HTTP method. 307 and 308 matter when redirecting API endpoints or form POST requests where changing the method would break functionality."}},{"@type":"Question","name":"How do redirect chains affect SEO?","acceptedAnswer":{"@type":"Answer","text":"Each hop in a redirect chain (A→B→C) introduces a small PageRank dilution. Googlebot may also stop following chains longer than 5–10 hops to conserve crawl budget, leaving downstream URLs unindexed. Ideal chains are 1–2 hops; whenever possible, update old redirects to point directly to the final destination URL."}},{"@type":"Question","name":"Does PageRank pass through redirects?","acceptedAnswer":{"@type":"Answer","text":"Yes. Google officially confirmed that both 301 and 302 redirects pass PageRank. However, each additional hop in a chain introduces a small compounding loss. Redirects from link-bearing old URLs to new URLs are essential for preserving link equity after site migrations."}},{"@type":"Question","name":"What is a redirect loop?","acceptedAnswer":{"@type":"Answer","text":"A redirect loop occurs when URL A redirects to B, and B redirects back to A (or through a longer cycle). Both browsers and bots get stuck in an infinite loop and cannot render the page. Chrome shows ERR_TOO_MANY_REDIRECTS after ~20 hops. Loops usually stem from misconfigured .htaccess rules, nginx configs, or CMS settings."}},{"@type":"Question","name":"How should I set up redirects during HTTPS migration?","acceptedAnswer":{"@type":"Answer","text":"Redirect all HTTP URLs to their HTTPS equivalents using 301. Choose one canonical version (www or non-www) and redirect the other with 301. Ideal chain: http://example.com → https://example.com (301). Add HSTS headers on the HTTPS response to prevent future HTTP access. Avoid chains like http:// → http://www → https://www — flatten to a single hop."}},{"@type":"Question","name":"What is the maximum recommended redirect chain length?","acceptedAnswer":{"@type":"Answer","text":"SEO best practice is a maximum of 2–3 hops. Google may stop crawling chains longer than 5–10 redirects. Chrome displays ERR_TOO_MANY_REDIRECTS after 20 hops. The safest approach is to update old redirect rules to point directly to the current final URL, eliminating intermediate hops entirely."}}]}</script>
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='redirect-checker.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools" aria-current="page">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Developer · Instrument">Developer · Instrument</div>
+  <h1 id="h1El">Redirect <span>Checker</span></h1>
+  <p class="subtitle" id="subEl">Analyze URL redirect chains · Identify 301/302/307/308 hops · Find SEO issues</p>
+
+  <div class="cors-note" id="corsNote">⚠ Browser CORS policy prevents direct server requests. Use the manual chain builder below, or check real server redirects in Chrome DevTools → Network tab.</div>
+
+  <div class="section-title" id="sectionManual">Manual Redirect Chain Builder</div>
+  <div class="hops-container" id="hopsContainer"><div class="hop-row" data-id="1">
+    <input type="text" class="hop-url-input" value="" placeholder="https://example.com/old-page">
+    <select class="hop-status">
+      <option value="301" selected="">301</option>
+      <option value="302">302</option>
+      <option value="307">307</option>
+      <option value="308">308</option>
+      <option value="200">200</option>
+    </select>
+    <button class="hop-remove" onclick="removeHop(this)" title="Remove">×</button>
+  </div><div class="hop-row" data-id="2">
+    <input type="text" class="hop-url-input" value="" placeholder="https://example.com/old-page">
+    <select class="hop-status">
+      <option value="301">301</option>
+      <option value="302">302</option>
+      <option value="307">307</option>
+      <option value="308">308</option>
+      <option value="200" selected="">200</option>
+    </select>
+    <button class="hop-remove" onclick="removeHop(this)" title="Remove">×</button>
+  </div><button class="add-hop-btn" onclick="addHop()"><span class="add-hop-text">+ Add Hop</span></button></div>
+
+  <div class="btn-row">
+    <button class="calc-btn" style="width:auto;margin:0;padding:8px 20px;" onclick="analyzeChain()" id="btnAnalyze">Analyze Chain</button>
+    <button class="opt-btn" onclick="loadSample()" id="btnSample" aria-pressed="false">Sample</button>
+    <button class="opt-btn" onclick="clearChain()" id="btnClear" aria-pressed="false">Clear</button>
+  </div>
+
+  <div id="chainVisual" style="display:none">
+    <div class="section-title" id="labelChain">Redirect Chain</div>
+    <div class="redirect-chain" id="chainEl"></div>
+
+    <div class="analysis-panel" id="analysisPanel">
+      <div class="analysis-row">
+        <span class="analysis-label" id="labelHops">Total Hops</span>
+        <span class="analysis-value" id="hopsCount">0</span>
+      </div>
+      <div class="analysis-row">
+        <span class="analysis-label" id="labelFinal">Final URL</span>
+        <span class="analysis-value final-url" id="finalUrl"></span>
+      </div>
+    </div>
+
+    <div class="section-title" id="labelIssues">Issues</div>
+    <div class="issues-list" id="issuesList"></div>
+  </div>
+
+  <div style="margin-top:24px">
+    <div class="section-title" id="labelRefTable">Redirect Status Code Reference</div>
+    <div class="ref-table" id="refTableEl">
+    <div class="ref-head">
+      <span>Code</span>
+      <span>Type</span>
+      <span>Description</span>
+    </div>
+    
+    <div class="ref-row">
+      <span class="ref-code status-301">301</span>
+      <span class="ref-perm status-301">Permanent</span>
+      <span class="ref-desc">Permanent redirect. PageRank passes to new URL. Use for HTTPS migration, URL restructuring.</span>
+    </div>
+  
+    <div class="ref-row">
+      <span class="ref-code status-302">302</span>
+      <span class="ref-perm status-302">Temporary</span>
+      <span class="ref-desc">Temporary redirect. PageRank retention not guaranteed. Use for A/B tests, maintenance pages.</span>
+    </div>
+  
+    <div class="ref-row">
+      <span class="ref-code status-307">307</span>
+      <span class="ref-perm status-307">Temporary</span>
+      <span class="ref-desc">Like 302 but preserves HTTP method (POST etc.). Preferred over 302 for security.</span>
+    </div>
+  
+    <div class="ref-row">
+      <span class="ref-code status-308">308</span>
+      <span class="ref-perm status-308">Permanent</span>
+      <span class="ref-desc">Like 301 but preserves HTTP method. Modern alternative to 301 for non-GET requests.</span>
+    </div>
+  
+    <div class="ref-row">
+      <span class="ref-code status-200">200</span>
+      <span class="ref-perm status-200">Final</span>
+      <span class="ref-desc">End of the redirect chain. Content is returned normally.</span>
+    </div>
+  
+  </div>
+  </div>
+
+  <div class="seo" id="seoDiv"><p style="font-size:13px;margin-bottom:16px;"><a href="guides/redirect-checker-301-302-307-308-explained-en.html" style="color:var(--accent);">📖 Read the guide: 301 vs 302 vs 307 vs 308, Explained →</a></p><h2>What are URL Redirects?</h2><p>URL redirects are HTTP responses (3xx status codes) that instruct browsers and search bots to fetch a different URL than the one requested. Common uses include <strong>HTTP-to-HTTPS migration, www canonicalization, URL restructuring, and domain moves</strong>. Misconfigured redirects cause PageRank loss, crawl budget waste, and indexing errors. Analyzing your redirect chain helps prevent these issues before they impact rankings.</p>
+<h2 class="seo-sub">Frequently Asked Questions</h2>
+<details class="faq-item"><summary>Q. What is a URL redirect?</summary><p>A. A redirect is an HTTP response (3xx status code) that tells the requesting client — browser or search bot — to fetch a different URL. The response includes a Location header with the destination URL. Which status code you use determines whether the redirect is permanent or temporary and whether the original HTTP method is preserved.</p></details>
+<details class="faq-item"><summary>Q. What is the difference between 301 and 302?</summary><p>A. 301 (Moved Permanently) signals that the resource has moved forever — Google passes nearly 100% of PageRank to the new URL. 302 (Found / Moved Temporarily) suggests the move is temporary, so PageRank stays associated with the original URL. Always use 301 for permanent content moves; use 302 for A/B tests or temporary maintenance pages.</p></details>
+<details class="faq-item"><summary>Q. What is the difference between 307 and 308 vs 302 and 301?</summary><p>A. 307 (Temporary Redirect) is like 302 but guarantees the original HTTP method (e.g., POST) is not changed to GET. 308 (Permanent Redirect) is like 301 but also preserves the HTTP method. 307 and 308 matter when redirecting API endpoints or form POST requests where changing the method would break functionality.</p></details>
+<details class="faq-item"><summary>Q. How do redirect chains affect SEO?</summary><p>A. Each hop in a redirect chain (A→B→C) introduces a small PageRank dilution. Googlebot may also stop following chains longer than 5–10 hops to conserve crawl budget, leaving downstream URLs unindexed. Ideal chains are 1–2 hops; whenever possible, update old redirects to point directly to the final destination URL.</p></details>
+<details class="faq-item"><summary>Q. Does PageRank pass through redirects?</summary><p>A. Yes. Google officially confirmed that both 301 and 302 redirects pass PageRank. However, each additional hop in a chain introduces a small compounding loss. Redirects from link-bearing old URLs to new URLs are essential for preserving link equity after site migrations.</p></details>
+<details class="faq-item"><summary>Q. What is a redirect loop?</summary><p>A. A redirect loop occurs when URL A redirects to B, and B redirects back to A (or through a longer cycle). Both browsers and bots get stuck in an infinite loop and cannot render the page. Chrome shows ERR_TOO_MANY_REDIRECTS after ~20 hops. Loops usually stem from misconfigured .htaccess rules, nginx configs, or CMS settings.</p></details>
+<details class="faq-item"><summary>Q. How should I set up redirects during HTTPS migration?</summary><p>A. Redirect all HTTP URLs to their HTTPS equivalents using 301. Choose one canonical version (www or non-www) and redirect the other with 301. Ideal chain: http://example.com → https://example.com (301). Add HSTS headers on the HTTPS response to prevent future HTTP access. Avoid chains like http:// → http://www → https://www — flatten to a single hop.</p></details>
+<details class="faq-item"><summary>Q. What is the maximum recommended redirect chain length?</summary><p>A. SEO best practice is a maximum of 2–3 hops. Google may stop crawling chains longer than 5–10 redirects. Chrome displays ERR_TOO_MANY_REDIRECTS after 20 hops. The safest approach is to update old redirect rules to point directly to the current final URL, eliminating intermediate hops entirely.</p></details></div>
+  <footer>Redirect Checker · Free Online Tool · modoohub.com · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<div class="seo" id="seoDiv2"><h3 class="seo-sub">Redirect Types and What to Check</h3><p>301 is a permanent move: search engines adopt the new address as the canonical one. 302 is temporary: the original address stays. Use 301 for page moves and domain changes, and 302 only for temporary moves such as event pages. If a redirect exceeds two hops (a chain), crawling and page speed suffer, so link straight to the final address. A meta refresh may not be recognised as a redirect by search engines, so it is only a fallback when 301 is unavailable. Check the final status code 200, the number of chain hops, and consistency of http→https, www, and trailing slashes.</p></div>
+</main>
+<script>
+let hopCount = 0;
+function escH(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+const _i18n = {
+  ko: {seoHtml2:`<h3 class="seo-sub">리다이렉트 종류와 확인 포인트</h3><p>301은 영구 이동으로 검색엔진이 새 주소를 정식 주소로 바꾸고, 302는 임시 이동으로 원래 주소가 유지됩니다. 페이지 이전·도메인 변경에는 301을 쓰고, 이벤트 페이지 같은 임시 이동에만 302를 쓰세요. 리다이렉트가 2단계를 넘기면(체인) 검색엔진 크롤링과 페이지 속도가 나빠지므로 최종 주소로 바로 연결하는 것이 좋습니다. 메타 리프레시(meta refresh)는 검색엔진이 리다이렉트로 인식하지 못할 수 있어 301을 쓸 수 없을 때의 차선책입니다. 확인 포인트는 최종 상태 코드 200, 체인 단계 수, http→https·www 유무·슬래시 유무의 일관성입니다.</p>`,
+    pageTitle: '리다이렉트 체인 검사기 - URL 301 302 분석 | MODOO HUB',
+    h1: '리다이렉트 <span>검사기</span>',
+    sub: 'URL 리다이렉트 체인 분석·최종 목적지 확인',
+    backLink: '← 모두의 툴', langBtn: '🌐 EN',
+    corsNote: '⚠ 브라우저 보안 정책(CORS)으로 인해 직접 서버 요청은 불가합니다. 아래 수동 체인 입력 모드를 사용하거나, 실제 서버 응답은 Chrome DevTools → Network 탭에서 확인하세요.',
+    sectionManual: '수동 리다이렉트 체인 입력',
+    btnAnalyze: '체인 분석', btnSample: '샘플', btnClear: '지우기',
+    labelChain: '리다이렉트 체인', labelHops: '총 홉 수',
+    labelFinal: '최종 URL', labelIssues: '이슈 분석',
+    labelRefTable: '리다이렉트 상태 코드 참조',
+    addHop: '+ 홉 추가',
+    urlPlaceholder: 'https://example.com/old-page',
+    noIssues: '이슈 없음 — 리다이렉트 체인이 올바릅니다.',
+    issueLoop: '리다이렉트 루프 감지! 동일 URL이 체인에 2회 이상 등장합니다.',
+    issueTooMany: '리다이렉트가 5개를 초과합니다. 검색엔진은 5~10개 이상의 리다이렉트를 중단할 수 있습니다.',
+    issueMixedProto: 'HTTP → HTTPS → HTTP 혼합 프로토콜 전환이 감지됩니다.',
+    issueWww: 'www/non-www 불일치가 감지됩니다.',
+    issueTemp: '302/307 임시 리다이렉트가 포함되어 있습니다. 영구 이동이라면 301을 사용하세요.',
+    refHead: ['코드','유형','설명'],
+    refRows: [
+      {code:'301', type:'영구', cls:'status-301', desc:'영구 리다이렉트. PageRank가 새 URL로 전달됩니다. HTTPS 전환, URL 구조 변경에 사용.'},
+      {code:'302', type:'임시', cls:'status-302', desc:'임시 리다이렉트. PageRank 전달이 보장되지 않음. A/B 테스트, 임시 점검 페이지에 사용.'},
+      {code:'307', type:'임시', cls:'status-307', desc:'302와 유사하나 HTTP 메서드(POST 등)가 변경되지 않음. 보안상 302보다 권장.'},
+      {code:'308', type:'영구', cls:'status-308', desc:'301과 유사하나 HTTP 메서드가 변경되지 않음. 301의 현대적 대안.'},
+      {code:'200', type:'최종', cls:'status-200', desc:'리다이렉트 체인의 최종 목적지. 콘텐츠가 정상 반환됩니다.'},
+    ],
+    seoHtml: `<p style="font-size:13px;margin-bottom:16px;"><a href="guides/redirect-checker-301-302-307-308-explained.html" style="color:var(--accent);">📖 301 vs 302 vs 307 vs 308, 리다이렉트 코드 헷갈리지 않는 법 가이드 보기</a></p><h2>리다이렉트란?</h2><p>리다이렉트는 서버가 특정 URL을 요청한 사용자와 봇을 다른 URL로 자동 전환하는 HTTP 메커니즘입니다. 3xx 상태 코드로 구현되며, <strong>URL 구조 변경, HTTP→HTTPS 전환, www/non-www 통일, 도메인 이전</strong> 등 다양한 목적으로 사용됩니다. 잘못된 리다이렉트 설정은 PageRank 손실, 검색엔진 색인 오류, 사용자 경험 저하를 초래합니다. 리다이렉트 체인 분석을 통해 이런 이슈를 사전에 예방하세요.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>Q. 리다이렉트란 무엇인가요?</summary><p>A. 리다이렉트는 서버가 특정 URL로 접근한 클라이언트(브라우저, 검색봇)를 다른 URL로 자동 안내하는 HTTP 응답입니다. 3xx 상태 코드 중 어느 것을 사용하느냐에 따라 영구/임시 여부, HTTP 메서드 유지 여부가 결정됩니다. 올바른 리다이렉트 설정은 SEO와 사용자 경험 모두에 직결됩니다.</p></details>
+<details class="faq-item"><summary>Q. 301과 302 리다이렉트의 차이는?</summary><p>A. 301은 "영구 이동"으로 구글이 PageRank(링크 권위도)를 거의 100% 새 URL로 전달합니다. 302는 "임시 이동"으로 원본 URL에 PageRank가 남아있고 새 URL로 권위도가 완전히 전달되지 않습니다. 콘텐츠가 영구 이전했다면 반드시 301을 사용하세요. A/B 테스트나 임시 공사 중 페이지에는 302를 사용합니다.</p></details>
+<details class="faq-item"><summary>Q. 307과 308은 302, 301과 무엇이 다른가요?</summary><p>A. 307은 302와 마찬가지로 임시 리다이렉트이지만, 원본 HTTP 요청 메서드(GET, POST 등)를 변경하지 않습니다. 308은 301의 현대적 대안으로 영구 리다이렉트이면서 메서드를 보존합니다. API 엔드포인트처럼 POST 요청을 처리하는 URL을 리다이렉트할 때 307/308이 중요합니다.</p></details>
+<details class="faq-item"><summary>Q. 리다이렉트 체인이 SEO에 미치는 영향은?</summary><p>A. 리다이렉트 체인(A→B→C)이 길어질수록 PageRank가 각 홉에서 조금씩 손실됩니다. Googlebot은 크롤 예산을 절약하기 위해 5~10개 이상의 리다이렉트 체인을 중단할 수 있습니다. 이상적인 체인 길이는 최대 3단계이며, 가능하면 A→C로 직접 리다이렉트하는 것이 좋습니다.</p></details>
+<details class="faq-item"><summary>Q. 리다이렉트를 통해 PageRank가 전달되나요?</summary><p>A. 301 리다이렉트를 통해 PageRank가 거의 완전히 전달됩니다(과거에는 약간 손실된다고 알려졌으나 Google은 현재 301과 302 모두 PageRank를 전달한다고 공식 발표했습니다). 다만 리다이렉트 체인이 길수록 각 단계에서 작은 손실이 누적됩니다. 백링크를 보유한 구 URL에서 신 URL로 301 리다이렉트는 링크 자산 보존에 필수입니다.</p></details>
+<details class="faq-item"><summary>Q. 리다이렉트 루프란 무엇인가요?</summary><p>A. 리다이렉트 루프는 A→B→A 또는 A→B→C→A처럼 리다이렉트가 순환하는 상황입니다. 브라우저와 검색봇이 무한 루프에 빠져 페이지를 렌더링하지 못합니다. .htaccess나 nginx 설정 오류, CMS 설정 충돌로 주로 발생합니다. 체인에서 동일 URL이 2회 이상 등장하면 루프가 의심됩니다.</p></details>
+<details class="faq-item"><summary>Q. HTTPS 마이그레이션 시 리다이렉트 설정은?</summary><p>A. HTTP → HTTPS 전환 시 반드시 301 영구 리다이렉트를 사용해야 합니다. www와 non-www 중 하나를 정규 버전으로 선택하고 나머지는 정규 버전으로 301 리다이렉트합니다. 이상적 체인: http://www → https://www (301), 또는 http://example → https://example (301). HSTS 헤더도 함께 설정하면 보안성을 높일 수 있습니다.</p></details>
+<details class="faq-item"><summary>Q. 최대 리다이렉트 수는 몇 개가 적당한가요?</summary><p>A. SEO 모범 사례는 최대 2~3단계 리다이렉트입니다. 5단계 이상은 Google이 크롤을 중단할 수 있으며, Chrome은 기본적으로 20번의 리다이렉트 후 ERR_TOO_MANY_REDIRECTS 오류를 표시합니다. 구 URL에서 현 URL로 직접 리다이렉트하는 것이 항상 최선입니다.</p></details>`,
+  },
+  en: {seoHtml2:`<h3 class="seo-sub">Redirect Types and What to Check</h3><p>301 is a permanent move: search engines adopt the new address as the canonical one. 302 is temporary: the original address stays. Use 301 for page moves and domain changes, and 302 only for temporary moves such as event pages. If a redirect exceeds two hops (a chain), crawling and page speed suffer, so link straight to the final address. A meta refresh may not be recognised as a redirect by search engines, so it is only a fallback when 301 is unavailable. Check the final status code 200, the number of chain hops, and consistency of http→https, www, and trailing slashes.</p>`,
+    pageTitle: 'Redirect Checker - URL Redirect Chain Analyzer | MODOO HUB',
+    h1: 'Redirect <span>Checker</span>',
+    sub: 'Analyze URL redirect chains · Identify 301/302/307/308 hops · Find SEO issues',
+    backLink: '← All Tools', langBtn:'🌐 한국어',
+    corsNote: '⚠ Browser CORS policy prevents direct server requests. Use the manual chain builder below, or check real server redirects in Chrome DevTools → Network tab.',
+    sectionManual: 'Manual Redirect Chain Builder',
+    btnAnalyze: 'Analyze Chain', btnSample: 'Sample', btnClear: 'Clear',
+    labelChain: 'Redirect Chain', labelHops: 'Total Hops',
+    labelFinal: 'Final URL', labelIssues: 'Issues',
+    labelRefTable: 'Redirect Status Code Reference',
+    addHop: '+ Add Hop',
+    urlPlaceholder: 'https://example.com/old-page',
+    noIssues: 'No issues found — redirect chain looks healthy.',
+    issueLoop: 'Redirect loop detected! The same URL appears more than once in the chain.',
+    issueTooMany: 'More than 5 redirects. Search engines may stop following chains longer than 5–10 hops.',
+    issueMixedProto: 'Mixed protocol detected: HTTP → HTTPS → HTTP back and forth.',
+    issueWww: 'www/non-www mismatch detected in the chain.',
+    issueTemp: '302/307 temporary redirect detected. Use 301 if this is a permanent move.',
+    refHead: ['Code','Type','Description'],
+    refRows: [
+      {code:'301', type:'Permanent', cls:'status-301', desc:'Permanent redirect. PageRank passes to new URL. Use for HTTPS migration, URL restructuring.'},
+      {code:'302', type:'Temporary', cls:'status-302', desc:'Temporary redirect. PageRank retention not guaranteed. Use for A/B tests, maintenance pages.'},
+      {code:'307', type:'Temporary', cls:'status-307', desc:'Like 302 but preserves HTTP method (POST etc.). Preferred over 302 for security.'},
+      {code:'308', type:'Permanent', cls:'status-308', desc:'Like 301 but preserves HTTP method. Modern alternative to 301 for non-GET requests.'},
+      {code:'200', type:'Final', cls:'status-200', desc:'End of the redirect chain. Content is returned normally.'},
+    ],
+    seoHtml: `<p style="font-size:13px;margin-bottom:16px;"><a href="guides/redirect-checker-301-302-307-308-explained-en.html" style="color:var(--accent);">📖 Read the guide: 301 vs 302 vs 307 vs 308, Explained →</a></p><h2>What are URL Redirects?</h2><p>URL redirects are HTTP responses (3xx status codes) that instruct browsers and search bots to fetch a different URL than the one requested. Common uses include <strong>HTTP-to-HTTPS migration, www canonicalization, URL restructuring, and domain moves</strong>. Misconfigured redirects cause PageRank loss, crawl budget waste, and indexing errors. Analyzing your redirect chain helps prevent these issues before they impact rankings.</p>
+<h2 class="seo-sub">Frequently Asked Questions</h2>
+<details class="faq-item"><summary>Q. What is a URL redirect?</summary><p>A. A redirect is an HTTP response (3xx status code) that tells the requesting client — browser or search bot — to fetch a different URL. The response includes a Location header with the destination URL. Which status code you use determines whether the redirect is permanent or temporary and whether the original HTTP method is preserved.</p></details>
+<details class="faq-item"><summary>Q. What is the difference between 301 and 302?</summary><p>A. 301 (Moved Permanently) signals that the resource has moved forever — Google passes nearly 100% of PageRank to the new URL. 302 (Found / Moved Temporarily) suggests the move is temporary, so PageRank stays associated with the original URL. Always use 301 for permanent content moves; use 302 for A/B tests or temporary maintenance pages.</p></details>
+<details class="faq-item"><summary>Q. What is the difference between 307 and 308 vs 302 and 301?</summary><p>A. 307 (Temporary Redirect) is like 302 but guarantees the original HTTP method (e.g., POST) is not changed to GET. 308 (Permanent Redirect) is like 301 but also preserves the HTTP method. 307 and 308 matter when redirecting API endpoints or form POST requests where changing the method would break functionality.</p></details>
+<details class="faq-item"><summary>Q. How do redirect chains affect SEO?</summary><p>A. Each hop in a redirect chain (A→B→C) introduces a small PageRank dilution. Googlebot may also stop following chains longer than 5–10 hops to conserve crawl budget, leaving downstream URLs unindexed. Ideal chains are 1–2 hops; whenever possible, update old redirects to point directly to the final destination URL.</p></details>
+<details class="faq-item"><summary>Q. Does PageRank pass through redirects?</summary><p>A. Yes. Google officially confirmed that both 301 and 302 redirects pass PageRank. However, each additional hop in a chain introduces a small compounding loss. Redirects from link-bearing old URLs to new URLs are essential for preserving link equity after site migrations.</p></details>
+<details class="faq-item"><summary>Q. What is a redirect loop?</summary><p>A. A redirect loop occurs when URL A redirects to B, and B redirects back to A (or through a longer cycle). Both browsers and bots get stuck in an infinite loop and cannot render the page. Chrome shows ERR_TOO_MANY_REDIRECTS after ~20 hops. Loops usually stem from misconfigured .htaccess rules, nginx configs, or CMS settings.</p></details>
+<details class="faq-item"><summary>Q. How should I set up redirects during HTTPS migration?</summary><p>A. Redirect all HTTP URLs to their HTTPS equivalents using 301. Choose one canonical version (www or non-www) and redirect the other with 301. Ideal chain: http://example.com → https://example.com (301). Add HSTS headers on the HTTPS response to prevent future HTTP access. Avoid chains like http:// → http://www → https://www — flatten to a single hop.</p></details>
+<details class="faq-item"><summary>Q. What is the maximum recommended redirect chain length?</summary><p>A. SEO best practice is a maximum of 2–3 hops. Google may stop crawling chains longer than 5–10 redirects. Chrome displays ERR_TOO_MANY_REDIRECTS after 20 hops. The safest approach is to update old redirect rules to point directly to the current final URL, eliminating intermediate hops entirely.</p></details>`,
+  },
+};
+
+const LANGS = ['ko','en'];
+let _lang = 'ko';
+
+function detectLang(){
+  const u = new URLSearchParams(location.search).get('lang');
+  if(u && _i18n[u]) return u;
+  const s = localStorage.getItem('modoo_lang');
+  if(s && _i18n[s]) return s;
+  const n = navigator.language?.slice(0,2);
+  return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';
+}
+
+function cycleLang(){
+  const idx = LANGS.indexOf(_lang);
+  _lang = LANGS[(idx+1) % LANGS.length];
+  localStorage.setItem('modoo_lang', _lang);
+  const url = new URL(location.href);
+  url.searchParams.set('lang', _lang);
+  history.replaceState({}, '', url);
+  applyLang();
+}
+
+function applyLang(){
+  const t = _i18n[_lang];
+  document.documentElement.lang = _lang;
+  document.title = t.pageTitle;
+  document.getElementById('h1El').innerHTML = t.h1;
+  document.getElementById('subEl').textContent = t.sub;
+  document.getElementById('backLink').textContent = t.backLink;
+  document.getElementById('langBtn').textContent = t.langBtn;
+  document.getElementById('corsNote').textContent = t.corsNote;
+  document.getElementById('sectionManual').textContent = t.sectionManual;
+  document.getElementById('btnAnalyze').textContent = t.btnAnalyze;
+  document.getElementById('btnSample').textContent = t.btnSample;
+  document.getElementById('btnClear').textContent = t.btnClear;
+  document.getElementById('labelChain').textContent = t.labelChain;
+  document.getElementById('labelHops').textContent = t.labelHops;
+  document.getElementById('labelFinal').textContent = t.labelFinal;
+  document.getElementById('labelIssues').textContent = t.labelIssues;
+  document.getElementById('labelRefTable').textContent = t.labelRefTable;
+  document.getElementById('seoDiv').innerHTML = t.seoHtml;
+  document.getElementById('seoDiv2').innerHTML = t.seoHtml2;
+  renderRefTable(t);
+  document.querySelectorAll('.add-hop-text').forEach(el => el.textContent = t.addHop);
+  document.querySelectorAll('.hop-url-input').forEach(el => el.placeholder = t.urlPlaceholder);
+  if(document.getElementById('chainVisual').style.display==='block')analyzeChain();
+}
+
+function addHop(url='', status='301'){
+  const t = _i18n[_lang];
+  const container = document.getElementById('hopsContainer');
+  const addBtn = container.querySelector('.add-hop-btn');
+  const row = document.createElement('div');
+  row.className = 'hop-row';
+  row.dataset.id = ++hopCount;
+  row.innerHTML = `
+    <input type="text" class="hop-url-input" value="${url}" placeholder="${t.urlPlaceholder}">
+    <select class="hop-status">
+      <option value="301"${status==='301'?' selected':''}>301</option>
+      <option value="302"${status==='302'?' selected':''}>302</option>
+      <option value="307"${status==='307'?' selected':''}>307</option>
+      <option value="308"${status==='308'?' selected':''}>308</option>
+      <option value="200"${status==='200'?' selected':''}>200</option>
+    </select>
+    <button class="hop-remove" onclick="removeHop(this)" title="Remove">×</button>
+  `;
+  container.insertBefore(row, addBtn);
+}
+
+function removeHop(btn){
+  btn.closest('.hop-row').remove();
+}
+
+function loadSample(){
+  clearChain();
+  addHop('http://example.com/', '301');
+  addHop('https://example.com/', '301');
+  addHop('https://www.example.com/', '200');
+}
+
+function clearChain(){
+  const container = document.getElementById('hopsContainer');
+  container.querySelectorAll('.hop-row').forEach(r => r.remove());
+  document.getElementById('chainVisual').style.display = 'none';
+  hopCount = 0;
+}
+
+function analyzeChain(){
+  const rows = document.querySelectorAll('.hop-row');
+  if(rows.length === 0) return;
+  const hops = Array.from(rows).map(r => ({
+    url: r.querySelector('.hop-url-input').value.trim(),
+    status: r.querySelector('.hop-status').value,
+  })).filter(h => h.url.length > 0);
+  if(hops.length === 0) return;
+
+  const t = _i18n[_lang];
+
+  // Build chain visual
+  let chainHtml = '';
+  hops.forEach((hop, i) => {
+    const statusCls = `status-${hop.status}`;
+    const statusBg = `status-${hop.status}-bg`;
+    chainHtml += `<div class="redirect-hop"><span class="${statusCls} status-label ${statusBg}">${hop.status}</span><br>${escH(hop.url)}</div>`;
+    if(i < hops.length - 1) chainHtml += `<span class="redirect-arrow">→</span>`;
+  });
+  document.getElementById('chainEl').innerHTML = chainHtml;
+
+  // Final URL & hops count
+  const finalHop = hops[hops.length - 1];
+  document.getElementById('hopsCount').textContent = (hops.length - 1) + ' hops';
+  document.getElementById('finalUrl').textContent = finalHop.url;
+
+  // Issues
+  const issues = [];
+  // Loop detection
+  const urls = hops.map(h => h.url);
+  const seen = new Set();
+  let hasLoop = false;
+  urls.forEach(u => { if(seen.has(u)) hasLoop = true; seen.add(u); });
+  if(hasLoop) issues.push({icon:'🔴', text: t.issueLoop});
+  // Too many redirects
+  if(hops.length - 1 > 5) issues.push({icon:'🟡', text: t.issueTooMany});
+  // Mixed protocols
+  const protos = hops.map(h => h.url.startsWith('https') ? 'https' : 'http');
+  let mixedProto = false;
+  for(let i = 1; i < protos.length - 1; i++){
+    if(protos[i] !== protos[i-1] && protos[i] !== protos[i+1]) { mixedProto = true; break; }
+  }
+  if(mixedProto) issues.push({icon:'🟡', text: t.issueMixedProto});
+  // www mismatch
+  const hasWww = hops.some(h => h.url.includes('://www.'));
+  const hasNonWww = hops.some(h => !h.url.includes('://www.') && (h.url.startsWith('http://') || h.url.startsWith('https://')));
+  if(hasWww && hasNonWww) issues.push({icon:'🟡', text: t.issueWww});
+  // Temp redirects
+  if(hops.some(h => h.status === '302' || h.status === '307') && hops.length > 1)
+    issues.push({icon:'🔵', text: t.issueTemp});
+
+  const issuesList = document.getElementById('issuesList');
+  if(issues.length === 0){
+    issuesList.innerHTML = `<div class="issue-item"><span class="issue-icon">✅</span><span class="issue-text issue-ok">${t.noIssues}</span></div>`;
+  } else {
+    issuesList.innerHTML = issues.map(i => `<div class="issue-item"><span class="issue-icon">${i.icon}</span><span class="issue-text">${i.text}</span></div>`).join('');
+  }
+
+  document.getElementById('chainVisual').style.display = 'block';
+}
+
+function renderRefTable(t){
+  const rows = t.refRows.map(r => `
+    <div class="ref-row">
+      <span class="ref-code ${r.cls}">${r.code}</span>
+      <span class="ref-perm ${r.cls}">${r.type}</span>
+      <span class="ref-desc">${r.desc}</span>
+    </div>
+  `).join('');
+  document.getElementById('refTableEl').innerHTML = `
+    <div class="ref-head">
+      <span>${t.refHead[0]}</span>
+      <span>${t.refHead[1]}</span>
+      <span>${t.refHead[2]}</span>
+    </div>
+    ${rows}
+  `;
+}
+
+// Initialize
+_lang = detectLang();
+// Build initial hops container with add button
+document.getElementById('hopsContainer').innerHTML = `<button class="add-hop-btn" onclick="addHop()"><span class="add-hop-text">+ 홉 추가</span></button>`;
+addHop('', '301');
+addHop('', '200');
+applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

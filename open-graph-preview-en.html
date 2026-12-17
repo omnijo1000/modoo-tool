@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Graph Preview | MODOO HUB</title>
+<meta name="description" content="Parse Open Graph tags from HTML source or direct input and preview how they look when shared on Facebook, Twitter and LinkedIn. Free online OG tag preview tool.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/open-graph-preview-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/open-graph-preview.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/open-graph-preview-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/open-graph-preview.html">
+<meta property="og:title" content="Open Graph Preview | MODOO HUB">
+<meta property="og:description" content="Parse Open Graph tags from HTML source or direct input and preview how they look when shared on Facebook, Twitter and LinkedIn. Free online OG tag preview tool.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/open-graph-preview-en.html">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Open Graph Preview | MODOO HUB">
+<meta name="twitter:description" content="Parse Open Graph tags from HTML source or direct input and preview how they look when shared on Facebook, Twitter and LinkedIn. Free online OG tag preview tool.">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+.input-panel{display:none;margin-bottom:16px;}
+.input-panel.active{display:block;}
+textarea{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:10px;padding:12px;color:var(--text);font-size:12px;font-family:var(--mono);min-height:180px;outline:none;resize:vertical;line-height:1.6;}
+textarea:focus{border-color:var(--cyan);}
+.manual-input{background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:8px;padding:7px 10px;color:var(--text);font-size:12px;width:100%;font-family:var(--mono);outline:none;}
+.manual-input:focus{border-color:var(--cyan);}
+.og-table{background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;overflow:hidden;margin-bottom:20px;}
+.og-row{display:grid;grid-template-columns:160px 1fr;border-bottom:1px solid var(--glass-border);font-size:12px;}
+.og-row:last-child{border-bottom:none;}
+.og-key{padding:8px 12px;background:rgba(255,255,255,0.03);color:var(--text-dim);font-family:var(--sans);}
+.og-val{padding:8px 12px;color:var(--text-muted);font-family:var(--mono);word-break:break-all;}
+.og-val.miss{color:var(--danger);}
+.og-val.ok{color:var(--good);}
+.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;}
+@media(max-width:680px){.preview-grid{grid-template-columns:1fr;}}
+.pcard{background:var(--glass);border:1px solid var(--glass-border);border-radius:12px;overflow:hidden;}
+.card-head{padding:8px 14px;background:rgba(255,255,255,0.03);font-size:12px;color:var(--text-dim);font-family:var(--sans);border-bottom:1px solid var(--glass-border);}
+.card-body{padding:12px;}
+/* social preview mockups intentionally keep real platform colors (light card look) */
+.fb-wrap{background:#f0f2f5;border-radius:6px;overflow:hidden;border:1px solid #dde0e6;}
+.og-img-box{width:100%;height:120px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;}
+.og-img-box img{width:100%;height:100%;object-fit:cover;}
+.fb-body{padding:8px 10px;background:#f0f2f5;}
+.fb-domain{font-size:12px;color:#65676b;text-transform:uppercase;font-family:Arial,sans-serif;margin-bottom:2px;}
+.fb-title{font-size:13px;font-weight:700;color:#1c1e21;font-family:Arial,sans-serif;line-height:1.3;margin-bottom:3px;}
+.fb-desc{font-size:12px;color:#65676b;font-family:Arial,sans-serif;line-height:1.4;}
+.tw-wrap{border-radius:10px;overflow:hidden;border:1px solid #cfd9de;background:#fff;}
+.tw-body{padding:8px 10px;}
+.tw-title{font-size:13px;font-weight:700;color:#0f1419;font-family:-apple-system,sans-serif;line-height:1.3;margin-bottom:3px;}
+.tw-desc{font-size:12px;color:#536471;font-family:-apple-system,sans-serif;line-height:1.4;margin-bottom:3px;}
+.tw-domain{font-size:12px;color:#536471;font-family:-apple-system,sans-serif;}
+.li-wrap{background:#fff;border-radius:4px;overflow:hidden;border:1px solid #e0e0e0;}
+.li-body{padding:8px 10px;}
+.li-title{font-size:13px;font-weight:600;color:#000;font-family:-apple-system,sans-serif;line-height:1.3;margin-bottom:3px;}
+.li-desc{font-size:12px;color:#666;font-family:-apple-system,sans-serif;}
+.li-domain{font-size:12px;color:#666;font-family:-apple-system,sans-serif;margin-top:4px;text-transform:uppercase;}
+.score-bar{background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;padding:14px 16px;margin-bottom:20px;}
+.score-title{font-size:12px;color:var(--text-dim);font-family:var(--sans);margin-bottom:10px;}
+.score-item{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;}
+.score-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Open Graph Preview","url":"https://modoohub.com/open-graph-preview-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Parse Open Graph tags from HTML source or direct input and preview how they look when shared on Facebook, Twitter and LinkedIn. Free online OG tag preview tool."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What are Open Graph tags?","acceptedAnswer":{"@type":"Answer","text":"A protocol developed by Facebook that uses og:-prefixed meta tags to specify the title, description, and image shown when a page is shared on social media."}},{"@type":"Question","name":"What's the recommended og:image size?","acceptedAnswer":{"@type":"Answer","text":"1200×630px (a 1.91:1 ratio) is recommended. Facebook requires at least 600×315px to display an image at all — anything smaller may render as text-only with no image."}},{"@type":"Question","name":"Does the Twitter preview use twitter: tags or og: tags?","acceptedAnswer":{"@type":"Answer","text":"If twitter:title/twitter:description/twitter:image are present, they're used first; otherwise it falls back to og:title/og:description/og:image. This mirrors the actual card-rendering priority Twitter (X) uses."}},{"@type":"Question","name":"Do ampersands or apostrophes in the title/description show up broken?","acceptedAnswer":{"@type":"Answer","text":"No. Content values in HTML source are often HTML-entity-encoded (&amp;, &#39;, etc.), but they're decoded first at extraction time and only escaped once for safe display, so \"Coffee & Tea\" or \"Today's News\" show up as the real characters in the preview, not as literal entity codes."}},{"@type":"Question","name":"My OG updates aren't showing on social media","acceptedAnswer":{"@type":"Answer","text":"Platforms like Facebook and LinkedIn cache the OG tags they crawl and reuse that cache. You need each platform's own cache-busting tool — Facebook Sharing Debugger, LinkedIn Post Inspector, etc. — to force a re-crawl before the updated tags show up."}},{"@type":"Question","name":"What values can og:type have?","acceptedAnswer":{"@type":"Answer","text":"website, article, book, profile, music, video, etc. The default is website; setting article on a blog post also lets you expose extra metadata like publish date and author."}},{"@type":"Question","name":"Can I use multiple og:image tags?","acceptedAnswer":{"@type":"Answer","text":"Declaring several is valid, but most social platforms only use the first og:image that appears in the document. This tool does the same — only the first og:image found is used in the preview."}},{"@type":"Question","name":"What is og:locale?","acceptedAnswer":{"@type":"Answer","text":"Specifies the content language and region (e.g., en_US, ko_KR, zh_CN). Facebook also lets you declare alternate-language versions via og:locale:alternate."}}]}</script>
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='open-graph-preview.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools" aria-current="page">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="SEO · Instrument">SEO · Instrument</div>
+  <h1>Open Graph <span id="h1Accent">Preview</span></h1>
+  <p class="subtitle" id="subEl">Parse OG tags from HTML source and preview social media sharing appearance</p>
+  <div class="rbtn-row" style="width:fit-content;margin-bottom:16px;" role="group" aria-label="Options">
+    <div class="rbtn on" id="tabHtml" onclick="setInputTab('html')" tabindex="0" role="button" aria-pressed="true">HTML source</div>
+    <div class="rbtn" id="tabManual" onclick="setInputTab('manual')" tabindex="0" role="button" aria-pressed="false">Enter manually</div>
+  </div>
+  <div class="input-panel active" id="panelHtml">
+    <label class="vh" for="htmlIn" data-vh="in" id="vhInputLabel">Input</label><textarea id="htmlIn" placeholder="Paste &lt;html&gt;...&lt;/html&gt; or head section HTML..."></textarea>
+  </div>
+  <div class="input-panel" id="panelManual">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div><div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">og:title</div><label class="vh" for="mTitle">og:title</label><input class="manual-input" id="mTitle" oninput="updateManual()"></div>
+      <div><div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">og:url</div><label class="vh" for="mUrl">og:url</label><input class="manual-input" id="mUrl" oninput="updateManual()"></div>
+      <div style="grid-column:1/-1"><div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">og:description</div><label class="vh" for="mDesc">og:description</label><input class="manual-input" id="mDesc" oninput="updateManual()"></div>
+      <div style="grid-column:1/-1"><div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">og:image</div><label class="vh" for="mImg">og:image</label><input class="manual-input" id="mImg" oninput="updateManual()"></div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn primary" onclick="analyze()" id="btnAnalyze">Analyze</button>
+    <button class="btn" onclick="loadSample()" id="btnSample">Sample</button>
+  </div>
+  <div id="scoreDiv" style="display:none"></div>
+  <div id="tableDiv" style="display:none"></div>
+  <div id="previewDiv" style="display:none"></div>
+  <div class="seo" id="seoDiv"><p style="font-size:13px;margin-bottom:16px;"><a href="guides/open-graph-preview-tool-accuracy-limits-en.html" style="color:var(--cyan);">📖 Why OG Preview Tools Can Look Different From Real Facebook and KakaoTalk Cards →</a></p><h2>Open Graph Preview</h2><p>The pasted HTML is scanned with a regex for every &lt;meta&gt; tag, extracting its property or name attribute plus its content value, and falling back to the &lt;title&gt; tag when og:title is absent. A score is computed from whether six core tags are present — og:title, og:description, og:image, og:url, og:type, og:site_name — and Facebook, Twitter, and LinkedIn preview cards are rendered with each platform's real character limits (e.g. an 88-character title on Facebook, a 300-character description on LinkedIn). Content values inside HTML attributes are frequently HTML-entity-encoded (<code>&amp;amp;</code>, <code>&amp;#39;</code>, etc.); re-escaping an already-encoded value for display causes double-encoding — "Coffee &amp;amp; Tea" instead of the real character — so this tool decodes entities at extraction time and only re-escapes once for safe display. It also mirrors real Twitter card behavior: when twitter:title/twitter:description/twitter:image are present, the Twitter preview card uses those in preference to the og: equivalents.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>What are Open Graph tags?</summary><p>A protocol developed by Facebook that uses og:-prefixed meta tags to specify the title, description, and image shown when a page is shared on social media.</p></details>
+<details class="faq-item"><summary>What's the recommended og:image size?</summary><p>1200×630px (a 1.91:1 ratio) is recommended. Facebook requires at least 600×315px to display an image at all — anything smaller may render as text-only with no image.</p></details>
+<details class="faq-item"><summary>Does the Twitter preview use twitter: tags or og: tags?</summary><p>If twitter:title/twitter:description/twitter:image are present, they're used first; otherwise it falls back to og:title/og:description/og:image. This mirrors the actual card-rendering priority Twitter (X) uses.</p></details>
+<details class="faq-item"><summary>Do ampersands or apostrophes in the title/description show up broken?</summary><p>No. Content values in HTML source are often HTML-entity-encoded (&amp;amp;, &amp;#39;, etc.), but they're decoded first at extraction time and only escaped once for safe display, so "Coffee &amp; Tea" or "Today's News" show up as the real characters in the preview, not as literal entity codes.</p></details>
+<details class="faq-item"><summary>My OG updates aren't showing on social media</summary><p>Platforms like Facebook and LinkedIn cache the OG tags they crawl and reuse that cache. You need each platform's own cache-busting tool — Facebook Sharing Debugger, LinkedIn Post Inspector, etc. — to force a re-crawl before the updated tags show up.</p></details>
+<details class="faq-item"><summary>What values can og:type have?</summary><p>website, article, book, profile, music, video, etc. The default is website; setting article on a blog post also lets you expose extra metadata like publish date and author.</p></details>
+<details class="faq-item"><summary>Can I use multiple og:image tags?</summary><p>Declaring several is valid, but most social platforms only use the first og:image that appears in the document. This tool does the same — only the first og:image found is used in the preview.</p></details>
+<details class="faq-item"><summary>What is og:locale?</summary><p>Specifies the content language and region (e.g., en_US, ko_KR, zh_CN). Facebook also lets you declare alternate-language versions via og:locale:alternate.</p></details></div>
+</main>
+<script>
+const LANGS=['ko','en'];let _lang='ko';let _inputTab='html';
+const _i18n={
+  ko:{vhInputLabel:'입력',htmlPh:'<html>...</html> 또는 head 섹션 HTML을 붙여넣으세요...',h1Accent:'미리보기',sub:'HTML 소스에서 OG 태그를 파싱하여 소셜 미디어 공유 화면을 미리 확인합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',tabHtml:'HTML 소스',tabManual:'직접 입력',btnAnalyze:'분석',btnSample:'샘플',scoreTitle:'OG 태그 검사 결과',lblFacebook:'Facebook 미리보기',lblTwitter:'Twitter 미리보기',lblLinkedIn:'LinkedIn 미리보기',
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/open-graph-preview-tool-accuracy-limits.html" style="color:var(--cyan);">📖 OG 미리보기 도구, 왜 실제 카카오톡·페이스북과 다르게 보일 수 있나 가이드 보기</a></p><h2>오픈그래프 미리보기</h2><p>붙여넣은 HTML에서 정규식으로 모든 &lt;meta&gt; 태그를 찾아 property 또는 name 속성과 content 값을 뽑아낸 뒤, og:title이 없으면 &lt;title&gt; 태그로 대체합니다. og:title·og:description·og:image·og:url·og:type·og:site_name 6개 핵심 태그의 존재 여부로 점수를 매기고, Facebook·Twitter·LinkedIn 카드 미리보기를 각 플랫폼의 실제 글자 수 제한(예: Facebook 제목 88자, LinkedIn 설명 300자)에 맞춰 잘라 렌더링합니다. HTML 속성 안의 content 값은 <code>&amp;amp;</code>, <code>&amp;#39;</code> 같은 HTML 엔티티로 인코딩되어 있는 경우가 많아, 추출한 값을 화면에 그대로 다시 이스케이프하면 "Coffee &amp;amp; Tea"처럼 이중 인코딩되어 실제 문자가 아니라 엔티티 코드 자체가 보이는 문제가 생길 수 있는데, 이 도구는 추출 시점에 엔티티를 먼저 디코딩한 뒤 화면 출력 시 다시 안전하게 이스케이프하는 방식으로 처리합니다. 또한 실제 Twitter 카드는 twitter:title/twitter:description/twitter:image가 있으면 og: 값보다 그것을 우선 사용하므로, Twitter 미리보기 카드도 twitter: 전용 태그가 있으면 그 값을 우선 표시합니다.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>Open Graph 태그는 무엇인가요?</summary><p>Facebook이 개발한 프로토콜로, 소셜 미디어에서 페이지가 공유될 때 표시할 제목, 설명, 이미지를 og: 접두사가 붙은 메타 태그로 지정합니다.</p></details>
+<details class="faq-item"><summary>og:image 크기 권장 사항은?</summary><p>1200×630px(비율 1.91:1)를 권장하며, Facebook은 최소 600×315px 이상이어야 이미지를 표시합니다. 너무 작으면 아예 이미지 없이 텍스트만 표시될 수 있습니다.</p></details>
+<details class="faq-item"><summary>Twitter 미리보기는 twitter: 태그와 og: 태그 중 무엇을 쓰나요?</summary><p>twitter:title/twitter:description/twitter:image가 있으면 그 값을 우선 사용하고, 없으면 og:title/og:description/og:image로 대체합니다. 실제 Twitter(X)의 카드 렌더링 우선순위와 동일하게 동작합니다.</p></details>
+<details class="faq-item"><summary>제목이나 설명에 &amp; 기호나 아포스트로피가 있으면 이상하게 보이나요?</summary><p>아니요. HTML 소스의 content 값은 &amp;amp;, &amp;#39; 같은 HTML 엔티티로 인코딩되어 있는 경우가 많은데, 추출 시점에 먼저 디코딩한 뒤 화면 출력 시 한 번만 안전하게 이스케이프하므로 "Coffee & Tea", "Today's News"처럼 실제 문자 그대로 미리보기에 표시됩니다.</p></details>
+<details class="faq-item"><summary>OG 태그를 업데이트해도 소셜 미디어에서 반영이 안 돼요</summary><p>Facebook, LinkedIn 등 소셜 플랫폼은 크롤링한 OG 태그를 자체 캐시에 저장해두고 재사용합니다. Facebook Sharing Debugger, LinkedIn Post Inspector 같은 각 플랫폼의 캐시 초기화 도구로 강제 재크롤링을 요청해야 최신 태그가 반영됩니다.</p></details>
+<details class="faq-item"><summary>og:type에는 어떤 값이 있나요?</summary><p>website, article, book, profile, music, video 등이 있습니다. 기본값은 website이며, 블로그 글은 article로 지정하면 게시일·작성자 등 추가 메타데이터를 함께 노출할 수 있습니다.</p></details>
+<details class="faq-item"><summary>여러 og:image 태그를 사용할 수 있나요?</summary><p>여러 개 선언하는 것은 유효하지만, 대부분의 소셜 미디어는 문서에 처음 등장하는 og:image 하나만 사용합니다. 이 도구도 첫 번째로 발견된 og:image만 미리보기에 사용합니다.</p></details>
+<details class="faq-item"><summary>og:locale은 무엇인가요?</summary><p>콘텐츠의 언어와 지역을 지정합니다(예: ko_KR, en_US, zh_CN). Facebook은 og:locale:alternate 태그로 다국어 버전을 함께 알릴 수도 있습니다.</p></details>`
+  },
+  en:{vhInputLabel:'Input',htmlPh:'Paste <html>...</html> or head section HTML...',h1Accent:'Preview',sub:'Parse OG tags from HTML source and preview social media sharing appearance',backLink:'← All Tools',langBtn:'🌐 한국어',tabHtml:'HTML Source',tabManual:'Manual Input',btnAnalyze:'Analyze',btnSample:'Sample',scoreTitle:'OG Tag Check Results',lblFacebook:'Facebook Preview',lblTwitter:'Twitter Preview',lblLinkedIn:'LinkedIn Preview',
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/open-graph-preview-tool-accuracy-limits-en.html" style="color:var(--cyan);">📖 Why OG Preview Tools Can Look Different From Real Facebook and KakaoTalk Cards →</a></p><h2>Open Graph Preview</h2><p>The pasted HTML is scanned with a regex for every &lt;meta&gt; tag, extracting its property or name attribute plus its content value, and falling back to the &lt;title&gt; tag when og:title is absent. A score is computed from whether six core tags are present — og:title, og:description, og:image, og:url, og:type, og:site_name — and Facebook, Twitter, and LinkedIn preview cards are rendered with each platform's real character limits (e.g. an 88-character title on Facebook, a 300-character description on LinkedIn). Content values inside HTML attributes are frequently HTML-entity-encoded (<code>&amp;amp;</code>, <code>&amp;#39;</code>, etc.); re-escaping an already-encoded value for display causes double-encoding — "Coffee &amp;amp; Tea" instead of the real character — so this tool decodes entities at extraction time and only re-escapes once for safe display. It also mirrors real Twitter card behavior: when twitter:title/twitter:description/twitter:image are present, the Twitter preview card uses those in preference to the og: equivalents.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>What are Open Graph tags?</summary><p>A protocol developed by Facebook that uses og:-prefixed meta tags to specify the title, description, and image shown when a page is shared on social media.</p></details>
+<details class="faq-item"><summary>What's the recommended og:image size?</summary><p>1200×630px (a 1.91:1 ratio) is recommended. Facebook requires at least 600×315px to display an image at all — anything smaller may render as text-only with no image.</p></details>
+<details class="faq-item"><summary>Does the Twitter preview use twitter: tags or og: tags?</summary><p>If twitter:title/twitter:description/twitter:image are present, they're used first; otherwise it falls back to og:title/og:description/og:image. This mirrors the actual card-rendering priority Twitter (X) uses.</p></details>
+<details class="faq-item"><summary>Do ampersands or apostrophes in the title/description show up broken?</summary><p>No. Content values in HTML source are often HTML-entity-encoded (&amp;amp;, &amp;#39;, etc.), but they're decoded first at extraction time and only escaped once for safe display, so "Coffee & Tea" or "Today's News" show up as the real characters in the preview, not as literal entity codes.</p></details>
+<details class="faq-item"><summary>My OG updates aren't showing on social media</summary><p>Platforms like Facebook and LinkedIn cache the OG tags they crawl and reuse that cache. You need each platform's own cache-busting tool — Facebook Sharing Debugger, LinkedIn Post Inspector, etc. — to force a re-crawl before the updated tags show up.</p></details>
+<details class="faq-item"><summary>What values can og:type have?</summary><p>website, article, book, profile, music, video, etc. The default is website; setting article on a blog post also lets you expose extra metadata like publish date and author.</p></details>
+<details class="faq-item"><summary>Can I use multiple og:image tags?</summary><p>Declaring several is valid, but most social platforms only use the first og:image that appears in the document. This tool does the same — only the first og:image found is used in the preview.</p></details>
+<details class="faq-item"><summary>What is og:locale?</summary><p>Specifies the content language and region (e.g., en_US, ko_KR, zh_CN). Facebook also lets you declare alternate-language versions via og:locale:alternate.</p></details>`
+  },
+};
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
+function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+function applyLang(){
+  const t=_i18n[_lang];document.documentElement.lang=_lang;
+  ['h1Accent','subEl','backLink','langBtn','btnAnalyze','btnSample','vhInputLabel'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id==='subEl'?'sub':id]||el.textContent;});
+  document.getElementById('seoDiv').innerHTML=t.seoHtml;
+  document.getElementById('htmlIn').placeholder=t.htmlPh;
+  if(document.getElementById('scoreDiv').style.display==='block')analyze();
+}
+function setInputTab(tab){_inputTab=tab;['html','manual'].forEach(id=>{document.getElementById('tab'+id.charAt(0).toUpperCase()+id.slice(1)).classList.toggle('on',id===tab);document.getElementById('panel'+id.charAt(0).toUpperCase()+id.slice(1)).classList.toggle('active',id===tab);});}
+function decodeEntities(s){
+  const ta=document.createElement('textarea');
+  ta.innerHTML=s;
+  return ta.value;
+}
+function parseOGFromHtml(html){
+  const og={};
+  const metas=html.matchAll(/<meta\s+([^>]+)>/gi);
+  for(const m of metas){
+    const attr=m[1];
+    const propM=attr.match(/property=["']([^"']+)["']/i)||attr.match(/name=["']([^"']+)["']/i);
+    const contM=attr.match(/content=["']([^"']*?)["']/i);
+    if(propM&&contM)og[propM[1].toLowerCase()]=decodeEntities(contM[1]);
+  }
+  const titleM=html.match(/<title[^>]*>([^<]+)<\/title>/i);
+  if(titleM&&!og['og:title'])og['_title']=decodeEntities(titleM[1]);
+  return og;
+}
+function escH(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function trunc(s,n){return String(s||'').length>n?String(s).slice(0,n-3)+'...':String(s||'');}
+function getDomain(url){try{return new URL(url.startsWith('http')?url:'https://'+url).hostname;}catch{return url||'example.com';}}
+function renderResults(og){
+  const t=_i18n[_lang];
+  const title=og['og:title']||og['_title']||'';
+  const desc=og['og:description']||og['description']||'';
+  const img=og['og:image']||'';
+  const url=og['og:url']||'';
+  const domain=getDomain(url);
+  const checks=[['og:title',og['og:title']],['og:description',og['og:description']||og['description']],['og:image',og['og:image']],['og:url',og['og:url']],['og:type',og['og:type']],['og:site_name',og['og:site_name']]];
+  const score=checks.filter(([,v])=>v).length;
+  let scoreHtml=`<div class="score-bar"><div class="score-title">${t.scoreTitle} (${score}/${checks.length})</div>`;
+  checks.forEach(([k,v])=>{const ok=!!v;scoreHtml+=`<div class="score-item"><div class="score-dot" style="background:${ok?'var(--good)':'var(--danger)'}"></div><span style="font-family:var(--mono);font-size:11px;color:var(--text-dim)">${k}</span><span style="font-size:12px;color:${ok?'var(--text-muted)':'var(--danger)'};">${ok?escH(trunc(v,50)):(_lang==='ko'?'없음':'missing')}</span></div>`;});
+  scoreHtml+='</div>';
+  let tableHtml='<div class="og-table">';
+  Object.entries(og).filter(([k])=>!k.startsWith('_')).forEach(([k,v])=>{tableHtml+=`<div class="og-row"><div class="og-key">${escH(k)}</div><div class="og-val ok">${escH(v)}</div></div>`;});
+  tableHtml+='</div>';
+  const imgBox=img?`<div class="og-img-box"><img src="${escH(img)}" alt="og:image" onerror="this.parentNode.innerHTML='🖼️'"></div>`:`<div class="og-img-box">🖼️</div>`;
+  const twTitle=og['twitter:title']||title;
+  const twDesc=og['twitter:description']||desc;
+  const twImg=og['twitter:image']||img;
+  const twImgBox=twImg?`<div class="og-img-box"><img src="${escH(twImg)}" alt="twitter:image" onerror="this.parentNode.innerHTML='🖼️'"></div>`:`<div class="og-img-box">🖼️</div>`;
+  const previewHtml=`<div class="preview-grid">
+<div class="pcard"><div class="card-head">${t.lblFacebook}</div><div class="card-body"><div class="fb-wrap">${imgBox}<div class="fb-body"><div class="fb-domain">${escH(domain)}</div><div class="fb-title">${escH(trunc(title,88))}</div><div class="fb-desc">${escH(trunc(desc,200))}</div></div></div></div></div>
+<div class="pcard"><div class="card-head">${t.lblTwitter}</div><div class="card-body"><div class="tw-wrap">${twImgBox}<div class="tw-body"><div class="tw-title">${escH(trunc(twTitle,70))}</div><div class="tw-desc">${escH(trunc(twDesc,200))}</div><div class="tw-domain">${escH(domain)}</div></div></div></div></div>
+<div class="pcard"><div class="card-head">${t.lblLinkedIn}</div><div class="card-body"><div class="li-wrap">${imgBox}<div class="li-body"><div class="li-title">${escH(trunc(title,120))}</div><div class="li-desc">${escH(trunc(desc,300))}</div><div class="li-domain">${escH(domain)}</div></div></div></div></div>
+</div>`;
+  document.getElementById('scoreDiv').innerHTML=scoreHtml;document.getElementById('scoreDiv').style.display='block';
+  document.getElementById('tableDiv').innerHTML=tableHtml;document.getElementById('tableDiv').style.display=Object.keys(og).filter(k=>!k.startsWith('_')).length?'block':'none';
+  document.getElementById('previewDiv').innerHTML=previewHtml;document.getElementById('previewDiv').style.display='block';
+}
+function analyze(){
+  let og;
+  if(_inputTab==='html'){const html=document.getElementById('htmlIn').value.trim();if(!html)return;og=parseOGFromHtml(html);}
+  else{og={'og:title':document.getElementById('mTitle').value,'og:description':document.getElementById('mDesc').value,'og:url':document.getElementById('mUrl').value,'og:image':document.getElementById('mImg').value};}
+  renderResults(og);
+}
+function updateManual(){if(_inputTab==='manual'){const og={'og:title':document.getElementById('mTitle').value,'og:description':document.getElementById('mDesc').value,'og:url':document.getElementById('mUrl').value,'og:image':document.getElementById('mImg').value};renderResults(og);}}
+function loadSample(){
+  setInputTab('html');
+  document.getElementById('htmlIn').value=`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Sample Page - MODOO HUB</title>
+  <meta name="description" content="A sample page to demonstrate Open Graph tags.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://modoohub.com/">
+  <meta property="og:title" content="MODOO HUB - Free Online Developer Tools">
+  <meta property="og:description" content="335 free online tools — JSON formatter, JWT decoder, Base64 encoder and more.">
+  <meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MODOO HUB - Free Online Developer Tools">
+<meta name="twitter:description" content="335 free online tools — JSON formatter, JWT decoder, Base64 encoder and more.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+  <meta property="og:site_name" content="MODOO HUB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MODOO HUB - Free Tools">
+</head>
+</html>`;
+  analyze();
+}
+_lang=detectLang();applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Summarizer | MODOO HUB</title>
+<meta name="description" content="Automatically summarize long text by key sentences, using keyword-frequency-based extraction. Free online text summarizer.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/text-summarizer-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/text-summarizer.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/text-summarizer-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/text-summarizer.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+.num-in{width:60px; background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:6px; padding:4px 8px; color:var(--text); font-size:12px; font-family:var(--mono); outline:none; text-align:center;}
+.num-in:focus{border-color:var(--cyan);}
+.sel-in{font-size:12px; padding:5px 10px;}
+.out-area{padding:14px;font-size:14px;color:var(--text);line-height:1.9;min-height:120px;}
+.out-area p{margin-bottom:10px;}
+.sentence-highlight{background:rgba(139,124,250,0.08);border-left:2px solid var(--violet);padding-left:8px;border-radius:0 4px 4px 0;}
+.keywords-bar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--glass-border);}
+.kw-tag{padding:3px 8px;background:rgba(255,255,255,0.04);border-radius:5px;font-size:12px;color:var(--text-muted);font-family:var(--sans);}
+.stats{font-size:12px;color:var(--text-dim);font-family:var(--mono);margin-top:4px;}
+.info-note{font-size:12px;color:var(--text-dim);margin-top:8px;}
+.guide-links{display:none;}
+html[lang="ko"] .guide-links{display:block;}
+.guide-links-en{display:none;}
+html[lang="en"] .guide-links-en{display:block;}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Text Summarizer","url":"https://modoohub.com/text-summarizer-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Automatically summarize long text by key sentences, using keyword-frequency-based extraction. Free online text summarizer."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What sentences actually get picked when I summarize Korean text?","acceptedAnswer":{"@type":"Answer","text":"Not selected on any meaningful basis. Since word-frequency counting can't recognize Korean characters at all, every sentence ties at a score of 0, so which ones get chosen just comes down to sort order among ties."}},{"@type":"Question","name":"Is \"accuracy may be lower for non-English\" an accurate description?","acceptedAnswer":{"@type":"Answer","text":"Not quite — \"not recognized at all\" is more accurate than \"lower accuracy.\" The regex used for word extraction relies on \\w, which only counts ASCII letters and digits as word characters, so non-Latin words like Korean are filtered out entirely before frequency counting even happens."}},{"@type":"Question","name":"Why does the keyword tag bar show up empty for Korean input?","acceptedAnswer":{"@type":"Answer","text":"The keyword tags come from the top 8 entries in the frequency map (freqMap), but since Korean words never enter that frequency count in the first place, there's nothing to display — the tag bar ends up empty or nearly so."}},{"@type":"Question","name":"Does switching to position-based mode work better for Korean?","acceptedAnswer":{"@type":"Answer","text":"No. Position-based mode multiplies a sentence's base frequency score by a factor for the first and last sentences — but since the base score for Korean sentences is already 0, multiplying 0 by anything is still 0."}},{"@type":"Question","name":"How does this method actually score sentences for English text?","acceptedAnswer":{"@type":"Answer","text":"It counts each word's frequency across all sentences, normalizes those counts to a 0–1 scale by dividing by the maximum, and scores each sentence as the average normalized score of its words. The requested number of sentences with the highest scores get selected, so for English text this genuinely surfaces sentences packed with frequently-occurring key terms."}},{"@type":"Question","name":"How are sentences split?","acceptedAnswer":{"@type":"Answer","text":"A regex splits the text on periods, exclamation points, and question marks. It doesn't special-case abbreviations like \"Dr.\" or ellipses, so text full of those can get split into unintended sentence fragments."}},{"@type":"Question","name":"What's the difference between extractive and abstractive summarization?","acceptedAnswer":{"@type":"Answer","text":"Extractive picks sentences straight from the original text; abstractive writes new ones. This tool only ever selects existing sentences — it's extractive."}},{"@type":"Question","name":"How is this fundamentally different from AI/GPT summarization?","acceptedAnswer":{"@type":"Answer","text":"An AI model actually reads and understands the content before writing new sentences, while this tool selects a handful of original sentences based purely on a statistical signal — word frequency — without understanding or rewriting anything."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/text-summarizer-en.html">
+<meta property="og:title" content="Text Summarizer | MODOO HUB">
+<meta property="og:description" content="Automatically summarize long text by key sentences, using keyword-frequency-based extraction. Free online text summarizer.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Text Summarizer | MODOO HUB">
+<meta name="twitter:description" content="Automatically summarize long text by key sentences, using keyword-frequency-based extraction. Free online text summarizer.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='text-summarizer.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools" aria-current="page">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Text · Instrument">Text · Instrument</div>
+  <h1>Text <span id="h1Accent">Summarizer</span></h1>
+  <p class="subtitle" id="subEl">Automatically summarize long text by key sentences</p>
+  <div class="opts">
+    <label class="opt-label-inline" id="lblSentences" for="numSent">Summary sentences:</label><input class="num-in" id="numSent" type="number" min="1" max="20" value="3" inputmode="numeric">
+    <label class="opt-label-inline" id="lblMode" for="selMode">Method:</label><select class="sel-in" id="selMode">
+      <option value="freq" id="optFreq">Word frequency</option>
+      <option value="pos" id="optPos">Position-based</option>
+    </select>
+  </div>
+  <div class="editor-box">
+    <div class="editor-label"><span id="lblInput">Input text</span><span class="copy-small" onclick="clearInput()" id="btnClear" tabindex="0" role="button">Clear</span></div>
+    <label class="vh" for="textIn" id="vhInputLabel">Input text</label><textarea id="textIn" placeholder="Enter text to summarize (English recommended)..."></textarea>
+  </div>
+  <div class="toolbar">
+    <button class="btn primary" onclick="summarize()" id="btnSummarize">Summarize</button>
+    <button class="btn" onclick="loadSample()" id="btnSample">Sample</button>
+  </div>
+  <div class="editor-box" id="outPanel" style="display:none;">
+    <div class="editor-label"><span id="lblResult">Summary</span><span class="copy-small" onclick="copyOut()" id="btnCopy" tabindex="0" role="button">Copy</span></div>
+    <div class="out-area" id="outEl"></div>
+    <div class="keywords-bar" id="kwBar"></div>
+  </div>
+  <div class="stats" id="statsEl"></div>
+  <div class="info-note" id="infoNote">※ Extractive summarization — selects key sentences from the original text</div>
+  <div class="seo" id="seoDiv"><h2>Text Summarizer</h2><p>The <code>tokenize()</code> function that counts word frequency strips non-word characters using the regex <code>[^\w\s]</code>, and JavaScript's <code>\w</code> only matches ASCII letters, digits, and underscore — it doesn't include Korean, Chinese, or other non-Latin scripts. Feed it Korean text and no tokens survive at all, so every Korean sentence scores exactly 0, and position-based mode — which just multiplies that same score by a position factor — can't produce a meaningful ranking either. That's also why the keyword tag bar shows up empty for Korean input. English text, by contrast, is scored correctly through this frequency-based method and genuinely surfaces the important sentences.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>What sentences actually get picked when I summarize Korean text?</summary><p>Not selected on any meaningful basis. Since word-frequency counting can't recognize Korean characters at all, every sentence ties at a score of 0, so which ones get chosen just comes down to sort order among ties.</p></details>
+<details class="faq-item"><summary>Is "accuracy may be lower for non-English" an accurate description?</summary><p>Not quite — "not recognized at all" is more accurate than "lower accuracy." The regex used for word extraction relies on <code>\w</code>, which only counts ASCII letters and digits as word characters, so non-Latin words like Korean are filtered out entirely before frequency counting even happens.</p></details>
+<details class="faq-item"><summary>Why does the keyword tag bar show up empty for Korean input?</summary><p>The keyword tags come from the top 8 entries in the frequency map (freqMap), but since Korean words never enter that frequency count in the first place, there's nothing to display — the tag bar ends up empty or nearly so.</p></details>
+<details class="faq-item"><summary>Does switching to position-based mode work better for Korean?</summary><p>No. Position-based mode multiplies a sentence's base frequency score by a factor for the first and last sentences — but since the base score for Korean sentences is already 0, multiplying 0 by anything is still 0.</p></details>
+<details class="faq-item"><summary>How does this method actually score sentences for English text?</summary><p>It counts each word's frequency across all sentences, normalizes those counts to a 0–1 scale by dividing by the maximum, and scores each sentence as the average normalized score of its words. The requested number of sentences with the highest scores get selected, so for English text this genuinely surfaces sentences packed with frequently-occurring key terms.</p></details>
+<details class="faq-item"><summary>How are sentences split?</summary><p>A regex splits the text on periods, exclamation points, and question marks. It doesn't special-case abbreviations like "Dr." or ellipses, so text full of those can get split into unintended sentence fragments.</p></details>
+<details class="faq-item"><summary>What's the difference between extractive and abstractive summarization?</summary><p>Extractive picks sentences straight from the original text; abstractive writes new ones. This tool only ever selects existing sentences — it's extractive.</p></details>
+<details class="faq-item"><summary>How is this fundamentally different from AI/GPT summarization?</summary><p>An AI model actually reads and understands the content before writing new sentences, while this tool selects a handful of original sentences based purely on a statistical signal — word frequency — without understanding or rewriting anything.</p></details></div>
+</main>
+<script>
+const LANGS=['ko','en'];let _lang='ko';
+const STOP=new Set(['a','an','the','and','or','but','in','on','at','to','for','of','with','by','from','is','are','was','were','be','been','being','have','has','had','do','does','did','will','would','could','should','may','might','i','you','he','she','it','we','they','this','that','these','those','not','no','so','as','if','then','than','up','out','into','about']);
+const _i18n={
+  ko:{textPh:'요약할 텍스트를 입력하세요 (영어 권장)...',h1Accent:'요약기',sub:'긴 텍스트를 핵심 문장 위주로 자동 요약합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',lblSentences:'요약 문장 수:',lblMode:'방식:',optFreq:'단어 빈도',optPos:'위치 기반',lblInput:'입력 텍스트',btnClear:'지우기',lblResult:'요약 결과',btnCopy:'복사',btnSummarize:'요약하기',btnSample:'샘플',infoNote:'※ 추출 요약 방식 — 원문 문장 중 핵심 문장을 선택합니다',
+    stats:(orig,summ)=>`원문 ${orig}문장 → 요약 ${summ}문장`,
+    kwLabel:'핵심 키워드:',
+    seoHtml:`<h2>텍스트 요약기</h2><p>단어 빈도를 세는 <code>tokenize()</code> 함수는 정규식 <code>[^\\w\\s]</code>로 단어가 아닌 문자를 걸러내는데, JavaScript의 <code>\\w</code>는 영문자·숫자·밑줄만 의미하고 한글은 포함하지 않습니다. 그 결과 한국어 문장을 넣으면 단어로 인식되는 토큰이 하나도 남지 않아 모든 한국어 문장의 빈도 점수가 0이 되고, 위치 기반 모드도 이 0점에 배율만 곱하는 구조라 마찬가지로 의미 있는 순위를 매기지 못합니다. 핵심 키워드 태그가 한국어 입력에서 비어 보이는 것도 같은 이유입니다. 반대로 영어 텍스트에서는 이 빈도 기반 점수 계산이 정상적으로 동작해 실제로 중요 문장을 골라냅니다.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>한국어 텍스트를 요약하면 실제로 어떤 기준으로 문장이 골라지나요?</summary><p>사실상 의미 있는 기준으로 골라지지 않습니다. 단어 빈도 계산이 한글 문자를 전혀 인식하지 못해 모든 문장의 점수가 0으로 동일해지므로, 어떤 문장이 뽑히는지는 동점 상태에서의 정렬 순서에 좌우될 뿐입니다.</p></details>
+<details class="faq-item"><summary>"한국어는 정확도가 영어보다 낮을 수 있다"는 표현이 정확한가요?</summary><p>정확히는 '낮다'가 아니라 '전혀 인식하지 못한다'에 가깝습니다. 단어 추출에 쓰이는 정규식이 아스키 영문자·숫자만 단어로 인식하는 <code>\\w</code>를 기준으로 하기 때문에, 한글 단어는 빈도 계산 단계에서 아예 걸러져 카운트되지 않습니다.</p></details>
+<details class="faq-item"><summary>핵심 키워드 태그가 한국어 입력에서는 왜 비어 보이나요?</summary><p>키워드 태그는 빈도 계산 결과(freqMap)에서 상위 8개를 뽑아 보여주는데, 한글 단어는 애초에 이 빈도 계산에 들어가지 않으므로 보여줄 항목 자체가 없어 태그가 비거나 매우 적게 나타납니다.</p></details>
+<details class="faq-item"><summary>위치 기반 모드로 바꾸면 한국어에서도 더 잘 동작하나요?</summary><p>아니요. 위치 기반 모드는 문장의 기본 빈도 점수에 첫 문장·마지막 문장 가중치를 곱하는 방식인데, 한국어 문장의 기본 점수가 이미 0이므로 0에 어떤 배율을 곱해도 여전히 0입니다.</p></details>
+<details class="faq-item"><summary>영어 텍스트에서는 이 방식이 실제로 어떻게 점수를 매기나요?</summary><p>전체 문장에서 단어별 등장 횟수를 센 뒤 최댓값으로 나눠 0~1 사이로 정규화하고, 각 문장에 포함된 단어들의 정규화 점수 평균을 그 문장의 점수로 삼습니다. 이 점수가 높은 순서대로 지정한 문장 수만큼 골라내는 방식이라, 영어 텍스트에서는 실제로 자주 등장하는 핵심 단어를 많이 포함한 문장이 선택됩니다.</p></details>
+<details class="faq-item"><summary>문장은 어떤 기준으로 나뉘나요?</summary><p>정규식으로 마침표·느낌표·물음표 뒤를 문장 경계로 나눕니다. "Dr." 같은 약어의 마침표나 말줄임표처럼 예외적인 경우까지 구분하지는 못하므로, 이런 표현이 많은 텍스트는 문장이 의도치 않게 더 잘게 나뉠 수 있습니다.</p></details>
+<details class="faq-item"><summary>추출 요약과 생성 요약의 차이는?</summary><p>추출 요약은 원문 문장을 그대로 선택하고, 생성 요약은 새로운 문장을 만들어냅니다. 이 도구는 원문 문장을 그대로 고르는 추출 방식입니다.</p></details>
+<details class="faq-item"><summary>GPT 같은 AI 요약과는 근본적으로 무엇이 다른가요?</summary><p>AI 요약은 언어 모델이 내용을 이해하고 새로운 문장으로 다시 쓰지만, 이 도구는 단어 등장 횟수라는 통계적 신호만으로 원문 문장 중 몇 개를 그대로 골라낼 뿐 문장 자체를 이해하거나 재작성하지 않습니다.</p></details>`
+  },
+  en:{textPh:'Enter text to summarize (English recommended)...',h1Accent:'Summarizer',sub:'Automatically summarize long text by key sentences',backLink:'← All Tools',langBtn:'🌐 한국어',lblSentences:'Summary sentences:',lblMode:'Method:',optFreq:'Word frequency',optPos:'Position-based',lblInput:'Input text',btnClear:'Clear',lblResult:'Summary',btnCopy:'Copy',btnSummarize:'Summarize',btnSample:'Sample',infoNote:'※ Extractive summarization — selects key sentences from the original text',
+    stats:(orig,summ)=>`${orig} sentences → ${summ}-sentence summary`,
+    kwLabel:'Key keywords:',
+    seoHtml:`<h2>Text Summarizer</h2><p>The <code>tokenize()</code> function that counts word frequency strips non-word characters using the regex <code>[^\\w\\s]</code>, and JavaScript\'s <code>\\w</code> only matches ASCII letters, digits, and underscore — it doesn\'t include Korean, Chinese, or other non-Latin scripts. Feed it Korean text and no tokens survive at all, so every Korean sentence scores exactly 0, and position-based mode — which just multiplies that same score by a position factor — can\'t produce a meaningful ranking either. That\'s also why the keyword tag bar shows up empty for Korean input. English text, by contrast, is scored correctly through this frequency-based method and genuinely surfaces the important sentences.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>What sentences actually get picked when I summarize Korean text?</summary><p>Not selected on any meaningful basis. Since word-frequency counting can\'t recognize Korean characters at all, every sentence ties at a score of 0, so which ones get chosen just comes down to sort order among ties.</p></details>
+<details class="faq-item"><summary>Is "accuracy may be lower for non-English" an accurate description?</summary><p>Not quite — "not recognized at all" is more accurate than "lower accuracy." The regex used for word extraction relies on <code>\\w</code>, which only counts ASCII letters and digits as word characters, so non-Latin words like Korean are filtered out entirely before frequency counting even happens.</p></details>
+<details class="faq-item"><summary>Why does the keyword tag bar show up empty for Korean input?</summary><p>The keyword tags come from the top 8 entries in the frequency map (freqMap), but since Korean words never enter that frequency count in the first place, there\'s nothing to display — the tag bar ends up empty or nearly so.</p></details>
+<details class="faq-item"><summary>Does switching to position-based mode work better for Korean?</summary><p>No. Position-based mode multiplies a sentence\'s base frequency score by a factor for the first and last sentences — but since the base score for Korean sentences is already 0, multiplying 0 by anything is still 0.</p></details>
+<details class="faq-item"><summary>How does this method actually score sentences for English text?</summary><p>It counts each word\'s frequency across all sentences, normalizes those counts to a 0–1 scale by dividing by the maximum, and scores each sentence as the average normalized score of its words. The requested number of sentences with the highest scores get selected, so for English text this genuinely surfaces sentences packed with frequently-occurring key terms.</p></details>
+<details class="faq-item"><summary>How are sentences split?</summary><p>A regex splits the text on periods, exclamation points, and question marks. It doesn\'t special-case abbreviations like "Dr." or ellipses, so text full of those can get split into unintended sentence fragments.</p></details>
+<details class="faq-item"><summary>What's the difference between extractive and abstractive summarization?</summary><p>Extractive picks sentences straight from the original text; abstractive writes new ones. This tool only ever selects existing sentences — it\'s extractive.</p></details>
+<details class="faq-item"><summary>How is this fundamentally different from AI/GPT summarization?</summary><p>An AI model actually reads and understands the content before writing new sentences, while this tool selects a handful of original sentences based purely on a statistical signal — word frequency — without understanding or rewriting anything.</p></details>`
+  },
+};
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
+function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+function applyLang(){
+  const t=_i18n[_lang];document.documentElement.lang=_lang;
+  ['h1Accent','subEl','backLink','langBtn','lblSentences','lblMode','optFreq','optPos','lblInput','btnClear','lblResult','btnCopy','btnSummarize','btnSample','infoNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id==='subEl'?'sub':id]||el.textContent;});
+  document.getElementById('seoDiv').innerHTML=t.seoHtml;
+  document.getElementById('vhInputLabel').textContent=t.lblInput;document.getElementById('textIn').placeholder=t.textPh;
+  if(document.getElementById('outPanel').style.display!=='none'&&document.getElementById('textIn').value.trim()){try{summarize();}catch(e){}}
+}
+function tokenize(text){return text.toLowerCase().replace(/[^\w\s]/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));}
+function summarize(){
+  const t=_i18n[_lang];const raw=document.getElementById('textIn').value.trim();
+  if(!raw){(window.toast||alert)('텍스트를 입력하세요');return;}
+  const sentences=raw.match(/[^.!?]+[.!?]+/g)||[raw];
+  const n=Math.min(parseInt(document.getElementById('numSent').value)||3,sentences.length);
+  const mode=document.getElementById('selMode').value;
+  const freqMap={};
+  for(const s of sentences)for(const w of tokenize(s))freqMap[w]=(freqMap[w]||0)+1;
+  const maxF=Math.max(...Object.values(freqMap),1);
+  for(const k of Object.keys(freqMap))freqMap[k]/=maxF;
+  const scored=sentences.map((s,i)=>{
+    const words=tokenize(s);
+    let score=words.reduce((acc,w)=>acc+(freqMap[w]||0),0)/Math.max(words.length,1);
+    if(mode==='pos'){const posFactor=i===0?1.2:i===sentences.length-1?1.1:1;score*=posFactor;}
+    return{s,i,score};
+  });
+  const topIdx=new Set(scored.sort((a,b)=>b.score-a.score).slice(0,n).map(x=>x.i));
+  const topWords=Object.entries(freqMap).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([w])=>w);
+  const summHtml=sentences.map((s,i)=>topIdx.has(i)?`<p class="sentence-highlight">${s.trim()}</p>`:'').filter(Boolean).join('');
+  document.getElementById('outEl').innerHTML=summHtml;
+  document.getElementById('kwBar').innerHTML=`<span class="opt-label-inline">${t.kwLabel}</span>`+topWords.map(w=>`<span class="kw-tag">${w}</span>`).join('');
+  document.getElementById('statsEl').textContent=t.stats(sentences.length,n);
+  document.getElementById('outPanel').style.display='';
+}
+function copyOut(){navigator.clipboard.writeText(document.getElementById('outEl').textContent.trim());}
+function clearInput(){document.getElementById('textIn').value='';document.getElementById('outPanel').style.display='none';document.getElementById('statsEl').textContent='';}
+function loadSample(){document.getElementById('textIn').value='Artificial intelligence (AI) is transforming many industries. Machine learning, a subset of AI, allows computers to learn from data without being explicitly programmed. Deep learning, which uses neural networks with many layers, has achieved remarkable results in image recognition and natural language processing. These advances have led to practical applications in healthcare, finance, and transportation. Self-driving cars rely on AI to process sensor data and make real-time decisions. In medicine, AI systems can detect diseases from medical images with accuracy rivaling trained specialists. However, AI also raises important ethical questions about privacy, bias, and the future of employment. As AI systems become more capable, researchers are working to ensure they remain safe, transparent, and aligned with human values. The future of AI depends on both continued technical progress and thoughtful governance.';document.getElementById('outPanel').style.display='none';}
+_lang=detectLang();applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<div class="guide-links" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/text-summarizer-korean-limitation-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 Text Summarizer and Korean: Limitations and How to Use It →</a></div>
+<div class="guide-links-en" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;"><a href="guides/text-summarizer-korean-limitation-en.html" style="display:block;color:var(--text-dim);text-decoration:none;padding:6px 0;">📖 Read the guide: Why the Text Summarizer Doesn't Work on Korean →</a></div>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

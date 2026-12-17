@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image DPI Checker | MODOO HUB</title>
+<meta name="description" content="Check an image's DPI (resolution), pixel size and print size, extracting DPI information from JPEG EXIF metadata. Free online image DPI checker.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/image-dpi-checker-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/image-dpi-checker.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/image-dpi-checker-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/image-dpi-checker.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+.drop-zone{border:2px dashed var(--glass-border);border-radius:16px;padding:44px 20px;text-align:center;cursor:pointer;transition:border-color .2s;background:var(--glass);margin-bottom:16px;}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--cyan);}
+.drop-icon{font-size:32px;margin-bottom:8px;}
+.drop-text{font-size:13px;color:var(--text-muted);}
+.drop-hint{font-size:12px;color:var(--text-dim);margin-top:5px;}
+#fileInput{display:none;}
+.result-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:16px;overflow:hidden;margin-top:16px;}
+.preview-area{background:rgba(255,255,255,0.03);padding:16px;display:flex;align-items:center;justify-content:center;min-height:140px;border-bottom:1px solid var(--glass-border);}
+.preview-area img{max-width:100%;max-height:160px;object-fit:contain;border-radius:6px;}
+.info-section{padding:16px;}
+.info-row{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px solid var(--glass-border);}
+.info-row:last-child{border-bottom:none;}
+.info-label{font-size:12px;color:var(--text-dim);font-family:var(--sans);width:140px;flex-shrink:0;}
+.info-value{font-size:13px;font-weight:600;color:var(--text);}
+.info-value.accent{color:var(--cyan);}
+.info-value.green{color:var(--good);}
+.info-value.red{color:var(--danger);}
+.info-badge{font-size:10px;padding:2px 8px;border-radius:12px;font-family:var(--sans);}
+.badge-ok{background:rgba(79,203,154,0.12);color:var(--good);border:1px solid rgba(79,203,154,0.25);}
+.badge-warn{background:rgba(232,193,85,0.12);color:var(--warn);border:1px solid rgba(232,193,85,0.25);}
+.badge-no{background:rgba(242,114,94,0.12);color:var(--danger);border:1px solid rgba(242,114,94,0.25);}
+.dpi-gauge{height:8px;background:rgba(255,255,255,0.06);border-radius:4px;margin-top:8px;overflow:hidden;}
+.dpi-fill{height:100%;border-radius:4px;transition:width .5s;}
+.print-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--glass-border);margin-top:0;}
+.print-cell{background:rgba(255,255,255,0.02);padding:10px 14px;text-align:center;}
+.print-name{font-size:12px;color:var(--text-dim);margin-bottom:4px;}
+.print-size{font-size:12px;font-weight:700;color:var(--text-muted);}
+.assumed-banner{font-size:12px;color:var(--warn);background:rgba(232,193,85,0.08);border:1px solid rgba(232,193,85,0.3);border-radius:8px;padding:8px 10px;margin:8px 0;line-height:1.6;}
+.assumed-mark{font-size:12px;color:var(--warn);font-weight:400;}
+.info-note{font-size:12px;color:var(--text-dim);padding:10px 14px;background:rgba(255,255,255,0.03);border-top:1px solid var(--glass-border);line-height:1.6;}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Image DPI Checker","url":"https://modoohub.com/image-dpi-checker-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Check an image's DPI (resolution), pixel size and print size, extracting DPI information from JPEG EXIF metadata. Free online image DPI checker."}</script>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What is DPI?","acceptedAnswer":{"@type":"Answer","text":"Dots Per Inch — the number of pixels per inch. Higher DPI means better print quality."}},{"@type":"Question","name":"What DPI do I need for printing?","acceptedAnswer":{"@type":"Answer","text":"Documents: 150+ DPI; photos/high-quality: 300+ DPI; art books/professional: 600+ DPI."}},{"@type":"Question","name":"Why does my PNG show 72 DPI?","acceptedAnswer":{"@type":"Answer","text":"This tool reads DPI only from JPEG EXIF. It does not read resolution metadata in other formats (such as a PNG pHYs chunk), so when no DPI can be read it assumes 72 DPI for the calculation and marks the result as assumed. That does not mean the file itself has no resolution metadata."}},{"@type":"Question","name":"How is DPI read from JPEG EXIF?","acceptedAnswer":{"@type":"Answer","text":"It walks the TIFF header inside the APP1 marker (0xFFE1) to IFD0 and parses the XResolution/YResolution (RATIONAL type) values directly. It also checks the ResolutionUnit tag: if it's inches (2), the value is used as-is; if it's centimeters (3), it's multiplied by 2.54 to get true DPI — some cameras and software store resolution in cm, and without this conversion a genuinely 300-DPI image would incorrectly show as 118."}},{"@type":"Question","name":"How is print size calculated?","acceptedAnswer":{"@type":"Answer","text":"Pixels ÷ DPI = inches. Example: 3000px / 300 DPI = 10 inches (≈ 25.4 cm)."}},{"@type":"Question","name":"Does low DPI matter for web images?","acceptedAnswer":{"@type":"Answer","text":"No — DPI only matters for print. Screen display ignores DPI."}},{"@type":"Question","name":"Are files uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No — all processing happens locally in your browser."}},{"@type":"Question","name":"Is a centimeter-based resolution unit in EXIF handled correctly?","acceptedAnswer":{"@type":"Answer","text":"Yes. The ResolutionUnit tag (0x0128) is read, and if it's 3 (centimeters), the XResolution/YResolution values are automatically multiplied by 2.54 to convert to DPI. Most cameras record inches (2), but some devices and software use centimeters — without this conversion, a genuinely print-ready high-resolution image could be misjudged as low-resolution."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/image-dpi-checker-en.html">
+<meta property="og:title" content="Image DPI Checker | MODOO HUB">
+<meta property="og:description" content="Check an image's DPI (resolution), pixel size and print size, extracting DPI information from JPEG EXIF metadata. Free online image DPI checker.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Image DPI Checker | MODOO HUB">
+<meta name="twitter:description" content="Check an image's DPI (resolution), pixel size and print size, extracting DPI information from JPEG EXIF metadata. Free online image DPI checker.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='image-dpi-checker.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools" aria-current="page">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Image · Instrument">Image · Instrument</div>
+  <h1>Image <span id="h1Accent">DPI Checker</span></h1>
+  <p class="subtitle" id="subEl">Read DPI from EXIF metadata and calculate print dimensions</p>
+  <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()" tabindex="0" role="button">
+    <div class="drop-icon">🔍</div>
+    <div class="drop-text" id="dropText">Drop an image file here or click to browse</div>
+    <div class="drop-hint" id="dropHint">JPEG, PNG, TIFF, WebP · DPI read from JPEG EXIF only; otherwise 72 DPI assumed and marked</div>
+  </div>
+  <input type="file" id="fileInput" accept="image/*" aria-labelledby="dropText">
+  <div id="resultArea"></div>
+  <div class="seo" id="seoDiv"><p style="font-size:13px;margin-bottom:16px;"><a href="guides/image-dpi-checker-cm-inch-conversion-bug-en.html" style="color:var(--accent);">📖 Read the guide: Why a Print-Ready 300DPI Photo Shows Up as 118 →</a></p><h2>Image DPI Checker</h2><p>Checks the DPI (Dots Per Inch) resolution of image files. For JPEG, it walks the EXIF/TIFF structure inside the APP1 marker directly, reading the XResolution/YResolution (tags 0x011A/0x011B) RATIONAL values — and if the ResolutionUnit tag (0x0128) says centimeters (3) instead of inches (2), it multiplies by 2.54 to convert to true DPI. When no DPI can be read from JPEG EXIF (including non-JPEG formats such as PNG/WebP), 72 DPI is assumed for the calculation and the result is explicitly marked as assumed. 150+ DPI is recommended for basic printing, 300+ DPI for high-quality output.</p><h2 class="seo-sub">FAQ</h2><details class="faq-item"><summary>What is DPI?</summary><p>Dots Per Inch — the number of pixels per inch. Higher DPI means better print quality.</p></details><details class="faq-item"><summary>What DPI do I need for printing?</summary><p>Documents: 150+ DPI; photos/high-quality: 300+ DPI; art books/professional: 600+ DPI.</p></details><details class="faq-item"><summary>Why does my PNG show 72 DPI?</summary><p>This tool reads DPI only from JPEG EXIF. It does not read resolution metadata in other formats (such as a PNG pHYs chunk), so when no DPI can be read it assumes 72 DPI for the calculation and marks the result as assumed. That does not mean the file itself has no resolution metadata.</p></details><details class="faq-item"><summary>How is DPI read from JPEG EXIF?</summary><p>It walks the TIFF header inside the APP1 marker (0xFFE1) to IFD0 and parses the XResolution/YResolution (RATIONAL type) values directly. It also checks the ResolutionUnit tag: if it's inches (2), the value is used as-is; if it's centimeters (3), it's multiplied by 2.54 to get true DPI — some cameras and software store resolution in cm, and without this conversion a genuinely 300-DPI image would incorrectly show as 118.</p></details><details class="faq-item"><summary>How is print size calculated?</summary><p>Pixels ÷ DPI = inches. Example: 3000px / 300 DPI = 10 inches (≈ 25.4 cm).</p></details><details class="faq-item"><summary>Does low DPI matter for web images?</summary><p>No — DPI only matters for print. Screen display ignores DPI.</p></details><details class="faq-item"><summary>Are files uploaded to a server?</summary><p>No — all processing happens locally in your browser.</p></details><details class="faq-item"><summary>Is a centimeter-based resolution unit in EXIF handled correctly?</summary><p>Yes. The ResolutionUnit tag (0x0128) is read, and if it's 3 (centimeters), the XResolution/YResolution values are automatically multiplied by 2.54 to convert to DPI. Most cameras record inches (2), but some devices and software use centimeters — without this conversion, a genuinely print-ready high-resolution image could be misjudged as low-resolution.</p></details></div>
+</main>
+<script>
+const LANGS=['ko','en'];let _lang='ko';let _lastDpi=null;
+const _i18n={
+  ko:{h1Accent:'DPI 확인기',sub:'EXIF 메타데이터에서 DPI를 읽고 인쇄 크기를 계산합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',dropText:'이미지 파일을 드래그하거나 클릭하세요',dropHint:'JPEG, PNG, TIFF, WebP 지원 · DPI는 JPEG EXIF에서만 추출, 그 외는 72 DPI 가정 표시',
+    lblFile:'파일명',lblSize:'파일 크기',lblFmt:'포맷',lblDim:'픽셀 크기',lblDpi:'DPI (해상도)',lblPrintW:'인쇄 너비',lblPrintH:'인쇄 높이',lblPrintCm:'인쇄 (cm)',lblExifSrc:'DPI 출처',
+    dpiOk:'인쇄 적합 (300+)',dpiWarn:'최소 해상도 (150+)',dpiLow:'낮은 해상도',
+    srcExif:'EXIF 메타데이터에서 읽음',srcDefault:'가정값 72 DPI (메타데이터를 읽지 못함)',
+    dpiAssumed:'가정값 — 측정값 아님',assumedMark:'(72 DPI 가정)',
+    assumedBanner:'⚠️ DPI 메타데이터를 읽지 못해 72 DPI로 가정해 계산했습니다. 위 DPI와 아래 인쇄 크기는 실제 측정값이 아니며, 파일에 해상도 정보(pHYs·EXIF 등)가 있어도 이 도구가 읽지 못한 경우일 수 있습니다.',
+    noteAssumed:'픽셀 크기 자체는 실제 값입니다. 인쇄 품질은 목표 인쇄 크기로 픽셀 수를 나눠 확인하세요(예: 3000px ÷ 10인치 = 300 DPI).',
+    noteExif:'DPI는 JPEG EXIF 메타데이터에서 읽은 값입니다. 인쇄 크기는 픽셀 크기 ÷ DPI로 계산되며, 실제 인쇄 결과는 프린터 설정에 따라 달라질 수 있습니다.',
+    printSizes:'인쇄 크기 참고',
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/image-dpi-checker-cm-inch-conversion-bug.html" style="color:var(--accent);">📖 300DPI가 118로 잘못 표시되는 이유 가이드 보기</a></p><h2>이미지 DPI 확인기</h2><p>이미지 파일의 DPI(Dots Per Inch) 해상도를 확인합니다. JPEG 파일은 APP1 마커 안의 EXIF/TIFF 구조를 직접 파싱해 XResolution·YResolution(태그 0x011A/0x011B) RATIONAL 값을 읽고, ResolutionUnit(태그 0x0128)이 인치(2)가 아닌 센티미터(3)로 기록된 경우 값에 2.54를 곱해 DPI로 환산합니다. JPEG EXIF에서 DPI를 읽지 못하면(PNG·WebP 등 비JPEG 형식 포함) 72 DPI로 가정해 계산하며, 결과 화면에 가정값임을 명시합니다. 일반 문서 인쇄는 150 DPI, 고품질 인쇄는 300 DPI 이상이 권장됩니다.</p><h2 class="seo-sub">자주 묻는 질문</h2><details class="faq-item"><summary>DPI란 무엇인가요?</summary><p>Dots Per Inch의 약자로, 1인치에 들어가는 픽셀 수입니다. 높을수록 인쇄 품질이 좋습니다.</p></details><details class="faq-item"><summary>인쇄 시 몇 DPI가 필요한가요?</summary><p>일반 문서: 150 DPI 이상, 사진/고품질 인쇄: 300 DPI 이상, 아트북/전문 인쇄: 600 DPI 이상을 권장합니다.</p></details><details class="faq-item"><summary>PNG 파일의 DPI가 72로 나오는 이유는?</summary><p>이 도구는 JPEG의 EXIF에서만 DPI를 읽습니다. PNG의 pHYs 청크 등 다른 형식의 해상도 정보는 읽지 않으므로, 읽지 못한 경우 72 DPI로 가정해 계산하고 결과에 가정값임을 표시합니다. 파일 자체에 해상도 정보가 없다는 뜻은 아닙니다.</p></details><details class="faq-item"><summary>JPEG EXIF에서 DPI를 어떻게 읽나요?</summary><p>APP1 마커(0xFFE1) 안의 TIFF 헤더를 따라가 IFD0에서 XResolution/YResolution(RATIONAL 타입) 값을 직접 파싱합니다. 이때 ResolutionUnit 태그도 함께 확인하는데, 값이 인치(2)면 그대로, 센티미터(3)면 2.54를 곱해 DPI로 환산합니다 — 일부 카메라·소프트웨어는 해상도를 cm 단위로 저장하므로 이 변환 없이는 실제로 300 DPI인 이미지가 118로 잘못 표시될 수 있습니다.</p></details><details class="faq-item"><summary>인쇄 크기는 어떻게 계산되나요?</summary><p>픽셀 크기 ÷ DPI = 인치 크기입니다. 예: 3000픽셀 / 300 DPI = 10인치(약 25.4cm).</p></details><details class="faq-item"><summary>웹 이미지의 DPI가 낮아도 문제없나요?</summary><p>웹 화면 표시에는 DPI가 관계없습니다. DPI는 인쇄 시에만 의미가 있습니다.</p></details><details class="faq-item"><summary>파일이 서버에 업로드되나요?</summary><p>아니요. 모든 처리가 브라우저에서 직접 이루어집니다.</p></details><details class="faq-item"><summary>EXIF에 해상도 단위가 cm로 저장된 경우도 정확히 처리되나요?</summary><p>네. ResolutionUnit 태그(0x0128)를 읽어 값이 3(센티미터)이면 XResolution/YResolution 값에 2.54를 곱해 DPI로 자동 환산합니다. 대부분 카메라는 단위를 인치(2)로 저장하지만, 일부 장비·소프트웨어는 cm 단위를 사용하므로 이 변환이 없으면 실제로 인쇄 가능한 고해상도 이미지가 저해상도로 오판될 수 있습니다.</p></details>`
+  },
+  en:{h1Accent:'DPI Checker',sub:'Read DPI from EXIF metadata and calculate print dimensions',backLink:'← All Tools',langBtn:'🌐 한국어',dropText:'Drop an image file here or click to browse',dropHint:'JPEG, PNG, TIFF, WebP · DPI read from JPEG EXIF only; otherwise 72 DPI assumed and marked',
+    lblFile:'Filename',lblSize:'File size',lblFmt:'Format',lblDim:'Dimensions',lblDpi:'DPI (resolution)',lblPrintW:'Print width',lblPrintH:'Print height',lblPrintCm:'Print (cm)',lblExifSrc:'DPI source',
+    dpiOk:'Print-ready (300+)',dpiWarn:'Minimum quality (150+)',dpiLow:'Low resolution',
+    srcExif:'Read from EXIF metadata',srcDefault:'Assumed 72 DPI (no metadata read)',
+    dpiAssumed:'assumed — not measured',assumedMark:'(assuming 72 DPI)',
+    assumedBanner:'⚠️ No DPI metadata could be read, so 72 DPI was assumed. The DPI above and the print sizes below are not measured values — the file may still carry resolution metadata (e.g. pHYs/EXIF) that this tool does not read.',
+    noteAssumed:'The pixel dimensions themselves are real. To judge print quality, divide pixels by your target print size (e.g. 3000px ÷ 10in = 300 DPI).',
+    noteExif:'DPI was read from the JPEG EXIF metadata. Print size is pixels ÷ DPI; actual print output can vary with printer settings.',
+    printSizes:'Print size reference',
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/image-dpi-checker-cm-inch-conversion-bug-en.html" style="color:var(--accent);">📖 Read the guide: Why a Print-Ready 300DPI Photo Shows Up as 118 →</a></p><h2>Image DPI Checker</h2><p>Checks the DPI (Dots Per Inch) resolution of image files. For JPEG, it walks the EXIF/TIFF structure inside the APP1 marker directly, reading the XResolution/YResolution (tags 0x011A/0x011B) RATIONAL values — and if the ResolutionUnit tag (0x0128) says centimeters (3) instead of inches (2), it multiplies by 2.54 to convert to true DPI. When no DPI can be read from JPEG EXIF (including non-JPEG formats such as PNG/WebP), 72 DPI is assumed for the calculation and the result is explicitly marked as assumed. 150+ DPI is recommended for basic printing, 300+ DPI for high-quality output.</p><h2 class="seo-sub">FAQ</h2><details class="faq-item"><summary>What is DPI?</summary><p>Dots Per Inch — the number of pixels per inch. Higher DPI means better print quality.</p></details><details class="faq-item"><summary>What DPI do I need for printing?</summary><p>Documents: 150+ DPI; photos/high-quality: 300+ DPI; art books/professional: 600+ DPI.</p></details><details class="faq-item"><summary>Why does my PNG show 72 DPI?</summary><p>This tool reads DPI only from JPEG EXIF. It does not read resolution metadata in other formats (such as a PNG pHYs chunk), so when no DPI can be read it assumes 72 DPI for the calculation and marks the result as assumed. That does not mean the file itself has no resolution metadata.</p></details><details class="faq-item"><summary>How is DPI read from JPEG EXIF?</summary><p>It walks the TIFF header inside the APP1 marker (0xFFE1) to IFD0 and parses the XResolution/YResolution (RATIONAL type) values directly. It also checks the ResolutionUnit tag: if it's inches (2), the value is used as-is; if it's centimeters (3), it's multiplied by 2.54 to get true DPI — some cameras and software store resolution in cm, and without this conversion a genuinely 300-DPI image would incorrectly show as 118.</p></details><details class="faq-item"><summary>How is print size calculated?</summary><p>Pixels ÷ DPI = inches. Example: 3000px / 300 DPI = 10 inches (≈ 25.4 cm).</p></details><details class="faq-item"><summary>Does low DPI matter for web images?</summary><p>No — DPI only matters for print. Screen display ignores DPI.</p></details><details class="faq-item"><summary>Are files uploaded to a server?</summary><p>No — all processing happens locally in your browser.</p></details><details class="faq-item"><summary>Is a centimeter-based resolution unit in EXIF handled correctly?</summary><p>Yes. The ResolutionUnit tag (0x0128) is read, and if it's 3 (centimeters), the XResolution/YResolution values are automatically multiplied by 2.54 to convert to DPI. Most cameras record inches (2), but some devices and software use centimeters — without this conversion, a genuinely print-ready high-resolution image could be misjudged as low-resolution.</p></details>`
+  },
+};
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
+function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+function applyLang(){
+  const t=_i18n[_lang];document.documentElement.lang=_lang;
+  ['h1Accent','subEl','backLink','langBtn','dropText','dropHint'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id==='subEl'?'sub':id];});
+  document.getElementById('seoDiv').innerHTML=t.seoHtml;
+  try{if(_lastDpi)renderResult(_lastDpi.file,_lastDpi.url,_lastDpi.w,_lastDpi.h,_lastDpi.dpi,_lastDpi.fromExif,_lastDpi.szStr,_lastDpi.ext);}catch(e){}
+}
+function readExifDpi(buf){
+  const view=new DataView(buf);
+  let offset=0;
+  if(view.getUint16(0)!==0xFFD8)return null;
+  offset=2;
+  while(offset<buf.byteLength-4){
+    const marker=view.getUint16(offset);offset+=2;
+    if(marker===0xFFE1){
+      const len=view.getUint16(offset);offset+=2;
+      const exifHeader=new Uint8Array(buf,offset,6);
+      if(exifHeader[0]===0x45&&exifHeader[1]===0x78&&exifHeader[2]===0x69&&exifHeader[3]===0x66){
+        const tiffStart=offset+6;
+        const tiffView=new DataView(buf,tiffStart);
+        const le=tiffView.getUint16(0)===0x4949;
+        const readU16=o=>le?tiffView.getUint16(o,true):tiffView.getUint16(o,false);
+        const readU32=o=>le?tiffView.getUint32(o,true):tiffView.getUint32(o,false);
+        const ifdOffset=readU32(4);const numEntries=readU16(ifdOffset);
+        let xRes=null,yRes=null,resUnit=2;
+        for(let i=0;i<numEntries;i++){
+          const eOff=ifdOffset+2+i*12;const tag=readU16(eOff);const type=readU16(eOff+2);const cnt=readU32(eOff+4);const valOff=eOff+8;
+          if(tag===0x011A||tag===0x011B){
+            let num,den;
+            if(type===5){const rOff=readU32(valOff);num=readU32(rOff);den=readU32(rOff+4);}
+            else{num=readU32(valOff);den=1;}
+            const val=den?num/den:num;
+            if(tag===0x011A)xRes=val;else yRes=val;
+          } else if(tag===0x0128){
+            resUnit=readU16(valOff);
+          }
+        }
+        const unitToDpi=resUnit===3?2.54:1;
+        if(xRes)return{x:Math.round(xRes*unitToDpi),y:Math.round((yRes||xRes)*unitToDpi)};
+      }
+      offset+=len-2;
+    } else {
+      const len=view.getUint16(offset);offset+=len;
+    }
+    if(marker===0xFFDA)break;
+  }
+  return null;
+}
+const dz=document.getElementById('dropZone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+document.getElementById('fileInput').addEventListener('change',e=>{if(e.target.files[0])handleFile(e.target.files[0]);});
+function handleFile(file){
+  const t=_i18n[_lang];const url=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{
+    const w=img.naturalWidth,h=img.naturalHeight;
+    const fmtSize=b=>b>=1048576?(b/1048576).toFixed(2)+'MB':b>=1024?(b/1024).toFixed(1)+'KB':b+'B';
+    const ext=(file.name.match(/\.(\w+)$/)||['',''])[1].toUpperCase();
+    const isJpeg=file.type==='image/jpeg';
+    if(isJpeg){
+      const fr=new FileReader();
+      fr.onload=e=>{
+        const exif=readExifDpi(e.target.result);
+        const dpi=exif?exif.x:72;
+        const fromExif=!!exif;
+        renderResult(file,url,w,h,dpi,fromExif,fmtSize(file.size),ext);
+      };
+      fr.readAsArrayBuffer(file);
+    } else {
+      renderResult(file,url,w,h,72,false,fmtSize(file.size),ext);
+    }
+  };
+  img.onerror=()=>URL.revokeObjectURL(url);
+  img.src=url;
+}
+function renderResult(file,url,w,h,dpi,fromExif,szStr,ext){
+  _lastDpi={file:file,url:url,w:w,h:h,dpi:dpi,fromExif:fromExif,szStr:szStr,ext:ext};
+  const t=_i18n[_lang];
+  const printInW=(w/dpi).toFixed(2);const printInH=(h/dpi).toFixed(2);
+  const printCmW=(w/dpi*2.54).toFixed(2);const printCmH=(h/dpi*2.54).toFixed(2);
+  const assumed=!fromExif;
+  let dpiClass='',dpiLabel='';
+  if(assumed){dpiClass='badge-warn';dpiLabel=t.dpiAssumed;}
+  else if(dpi>=300){dpiClass='badge-ok';dpiLabel=t.dpiOk;}
+  else if(dpi>=150){dpiClass='badge-warn';dpiLabel=t.dpiWarn;}
+  else{dpiClass='badge-no';dpiLabel=t.dpiLow;}
+  const gaugePct=Math.min(100,(dpi/600)*100);
+  const gaugeColor=assumed?'var(--warn)':dpi>=300?'var(--good)':dpi>=150?'var(--warn)':'var(--danger)';
+  const assumedBanner=assumed?`<div class="assumed-banner">${t.assumedBanner}</div>`:'';
+  const assumedMark=assumed?` <span class="assumed-mark">${t.assumedMark}</span>`:'';
+  const printPapers=[
+    {name:'A4',wIn:8.27,hIn:11.69},{name:'Letter',wIn:8.5,hIn:11},{name:'4×6"',wIn:4,hIn:6}
+  ];
+  const paperHtml=printPapers.map(p=>{
+    const minDim=Math.min(w/p.wIn,h/p.hIn);
+    const cls=minDim>=300?'badge-ok':minDim>=150?'badge-warn':'badge-no';
+    return `<div class="print-cell"><div class="print-name">${p.name}</div><div class="print-size ${cls}">${Math.floor(minDim)} DPI</div></div>`;
+  }).join('');
+  const div=document.createElement('div');div.className='result-card';
+  div.innerHTML=`<div class="preview-area"><img src="${url}" alt="preview"></div>
+<div class="info-section">
+<div class="info-row"><span class="info-label">${t.lblFile}</span><span class="info-value">${file.name}</span></div>
+<div class="info-row"><span class="info-label">${t.lblFmt}</span><span class="info-value">${ext}</span></div>
+<div class="info-row"><span class="info-label">${t.lblSize}</span><span class="info-value">${szStr}</span></div>
+<div class="info-row"><span class="info-label">${t.lblDim}</span><span class="info-value accent">${w} × ${h} px</span></div>
+<div class="info-row"><span class="info-label">${t.lblDpi}</span><span class="info-value"><span class="info-badge ${dpiClass}">${dpi} DPI · ${dpiLabel}</span></span></div>
+<div class="dpi-gauge"><div class="dpi-fill" style="width:${gaugePct}%;background:${gaugeColor}${assumed?';opacity:.45':''}"></div></div>
+${assumedBanner}<div class="info-row"><span class="info-label">${t.lblExifSrc}</span><span class="info-value"${assumed?' style="color:var(--warn)"':''}>${fromExif?t.srcExif:t.srcDefault}</span></div>
+<div class="info-row"><span class="info-label">${t.lblPrintW}</span><span class="info-value">${printInW}" / ${printCmW}cm${assumedMark}</span></div>
+<div class="info-row"><span class="info-label">${t.lblPrintH}</span><span class="info-value">${printInH}" / ${printCmH}cm${assumedMark}</span></div>
+</div>
+<div style="padding:8px 16px;font-size:12px;color:var(--text-dim);border-top:1px solid var(--glass-border)">${t.printSizes}</div>
+<div class="print-grid">${paperHtml}</div>
+<div class="info-note">${assumed?t.noteAssumed:t.noteExif}</div>`;
+  const ra=document.getElementById('resultArea');ra.innerHTML='';ra.appendChild(div);
+}
+_lang=detectLang();applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

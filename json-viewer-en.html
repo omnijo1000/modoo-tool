@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">JSON Viewer - Interactive JSON Tree Explorer</title>
+<meta name="description" content="JSON viewer online. Visualize JSON as an interactive collapsible tree. Click nodes to expand or collapse. Copy JSON path with one click.">
+<meta name="keywords" content="JSON 뷰어, JSON viewer, JSON tree viewer, JSON explorer, JSON path, JSON 트리">
+<link rel="canonical" href="https://modoohub.com/json-viewer-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/json-viewer.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/json-viewer-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/json-viewer.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+  /* page-specific: tree view, toolbar buttons, path bar, status pill -- not in shared theme */
+  .toolbar { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center; }
+  .btn { background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:8px; padding:8px 14px; font-size:13px; color:var(--text-muted); cursor:pointer; font-family:var(--sans); transition:background-color 0.15s,border-color 0.15s,color 0.15s,box-shadow 0.15s,transform 0.15s,opacity 0.15s; }
+  .btn:hover { border-color:var(--cyan); color:var(--text); }
+  .btn.primary { background:linear-gradient(135deg,var(--violet),var(--cyan)); border-color:transparent; color:#0B0E13; font-weight:700; }
+  .btn.primary:hover { opacity:0.9; color:#0B0E13; }
+  .btn.danger:hover { border-color:var(--danger); color:var(--danger); }
+
+  .panels { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  @media(max-width:700px) { .panels { grid-template-columns:1fr; } }
+  .panel { display:flex; flex-direction:column; }
+  .panel-label{ font-size:12px; color:var(--text-dim); letter-spacing:0.08em; margin-bottom:8px; text-transform:uppercase; display:flex; justify-content:space-between; align-items:center; font-family:var(--sans); }
+  .copy-small { font-size:12px; color:var(--text-dim); cursor:pointer; padding:3px 8px; border:1px solid var(--glass-border); border-radius:4px; transition:background-color 0.15s,border-color 0.15s,color 0.15s,box-shadow 0.15s,transform 0.15s,opacity 0.15s; }
+  .copy-small:hover { color:var(--cyan); border-color:var(--cyan); }
+  textarea#taInput { width:100%; min-height:380px; background:var(--glass); border:1px solid var(--glass-border); border-radius:12px; padding:16px; font-family:var(--mono); font-size:13px; color:var(--text); outline:none; resize:vertical; line-height:1.6; }
+  textarea#taInput:focus { border-color:var(--cyan); }
+  textarea#taInput.error { border-color:var(--danger); }
+  textarea#taInput.success { border-color:var(--good); }
+
+  .tree-panel { background:var(--glass); border:1px solid var(--glass-border); border-radius:12px; padding:16px; min-height:380px; overflow:auto; font-family:var(--mono); font-size:13px; line-height:1.7; }
+  .tree-empty{ color:var(--text-dim); font-size:13px; font-family:var(--sans); }
+
+  .path-bar { display:flex; align-items:center; gap:8px; background:var(--glass); border:1px solid var(--glass-border); border-radius:10px; padding:8px 14px; margin-bottom:16px; font-size:12px; }
+  .path-label { color:var(--text-dim); flex-shrink:0; }
+  .path-value { font-family:var(--mono); color:var(--cyan); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .path-copy { font-size:12px; color:var(--text-dim); cursor:pointer; padding:2px 8px; border:1px solid var(--glass-border); border-radius:4px; transition:background-color 0.15s,border-color 0.15s,color 0.15s,box-shadow 0.15s,transform 0.15s,opacity 0.15s; flex-shrink:0; }
+  .path-copy:hover { color:var(--cyan); border-color:var(--cyan); }
+
+  .status { display:flex; align-items:center; gap:10px; padding:8px 16px; border-radius:10px; font-size:13px; margin-bottom:12px; }
+  .status.idle { background:var(--glass); border:1px solid var(--glass-border); color:var(--text-muted); }
+  .status.ok { background:rgba(79,203,154,0.1); border:1px solid rgba(79,203,154,0.3); color:var(--good); }
+  .status.err { background:rgba(242,114,94,0.1); border:1px solid rgba(242,114,94,0.3); color:var(--danger); }
+  .status-dot { width:7px; height:7px; border-radius:50%; background:currentColor; flex-shrink:0; }
+
+  .tree-node { padding-left:18px; position:relative; }
+  .tree-node.root-node { padding-left:0; }
+  .tree-row { display:flex; align-items:baseline; gap:6px; cursor:default; padding:1px 0; border-radius:4px; }
+  .tree-row:hover { background:rgba(255,255,255,0.04); }
+  .tree-row.clickable { cursor:pointer; }
+  .tree-toggle { color:var(--text-dim); font-size:12px; width:14px; flex-shrink:0; user-select:none; transition:transform .15s; display:inline-block; }
+  .tree-toggle.open { transform:rotate(90deg); }
+  .tree-key { color:var(--cyan); }
+  .tree-colon { color:var(--text-dim); }
+  .tree-val-string { color:var(--good); }
+  .tree-val-number { color:var(--info); }
+  .tree-val-boolean { color:var(--violet); }
+  .tree-val-null { color:var(--danger); opacity:0.7; font-style:italic; }
+  .tree-val-summary { color:var(--text-dim); font-size:12px; }
+  .type-badge{ font-size:10px; padding:1px 5px; border-radius:3px; font-family:var(--sans); opacity:0.7; }
+  .badge-string { background:rgba(79,203,154,0.15); color:var(--good); }
+  .badge-number { background:rgba(79,166,232,0.15); color:var(--info); }
+  .badge-boolean { background:rgba(139,124,250,0.15); color:var(--violet); }
+  .badge-null { background:rgba(242,114,94,0.15); color:var(--danger); }
+  .badge-object { background:rgba(63,216,200,0.12); color:var(--cyan); }
+  .badge-array { background:rgba(139,124,250,0.12); color:var(--violet); }
+  .tree-children { border-left:1px solid var(--glass-border); margin-left:6px; }
+</style>
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});
+  gtag('js', new Date());
+  gtag('config', 'G-NR6VJF0534');
+</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/json-viewer-en.html">
+<meta property="og:title" content="JSON Viewer - Interactive JSON Tree Explorer">
+<meta property="og:description" content="JSON viewer online. Visualize JSON as an interactive collapsible tree. Click nodes to expand or collapse. Copy JSON path with one click.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JSON Viewer - Interactive JSON Tree Explorer">
+<meta name="twitter:description" content="JSON viewer online. Visualize JSON as an interactive collapsible tree. Click nodes to expand or collapse. Copy JSON path with one click.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What does a JSON viewer do vs a formatter?","acceptedAnswer":{"@type":"Answer","text":"A JSON formatter outputs indented text. A JSON viewer renders the data as a collapsible tree so you can see nesting relationships at a glance, hide irrelevant branches, and focus on the part of the structure you care about."}},{"@type":"Question","name":"How do I navigate large JSON with the tree viewer?","acceptedAnswer":{"@type":"Answer","text":"Start by clicking Collapse All to show only the root level, then click individual nodes to open the branches you're interested in. Or click Expand All to see the complete structure at once."}},{"@type":"Question","name":"What is JSON path notation?","acceptedAnswer":{"@type":"Answer","text":"JSON path uses $ for the root and dot notation for keys ($.user.name) or bracket notation for array indices ($.roles[0]). It uniquely identifies any value within a JSON document and is useful when writing parsing code."}},{"@type":"Question","name":"How do I use this with API responses?","acceptedAnswer":{"@type":"Answer","text":"Copy the raw JSON from your browser's DevTools Network tab, Postman, or any HTTP client, paste it into the input panel, then click View →. The tree renders immediately, showing the full structure, types, and values."}},{"@type":"Question","name":"How is this different from browser DevTools?","acceptedAnswer":{"@type":"Answer","text":"Browser DevTools only visualize JSON for live network requests inside the same browser session. This standalone viewer accepts any JSON you paste — from files, logs, text editors, or a clipboard — and lets you explore it independently."}},{"@type":"Question","name":"What is the difference between a JSON viewer and a JSON formatter?","acceptedAnswer":{"@type":"Answer","text":"A JSON viewer renders JSON as an interactive tree for exploring hierarchies, while a JSON formatter focuses on indentation and minification. A viewer is better for navigating deeply nested structures."}},{"@type":"Question","name":"Can it handle large JSON files?","acceptedAnswer":{"@type":"Answer","text":"Yes, within browser memory limits. Files several MB in size may slow the browser; consider extracting only the portion you need for very large files."}},{"@type":"Question","name":"Is my JSON sent to a server?","acceptedAnswer":{"@type":"Answer","text":"No. All processing runs locally in your browser. API keys, tokens, and other sensitive JSON are safe to paste here."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"JSON Viewer","url":"https://modoohub.com/json-viewer-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free online JSON viewer. Visualize JSON as an interactive collapsible tree. Click nodes to expand or collapse. Copy JSON path with one click. All processing runs in your browser."}</script>
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← Modoo Hub</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='json-viewer.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav can-scroll-right" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools" aria-current="page">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Data · Instrument">Data · Instrument</div>
+  <h1 id="h1Title">JSON<br><span>Viewer</span></h1>
+  <p class="subtitle" id="h1Sub">Visualize JSON as an interactive collapsible tree</p>
+
+  <div class="toolbar">
+    <button class="btn primary" id="btnView" onclick="renderView()">View →</button>
+    <button class="btn" id="btnPaste" onclick="pasteClipboard()">Paste</button>
+    <button class="btn" id="btnExpand" onclick="expandAll()">Expand All</button>
+    <button class="btn" id="btnCollapse" onclick="collapseAll()">Collapse All</button>
+    <button class="btn danger" id="btnClear" onclick="clearAll()">Clear</button>
+  </div>
+
+  <div class="status idle" id="status">
+    <div class="status-dot"></div>
+    <span id="statusText">Paste or type your JSON here</span>
+  </div>
+
+  <div class="path-bar" id="pathBar">
+    <span class="path-label" id="pathLabel">Path</span>
+    <span class="path-value" id="pathValue">—</span>
+    <span class="path-copy" id="copyPathBtn" onclick="copyPath()" tabindex="0" role="button">Copy</span>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <div class="panel-label">
+        <span id="labelInput">Input</span>
+        <span class="copy-small" id="copyInputBtn" onclick="copyInput()" tabindex="0" role="button">Copy</span>
+      </div>
+      <label class="vh" for="taInput" id="vhInputLabel">Input</label><textarea id="taInput" placeholder="{&quot;name&quot;:&quot;Alice&quot;,&quot;roles&quot;:[&quot;admin&quot;]}" oninput="onInput()"></textarea>
+    </div>
+    <div class="panel">
+      <div class="panel-label">
+        <span id="labelOutput">Tree</span>
+      </div>
+      <div class="tree-panel" id="treePanel">
+        <span class="tree-empty" id="outputPlaceholder">Tree will appear here</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="seo" id="seoSection"><h2>What is a JSON Viewer?</h2>
+<p>A JSON Viewer renders raw JSON as an interactive collapsible tree, making it far easier to explore deeply nested structures than reading compressed or indented text. Each node displays its data type as a colour-coded badge (string, number, boolean, null, array, object). Click any node to expand or collapse it, and click any leaf or key to copy its full JSON path (e.g. $.user.name) to the clipboard. All processing runs locally in your browser — paste API keys, tokens, or sensitive payloads without any privacy risk.</p>
+<div class="faq-section"><h2>Frequently Asked Questions</h2>
+<details class="faq-item"><summary>What does a JSON viewer do vs a formatter?</summary><p>A JSON formatter outputs indented text. A JSON viewer renders the data as a collapsible tree so you can see nesting relationships at a glance, hide irrelevant branches, and focus on the part of the structure you care about.</p></details>
+<details class="faq-item"><summary>How do I navigate large JSON with the tree viewer?</summary><p>Start by clicking Collapse All to show only the root level, then click individual nodes to open the branches you're interested in. Or click Expand All to see the complete structure at once.</p></details>
+<details class="faq-item"><summary>What is JSON path notation?</summary><p>JSON path uses $ for the root and dot notation for keys ($.user.name) or bracket notation for array indices ($.roles[0]). It uniquely identifies any value within a JSON document and is useful when writing parsing code.</p></details>
+<details class="faq-item"><summary>How do I use this with API responses?</summary><p>Copy the raw JSON from your browser's DevTools Network tab, Postman, or any HTTP client, paste it into the input panel, then click View →. The tree renders immediately, showing the full structure, types, and values.</p></details>
+<details class="faq-item"><summary>How is this different from browser DevTools?</summary><p>Browser DevTools only visualize JSON for live network requests inside the same browser session. This standalone viewer accepts any JSON you paste — from files, logs, text editors, or a clipboard — and lets you explore it independently.</p></details>
+<details class="faq-item"><summary>Q. What is the difference between a JSON viewer and a JSON formatter?</summary><p>A. A JSON viewer renders JSON as an interactive tree for exploring hierarchies, while a JSON formatter focuses on indentation and minification. A viewer is better for navigating deeply nested structures.</p></details>
+<details class="faq-item"><summary>Q. Can it handle large JSON files?</summary><p>A. Yes, within browser memory limits. Files several MB in size may slow the browser; consider extracting only the portion you need for very large files.</p></details>
+<details class="faq-item"><summary>Q. Is my JSON sent to a server?</summary><p>A. No. All processing runs locally in your browser. API keys, tokens, and other sensitive JSON are safe to paste here.</p></details>
+</div></div>
+
+  <footer id="footerText"><span id="footerNote">All processing runs in your browser · Never sent to any server</span> · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+</main>
+<script>
+// ── i18n ────────────────────────────────────────────────────────────
+const i18n = {
+  ko: {
+    pageTitle: 'JSON 뷰어 - JSON 트리 탐색기',
+    h1: 'JSON<br><span>뷰어</span>',
+    sub: 'JSON을 트리 구조로 시각화하여 탐색합니다',
+    backLink: '← 모두의 툴',
+    langBtn: '🌐 EN',
+    btnView: '보기 →',
+    btnPaste: '붙여넣기',
+    btnExpand: '모두 펼치기',
+    btnCollapse: '모두 접기',
+    btnClear: '지우기',
+    labelInput: '입력',
+    vhInput: '입력',
+    labelOutput: '트리',
+    pathLabel: '경로',
+    copyPath: '복사',
+    copyDone: '복사됨 ✓',
+    statusIdle: 'JSON을 입력하거나 붙여넣으세요',
+    statusOk: '✓ 렌더링 완료',
+    statusErr: '✗ JSON 오류',
+    clipboardDenied: '✗ 클립보드 접근이 거부되었습니다',
+    placeholder: '{"name":"Alice","roles":["admin"]}',
+    outputPlaceholder: '트리가 여기에 표시됩니다',
+    footer: '모든 처리는 브라우저에서만 이루어집니다 · 서버로 전송되지 않습니다',
+    seoHtml: `<h2>JSON 뷰어란?</h2>
+<p>JSON 뷰어는 평탄한 JSON 문자열을 접고 펼칠 수 있는 대화형 트리로 시각화하는 도구입니다. REST API 응답, 설정 파일, 로그 데이터 등 중첩이 깊은 JSON을 분석할 때 가독성을 크게 높여줍니다. 각 노드에는 데이터 타입 배지(string, number, boolean, null, array, object)가 표시되고, 노드를 클릭하면 JSON 경로(예: $.user.name)를 클립보드에 복사할 수 있습니다. 모든 처리는 브라우저 내에서만 실행되므로 민감한 데이터도 안전하게 탐색할 수 있습니다.</p>
+<div class="faq-section"><h2>자주 묻는 질문</h2>
+<details class="faq-item"><summary>JSON 뷰어는 포맷터와 어떻게 다른가요?</summary><p>JSON 포맷터는 들여쓰기된 텍스트로 출력합니다. JSON 뷰어는 트리 구조로 시각화하여 중첩 관계를 한눈에 파악하고, 각 노드를 접거나 펼치며 필요한 부분에 집중할 수 있습니다.</p></details>
+<details class="faq-item"><summary>대용량 JSON을 트리로 어떻게 탐색하나요?</summary><p>먼저 "모두 접기"로 루트 레벨만 표시한 뒤 관심 있는 키를 클릭해 펼치세요. 반대로 "모두 펼치기"를 사용하면 전체 구조를 한번에 볼 수 있습니다.</p></details>
+<details class="faq-item"><summary>JSON 경로 표기법이란 무엇인가요?</summary><p>$를 루트로 사용하고 점 표기법($.user.name) 또는 대괄호 표기법($.roles[0])으로 JSON 내의 특정 값을 고유하게 식별합니다. API 응답 파싱 코드 작성 시 유용합니다.</p></details>
+<details class="faq-item"><summary>API 응답과 함께 어떻게 사용하나요?</summary><p>브라우저 개발자 도구의 네트워크 탭이나 Postman에서 응답 JSON을 복사한 뒤 입력 창에 붙여넣고 "보기 →" 버튼을 클릭하세요. 즉시 트리 구조로 시각화됩니다.</p></details>
+<details class="faq-item"><summary>브라우저 개발자 도구와의 차이점은 무엇인가요?</summary><p>브라우저 개발자 도구는 실시간 네트워크 요청에서만 JSON을 시각화합니다. 이 도구는 파일, 로그, 클립보드 등 어디서 가져온 JSON이든 붙여넣어 독립적으로 탐색할 수 있습니다.</p></details>
+<details class="faq-item"><summary>Q. JSON 뷰어와 JSON 포맷터의 차이는?</summary><p>A. JSON 뷰어는 트리 구조로 JSON을 시각화해 계층 관계를 탐색하는 데 최적화되어 있고, JSON 포맷터는 들여쓰기 정렬과 압축에 초점을 맞춥니다. 복잡한 중첩 구조 탐색에는 뷰어가 더 편리합니다.</p></details>
+<details class="faq-item"><summary>Q. 대용량 JSON 파일도 처리할 수 있나요?</summary><p>A. 브라우저 메모리 한계 내에서 대용량 JSON을 처리할 수 있습니다. 수 MB 이상의 파일은 브라우저가 느려질 수 있으므로 필요한 부분만 추출해 사용하는 것을 권장합니다.</p></details>
+<details class="faq-item"><summary>Q. 입력한 JSON이 서버에 저장되나요?</summary><p>A. 아닙니다. 모든 처리는 브라우저에서만 이루어집니다. API 키, 인증 토큰 등 민감한 JSON도 안전하게 확인할 수 있습니다.</p></details>
+</div>`
+  },
+  en: {
+    pageTitle: 'JSON Viewer - Interactive JSON Tree Explorer',
+    h1: 'JSON<br><span>Viewer</span>',
+    sub: 'Visualize JSON as an interactive collapsible tree',
+    backLink: '← Modoo Hub',
+    langBtn:'🌐 한국어',
+    btnView: 'View →',
+    btnPaste: 'Paste',
+    btnExpand: 'Expand All',
+    btnCollapse: 'Collapse All',
+    btnClear: 'Clear',
+    labelInput: 'Input',
+    vhInput: 'Input',
+    labelOutput: 'Tree',
+    pathLabel: 'Path',
+    copyPath: 'Copy',
+    copyDone: 'Copied ✓',
+    statusIdle: 'Paste or type your JSON here',
+    statusOk: '✓ Rendered',
+    statusErr: '✗ JSON error',
+    clipboardDenied: '✗ Clipboard access denied',
+    placeholder: '{"name":"Alice","roles":["admin"]}',
+    outputPlaceholder: 'Tree will appear here',
+    footer: 'All processing runs in your browser · Never sent to any server',
+    seoHtml: `<h2>What is a JSON Viewer?</h2>
+<p>A JSON Viewer renders raw JSON as an interactive collapsible tree, making it far easier to explore deeply nested structures than reading compressed or indented text. Each node displays its data type as a colour-coded badge (string, number, boolean, null, array, object). Click any node to expand or collapse it, and click any leaf or key to copy its full JSON path (e.g. $.user.name) to the clipboard. All processing runs locally in your browser — paste API keys, tokens, or sensitive payloads without any privacy risk.</p>
+<div class="faq-section"><h2>Frequently Asked Questions</h2>
+<details class="faq-item"><summary>What does a JSON viewer do vs a formatter?</summary><p>A JSON formatter outputs indented text. A JSON viewer renders the data as a collapsible tree so you can see nesting relationships at a glance, hide irrelevant branches, and focus on the part of the structure you care about.</p></details>
+<details class="faq-item"><summary>How do I navigate large JSON with the tree viewer?</summary><p>Start by clicking Collapse All to show only the root level, then click individual nodes to open the branches you're interested in. Or click Expand All to see the complete structure at once.</p></details>
+<details class="faq-item"><summary>What is JSON path notation?</summary><p>JSON path uses $ for the root and dot notation for keys ($.user.name) or bracket notation for array indices ($.roles[0]). It uniquely identifies any value within a JSON document and is useful when writing parsing code.</p></details>
+<details class="faq-item"><summary>How do I use this with API responses?</summary><p>Copy the raw JSON from your browser's DevTools Network tab, Postman, or any HTTP client, paste it into the input panel, then click View →. The tree renders immediately, showing the full structure, types, and values.</p></details>
+<details class="faq-item"><summary>How is this different from browser DevTools?</summary><p>Browser DevTools only visualize JSON for live network requests inside the same browser session. This standalone viewer accepts any JSON you paste — from files, logs, text editors, or a clipboard — and lets you explore it independently.</p></details>
+<details class="faq-item"><summary>Q. What is the difference between a JSON viewer and a JSON formatter?</summary><p>A. A JSON viewer renders JSON as an interactive tree for exploring hierarchies, while a JSON formatter focuses on indentation and minification. A viewer is better for navigating deeply nested structures.</p></details>
+<details class="faq-item"><summary>Q. Can it handle large JSON files?</summary><p>A. Yes, within browser memory limits. Files several MB in size may slow the browser; consider extracting only the portion you need for very large files.</p></details>
+<details class="faq-item"><summary>Q. Is my JSON sent to a server?</summary><p>A. No. All processing runs locally in your browser. API keys, tokens, and other sensitive JSON are safe to paste here.</p></details>
+</div>`
+  },
+};
+
+// ── 言語検出 ────────────────────────────────────────────────────────
+let lang = (new URLSearchParams(location.search).get('lang')) || localStorage.getItem('modoo_lang');
+if (!lang || !i18n[lang]) {
+  const nav = navigator.language || '';
+  if (nav.startsWith('zh')) lang = 'en';
+  else if (nav.startsWith('ja')) lang = 'en';
+  else if (nav.startsWith('ko')) lang = 'ko';
+  else lang = 'en';
+}
+
+function applyLang() {
+  const t = i18n[lang];
+  document.documentElement.lang = lang;
+  document.title = t.pageTitle;
+  if (document.getElementById('h1Title')) document.getElementById('h1Title').innerHTML = t.h1;
+  if (document.getElementById('h1Sub')) document.getElementById('h1Sub').textContent = t.sub;
+  if (document.getElementById('backLink')) document.getElementById('backLink').textContent = t.backLink;
+  if (document.getElementById('langBtn')) document.getElementById('langBtn').textContent = t.langBtn;
+  if (document.getElementById('btnView')) document.getElementById('btnView').textContent = t.btnView;
+  if (document.getElementById('btnPaste')) document.getElementById('btnPaste').textContent = t.btnPaste;
+  if (document.getElementById('btnExpand')) document.getElementById('btnExpand').textContent = t.btnExpand;
+  if (document.getElementById('btnCollapse')) document.getElementById('btnCollapse').textContent = t.btnCollapse;
+  if (document.getElementById('btnClear')) document.getElementById('btnClear').textContent = t.btnClear;
+  if (document.getElementById('labelInput')) document.getElementById('labelInput').textContent = t.labelInput;
+  if (document.getElementById('vhInputLabel')) document.getElementById('vhInputLabel').textContent = t.vhInput;
+  if (document.getElementById('labelOutput')) document.getElementById('labelOutput').textContent = t.labelOutput;
+  if (document.getElementById('pathLabel')) document.getElementById('pathLabel').textContent = t.pathLabel;
+  if (document.getElementById('copyPathBtn')) document.getElementById('copyPathBtn').textContent = t.copyPath;
+  if (document.getElementById('copyInputBtn')) document.getElementById('copyInputBtn').textContent = t.copyPath;
+  if (document.getElementById('footerText')) document.getElementById('footerNote').textContent = t.footer;
+  if (document.getElementById('seoSection')) document.getElementById('seoSection').innerHTML = t.seoHtml;
+  if (document.getElementById('taInput')) document.getElementById('taInput').placeholder = t.placeholder;
+  const placeholder = document.getElementById('outputPlaceholder');
+  if (placeholder) placeholder.textContent = t.outputPlaceholder;
+  // idle status text
+  const st = document.getElementById('status');
+  if (st && st.classList.contains('idle')) {
+    document.getElementById('statusText').textContent = t.statusIdle;
+  }
+  if (document.getElementById('taInput').value.trim()) renderView();
+}
+
+function toggleLang() {
+  const order = ['ko','en'];
+  const idx = order.indexOf(lang);
+  lang = order[(idx + 1) % order.length];
+  localStorage.setItem('modoo_lang', lang);
+  const url = new URL(location.href);
+  url.searchParams.set('lang', lang);
+  history.replaceState(null, '', url.toString());
+  applyLang();
+}
+
+// ── Tree rendering ───────────────────────────────────────────────────
+let currentPath = '$';
+
+function typeOf(val) {
+  if (val === null) return 'null';
+  if (Array.isArray(val)) return 'array';
+  return typeof val;
+}
+
+function badgeClass(type) {
+  return 'type-badge badge-' + type;
+}
+
+function renderTree(obj, container, path) {
+  if (path === undefined) path = '$';
+  container.innerHTML = '';
+  const node = buildNode(obj, null, path, true);
+  container.appendChild(node);
+}
+
+function buildNode(val, key, path, isRoot) {
+  const type = typeOf(val);
+  const wrapper = document.createElement('div');
+  wrapper.className = 'tree-node' + (isRoot ? ' root-node' : '');
+
+  const isComplex = type === 'object' || type === 'array';
+  const row = document.createElement('div');
+  row.className = 'tree-row' + (isComplex ? ' clickable' : '');
+
+  // Toggle arrow for complex nodes
+  const toggle = document.createElement('span');
+  toggle.className = 'tree-toggle open';
+  toggle.textContent = '▶';
+  if (!isComplex) toggle.style.visibility = 'hidden';
+  row.appendChild(toggle);
+
+  // Key
+  if (key !== null) {
+    const keyEl = document.createElement('span');
+    keyEl.className = 'tree-key';
+    keyEl.textContent = typeof key === 'number' ? '[' + key + ']' : '"' + key + '"';
+    row.appendChild(keyEl);
+    const colon = document.createElement('span');
+    colon.className = 'tree-colon';
+    colon.textContent = ':';
+    row.appendChild(colon);
+  }
+
+  // Type badge
+  const badge = document.createElement('span');
+  badge.className = badgeClass(type);
+  badge.textContent = type;
+  row.appendChild(badge);
+
+  // Value or summary
+  if (!isComplex) {
+    const valEl = document.createElement('span');
+    valEl.className = 'tree-val-' + type;
+    if (type === 'string') valEl.textContent = '"' + val + '"';
+    else if (type === 'null') valEl.textContent = 'null';
+    else valEl.textContent = String(val);
+    row.appendChild(valEl);
+  } else {
+    const summary = document.createElement('span');
+    summary.className = 'tree-val-summary';
+    const count = Array.isArray(val) ? val.length : Object.keys(val).length;
+    summary.textContent = type === 'array'
+      ? '[ ' + count + ' items ]'
+      : '{ ' + count + ' keys }';
+    row.appendChild(summary);
+  }
+
+  // Click handler to copy path
+  row.addEventListener('click', function(e) {
+    e.stopPropagation();
+    currentPath = path;
+    document.getElementById('pathValue').textContent = path;
+    if (isComplex) {
+      const children = wrapper.querySelector('.tree-children');
+      if (children) {
+        const hidden = children.style.display === 'none';
+        children.style.display = hidden ? '' : 'none';
+        toggle.className = 'tree-toggle' + (hidden ? ' open' : '');
+      }
+    }
+  });
+
+  wrapper.appendChild(row);
+
+  // Children
+  if (isComplex) {
+    const childrenEl = document.createElement('div');
+    childrenEl.className = 'tree-children';
+    if (Array.isArray(val)) {
+      val.forEach(function(item, i) {
+        childrenEl.appendChild(buildNode(item, i, path + '[' + i + ']', false));
+      });
+    } else {
+      Object.keys(val).forEach(function(k) {
+        childrenEl.appendChild(buildNode(val[k], k, path + '.' + k, false));
+      });
+    }
+    wrapper.appendChild(childrenEl);
+  }
+
+  return wrapper;
+}
+
+function setStatus(type, msg) {
+  const el = document.getElementById('status');
+  el.className = 'status ' + type;
+  document.getElementById('statusText').textContent = msg;
+}
+
+function renderView() {
+  const text = document.getElementById('taInput').value.trim();
+  if (!text) {
+    setStatus('idle', i18n[lang].statusIdle);
+    document.getElementById('treePanel').innerHTML = '<span class="tree-empty">' + i18n[lang].outputPlaceholder + '</span>';
+    return;
+  }
+  try {
+    const obj = JSON.parse(text);
+    document.getElementById('taInput').className = 'success';
+    const panel = document.getElementById('treePanel');
+    renderTree(obj, panel, '$');
+    currentPath = '$';
+    document.getElementById('pathValue').textContent = '$';
+    setStatus('ok', i18n[lang].statusOk);
+  } catch(e) {
+    document.getElementById('taInput').className = 'error';
+    setStatus('err', i18n[lang].statusErr + ': ' + e.message);
+    document.getElementById('treePanel').innerHTML = '<span class="tree-empty">' + i18n[lang].outputPlaceholder + '</span>';
+  }
+}
+
+function onInput() {
+  const text = document.getElementById('taInput').value.trim();
+  if (!text) {
+    document.getElementById('taInput').className = '';
+    setStatus('idle', i18n[lang].statusIdle);
+    return;
+  }
+  // Auto-render on input
+  renderView();
+}
+
+function expandAll() {
+  const panel = document.getElementById('treePanel');
+  panel.querySelectorAll('.tree-children').forEach(function(el){ el.style.display = ''; });
+  panel.querySelectorAll('.tree-toggle').forEach(function(el){ el.className = 'tree-toggle open'; });
+}
+
+function collapseAll() {
+  const panel = document.getElementById('treePanel');
+  // collapse all except root's immediate children container
+  const allChildren = panel.querySelectorAll('.tree-children');
+  allChildren.forEach(function(el, i) {
+    if (i > 0) el.style.display = 'none';
+  });
+  panel.querySelectorAll('.tree-toggle').forEach(function(el, i) {
+    if (i > 0) el.className = 'tree-toggle';
+  });
+}
+
+function clearAll() {
+  document.getElementById('taInput').value = '';
+  document.getElementById('taInput').className = '';
+  document.getElementById('treePanel').innerHTML = '<span class="tree-empty" id="outputPlaceholder">' + i18n[lang].outputPlaceholder + '</span>';
+  document.getElementById('pathValue').textContent = '—';
+  currentPath = '$';
+  setStatus('idle', i18n[lang].statusIdle);
+}
+
+function copyPath() {
+  const path = document.getElementById('pathValue').textContent;
+  if (!path || path === '—') return;
+  navigator.clipboard.writeText(path).then(function() {
+    const btn = document.getElementById('copyPathBtn');
+    btn.textContent = i18n[lang].copyDone;
+    btn.style.color = 'var(--good)';
+    setTimeout(function(){ btn.textContent = i18n[lang].copyPath; btn.style.color = ''; }, 2000);
+  });
+}
+
+function copyInput() {
+  const text = document.getElementById('taInput').value;
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(function() {
+    const btn = document.getElementById('copyInputBtn');
+    btn.textContent = i18n[lang].copyDone;
+    btn.style.color = 'var(--good)';
+    setTimeout(function(){ btn.textContent = i18n[lang].copyPath; btn.style.color = ''; }, 2000);
+  });
+}
+
+async function pasteClipboard() {
+  try {
+    const text = await navigator.clipboard.readText();
+    document.getElementById('taInput').value = text;
+    renderView();
+  } catch(e) {
+    setStatus('err', i18n[lang].clipboardDenied);
+  }
+}
+
+// ── Init ────────────────────────────────────────────────────────────
+applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

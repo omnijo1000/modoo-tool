@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Query Explainer | MODOO HUB</title>
+<meta name="description" content="Analyze a SQL query and explain the meaning of each clause (SELECT, FROM, WHERE, JOIN and more). A free online tool for learning SQL and understanding queries.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/sql-query-explainer-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/sql-query-explainer.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/sql-query-explainer-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/sql-query-explainer.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+.clause-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start;}
+.clause-badge{padding:3px 10px;border-radius:4px;font-size:11px;font-weight:700;font-family:var(--sans);white-space:nowrap;flex-shrink:0;}
+.clause-body{flex:1;}
+.clause-code{font-size:11px;font-family:var(--mono);color:var(--text-dim);margin-bottom:5px;word-break:break-all;}
+.clause-desc{font-size:13px;color:var(--text-muted);line-height:1.7;}
+.clause-detail{font-size:12px;color:var(--text-dim);margin-top:4px;line-height:1.6;}
+.badge-select{background:rgba(79,166,232,.18);color:var(--info);}
+.badge-from{background:rgba(79,203,154,.18);color:var(--good);}
+.badge-join{background:rgba(139,124,250,.18);color:var(--violet);}
+.badge-where{background:rgba(232,193,85,.18);color:var(--warn);}
+.badge-group{background:rgba(242,114,94,.18);color:var(--danger);}
+.badge-having{background:rgba(242,114,94,.14);color:var(--danger);}
+.badge-order{background:rgba(79,166,232,.14);color:var(--info);}
+.badge-limit{background:rgba(79,203,154,.14);color:var(--good);}
+.badge-insert{background:rgba(139,124,250,.18);color:var(--violet);}
+.badge-update{background:rgba(232,193,85,.18);color:var(--warn);}
+.badge-delete{background:rgba(242,114,94,.18);color:var(--danger);}
+.badge-create{background:rgba(79,203,154,.18);color:var(--good);}
+.badge-subq{background:rgba(79,166,232,.18);color:var(--info);}
+.badge-other{background:rgba(255,255,255,0.04);color:var(--text-muted);}
+.empty-msg{text-align:center;padding:40px;color:var(--text-dim);font-size:13px;}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SQL Query Explainer","url":"https://modoohub.com/sql-query-explainer-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Analyze a SQL query and explain the meaning of each clause (SELECT, FROM, WHERE, JOIN and more). A free online tool for learning SQL and understanding queries."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Does it actually show subquery nesting structure?","acceptedAnswer":{"@type":"Answer","text":"No. Since the regex finds keyword positions across the whole string regardless of parenthesis depth, a subquery's SELECT/FROM/WHERE get listed flat, right alongside the outer query's clauses. There's no way to tell from the card list alone which clauses belong to a nested subquery."}},{"@type":"Question","name":"What explanation do I get for LEFT JOIN or RIGHT JOIN?","acceptedAnswer":{"@type":"Answer","text":"The badge color is correctly shown as a JOIN type, but since there's no dictionary entry for the specific keys LEFT JOIN, RIGHT JOIN, or INNER JOIN, no detailed explanation appears — the raw join condition text just gets repeated in the description field instead. The specific explanation (\"keeps all rows from the left table,\" etc.) is only wired up to the case where the SQL just says plain \"JOIN\" with no modifier."}},{"@type":"Question","name":"Does it explain a WITH clause (CTE)?","acceptedAnswer":{"@type":"Answer","text":"The WITH keyword gets split into its own card, but there's no dedicated explanation text prepared for it, so the raw text just appears again instead. Nothing is explained about the CTE's structure or how it's reused."}},{"@type":"Question","name":"Does it suggest optimization tips like using indexes or avoiding SELECT *?","acceptedAnswer":{"@type":"Answer","text":"No. This tool is focused entirely on splitting clauses and describing what each one does — there's no logic anywhere in the code that generates performance optimization suggestions."}},{"@type":"Question","name":"Will it fix errors in my query?","acceptedAnswer":{"@type":"Answer","text":"No. There's no error-correction feature — it just finds keywords in whatever text you typed and splits it into cards. If there's a syntax error, you won't get an error message, just oddly-cut cards."}},{"@type":"Question","name":"Does it distinguish syntax differences between MySQL, PostgreSQL, Oracle, etc.?","acceptedAnswer":{"@type":"Answer","text":"No. It splits clauses using one shared keyword list, so DBMS-specific syntax isn't recognized — it only provides generic explanations for standard SELECT/FROM/WHERE/JOIN-style structures."}},{"@type":"Question","name":"Does the explanation update automatically while I type?","acceptedAnswer":{"@type":"Answer","text":"Yes — about 0.5 seconds after you stop typing, it automatically re-analyzes and refreshes the cards (debounced). You can also click the Explain button to refresh immediately."}},{"@type":"Question","name":"Is my SQL sent to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Both the regex matching and text slicing happen entirely in the browser — the query you type is never transmitted anywhere."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/sql-query-explainer-en.html">
+<meta property="og:title" content="SQL Query Explainer | MODOO HUB">
+<meta property="og:description" content="Analyze a SQL query and explain the meaning of each clause (SELECT, FROM, WHERE, JOIN and more). A free online tool for learning SQL and understanding queries.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SQL Query Explainer | MODOO HUB">
+<meta name="twitter:description" content="Analyze a SQL query and explain the meaning of each clause (SELECT, FROM, WHERE, JOIN and more). A free online tool for learning SQL and understanding queries.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='sql-query-explainer.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools" aria-current="page">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Dev · Instrument">Dev · Instrument</div>
+  <h1>SQL <span id="h1Accent">Query Explainer</span></h1>
+  <p class="subtitle" id="subEl">Enter a SQL query and get a step-by-step explanation of each clause</p>
+  <div class="editor-box">
+    <label class="vh" for="sqlIn" data-vh="in">Input</label><textarea id="sqlIn" placeholder="SELECT u.name, COUNT(o.id) AS order_count
+FROM users u
+JOIN orders o ON u.id = o.user_id
+WHERE u.active = 1
+GROUP BY u.id
+HAVING COUNT(o.id) &gt; 5
+ORDER BY order_count DESC
+LIMIT 10" oninput="autoExplain()"></textarea>
+  </div>
+  <div class="toolbar">
+    <button class="btn primary" onclick="explain()" id="btnExplain">Explain</button>
+    <button class="btn" onclick="loadSample()" id="btnSample">Sample</button>
+    <button class="btn" onclick="clearAll()" id="btnClear">Clear</button>
+  </div>
+  <div id="resultArea"></div>
+  <div class="seo" id="seoDiv"><h2>SQL Query Explainer</h2><p>This tool doesn't build a parse tree — it uses a single regex to find where keywords like SELECT, FROM, and WHERE appear in the text, then slices out the raw text between consecutive keywords into cards. Since it has no concept of parenthesis nesting depth, a subquery's own SELECT/FROM/WHERE get listed as flat cards identical in appearance to the outer query's clauses, with nothing visually distinguishing which ones are nested. LEFT JOIN, RIGHT JOIN, INNER JOIN, and WITH (CTE) also get the correct colored badge, but since there's no dedicated explanation text for those specific keywords in the language dictionary, the raw SQL text often just gets echoed back in the description field instead of an actual explanation.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>Does it actually show subquery nesting structure?</summary><p>No. Since the regex finds keyword positions across the whole string regardless of parenthesis depth, a subquery's SELECT/FROM/WHERE get listed flat, right alongside the outer query's clauses. There's no way to tell from the card list alone which clauses belong to a nested subquery.</p></details>
+<details class="faq-item"><summary>What explanation do I get for LEFT JOIN or RIGHT JOIN?</summary><p>The badge color is correctly shown as a JOIN type, but since there's no dictionary entry for the specific keys LEFT JOIN, RIGHT JOIN, or INNER JOIN, no detailed explanation appears — the raw join condition text just gets repeated in the description field instead. The specific explanation ("keeps all rows from the left table," etc.) is only wired up to the case where the SQL just says plain "JOIN" with no modifier.</p></details>
+<details class="faq-item"><summary>Does it explain a WITH clause (CTE)?</summary><p>The WITH keyword gets split into its own card, but there's no dedicated explanation text prepared for it, so the raw text just appears again instead. Nothing is explained about the CTE's structure or how it's reused.</p></details>
+<details class="faq-item"><summary>Does it suggest optimization tips like using indexes or avoiding SELECT *?</summary><p>No. This tool is focused entirely on splitting clauses and describing what each one does — there's no logic anywhere in the code that generates performance optimization suggestions.</p></details>
+<details class="faq-item"><summary>Will it fix errors in my query?</summary><p>No. There's no error-correction feature — it just finds keywords in whatever text you typed and splits it into cards. If there's a syntax error, you won't get an error message, just oddly-cut cards.</p></details>
+<details class="faq-item"><summary>Does it distinguish syntax differences between MySQL, PostgreSQL, Oracle, etc.?</summary><p>No. It splits clauses using one shared keyword list, so DBMS-specific syntax isn't recognized — it only provides generic explanations for standard SELECT/FROM/WHERE/JOIN-style structures.</p></details>
+<details class="faq-item"><summary>Does the explanation update automatically while I type?</summary><p>Yes — about 0.5 seconds after you stop typing, it automatically re-analyzes and refreshes the cards (debounced). You can also click the Explain button to refresh immediately.</p></details>
+<details class="faq-item"><summary>Is my SQL sent to a server?</summary><p>No. Both the regex matching and text slicing happen entirely in the browser — the query you type is never transmitted anywhere.</p></details></div>
+</main>
+<script>
+const LANGS=['ko','en'];let _lang='ko';
+const _i18n={
+  ko:{h1Accent:'쿼리 설명기',sub:'SQL 쿼리를 입력하면 각 절의 역할을 단계별로 설명합니다',backLink:'← 모두의 툴',langBtn:'🌐 EN',btnExplain:'설명',btnSample:'샘플',btnClear:'초기화',emptyMsg:'SQL 쿼리를 입력하고 설명 버튼을 클릭하세요',
+    clauses:{
+      SELECT:{label:'SELECT',desc:(v)=>`조회할 컬럼을 지정합니다: ${v}`,detail:(v)=>v.includes('*')?'* 는 모든 컬럼을 의미합니다.':v.includes('COUNT')||v.includes('SUM')||v.includes('AVG')||v.includes('MAX')||v.includes('MIN')?'집계 함수가 포함되어 있습니다.':''},
+      FROM:{label:'FROM',desc:(v)=>`데이터를 가져올 테이블: ${v}`,detail:()=>'쿼리의 기본 테이블입니다.'},
+      JOIN:{label:'JOIN',desc:(v)=>`다른 테이블과 결합: ${v}`,detail:(v)=>v.toUpperCase().startsWith('LEFT')?'LEFT JOIN: 왼쪽 테이블의 모든 행을 유지합니다.':v.toUpperCase().startsWith('RIGHT')?'RIGHT JOIN: 오른쪽 테이블의 모든 행을 유지합니다.':v.toUpperCase().startsWith('INNER')||v.toUpperCase().startsWith('JOIN')?'INNER JOIN: 양쪽에 일치하는 행만 반환합니다.':''},
+      WHERE:{label:'WHERE',desc:(v)=>`행 필터 조건: ${v}`,detail:(v)=>v.includes('AND')||v.includes('OR')?'복합 조건이 포함되어 있습니다.':v.includes('LIKE')?'패턴 매칭(LIKE)을 사용합니다.':v.includes('IN')?'IN 조건: 여러 값 중 하나와 일치하는 행을 반환합니다.':''},
+      'GROUP BY':{label:'GROUP BY',desc:(v)=>`그룹화 기준 컬럼: ${v}`,detail:()=>'집계 함수(COUNT, SUM 등)와 함께 사용됩니다.'},
+      HAVING:{label:'HAVING',desc:(v)=>`그룹 필터 조건: ${v}`,detail:()=>'WHERE는 행을, HAVING은 그룹화 후의 집계 결과를 필터링합니다.'},
+      'ORDER BY':{label:'ORDER BY',desc:(v)=>`정렬 기준: ${v}`,detail:(v)=>v.toUpperCase().includes('DESC')?'내림차순으로 정렬합니다.':'오름차순(기본값)으로 정렬합니다.'},
+      LIMIT:{label:'LIMIT',desc:(v)=>`반환할 최대 행 수: ${v}`,detail:()=>'성능 최적화와 페이지네이션에 사용됩니다.'},
+      OFFSET:{label:'OFFSET',desc:(v)=>`건너뛸 행 수: ${v}`,detail:()=>'페이지네이션에서 LIMIT와 함께 사용됩니다.'},
+      INSERT:{label:'INSERT',desc:(v)=>`데이터 삽입: ${v}`,detail:()=>'테이블에 새 행을 추가합니다.'},
+      UPDATE:{label:'UPDATE',desc:(v)=>`데이터 수정: ${v}`,detail:()=>'기존 행의 값을 업데이트합니다.'},
+      DELETE:{label:'DELETE',desc:(v)=>`데이터 삭제: ${v}`,detail:()=>'테이블에서 행을 삭제합니다.'},
+      CREATE:{label:'CREATE',desc:(v)=>`생성: ${v}`,detail:()=>'새 테이블 또는 인덱스를 생성합니다.'},
+    },
+    seoHtml:`<h2>SQL 쿼리 설명기</h2><p>이 도구는 쿼리를 파싱 트리로 분석하는 것이 아니라, 정규식 하나로 SELECT·FROM·WHERE 같은 키워드가 문자열 어디에 등장하는지 위치만 찾은 뒤 키워드와 키워드 사이의 텍스트를 그대로 잘라 카드로 보여주는 방식입니다. 괄호로 둘러싸인 서브쿼리의 깊이를 전혀 구분하지 않기 때문에, 서브쿼리 안에 있는 SELECT·FROM·WHERE도 바깥쪽 쿼리의 절과 똑같은 모양의 카드로 나란히 나열되어 어느 것이 중첩된 것인지 시각적으로 구분되지 않습니다. 또한 LEFT JOIN·RIGHT JOIN·INNER JOIN·WITH(CTE)는 카드 색상(배지)은 정확히 표시되지만, 이 키워드들에 대한 전용 설명 문구가 언어별 사전에 없어 원본 SQL 텍스트가 설명 칸에 그대로 다시 나타나는 경우가 있습니다.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>서브쿼리의 중첩 구조를 실제로 구분해서 보여주나요?</summary><p>아니요. 정규식이 괄호 깊이와 무관하게 문자열 전체에서 키워드 위치만 순서대로 찾기 때문에, 서브쿼리 안의 SELECT·FROM·WHERE도 바깥 쿼리의 절과 똑같이 평평하게 나열됩니다. 어떤 절이 서브쿼리 내부에 있는지는 카드 목록만 보고는 구분할 수 없습니다.</p></details>
+<details class="faq-item"><summary>LEFT JOIN이나 RIGHT JOIN을 쓰면 어떤 설명이 나오나요?</summary><p>배지 색상은 JOIN 계열로 올바르게 표시되지만, LEFT JOIN·RIGHT JOIN·INNER JOIN이라는 구체적인 키에 대한 설명 문구가 언어 사전에 따로 없어서, 상세 설명 없이 원본 조인 조건 텍스트가 설명 칸에 그대로 반복 표시됩니다. "왼쪽 테이블의 모든 행을 유지합니다" 같은 구체적 설명은 SQL에 수식어 없이 그냥 'JOIN'이라고만 썼을 때의 항목에만 연결되어 있습니다.</p></details>
+<details class="faq-item"><summary>WITH절(CTE)을 사용하면 설명이 나오나요?</summary><p>WITH 키워드도 카드로 분리되어 표시되지만, WITH절 전용 설명 문구는 준비돼 있지 않아 원본 텍스트가 그대로 다시 노출되는 형태로 나타납니다. CTE의 구조나 재사용 방식에 대한 설명은 제공되지 않습니다.</p></details>
+<details class="faq-item"><summary>인덱스 활용이나 SELECT * 지양 같은 최적화 팁도 제안해주나요?</summary><p>아니요. 이 도구는 절을 구분해 각 절이 무엇을 하는지 설명하는 데만 초점이 맞춰져 있으며, 코드 안에 성능 최적화 제안을 생성하는 로직은 없습니다.</p></details>
+<details class="faq-item"><summary>쿼리에 오류가 있으면 고쳐주나요?</summary><p>아니요. 오류 수정 기능은 없으며, 입력한 텍스트에서 키워드를 찾아 구조를 나눠 보여주는 것에 집중합니다. 문법 오류가 있어도 별도의 오류 메시지 없이 그냥 이상하게 잘린 카드가 나올 수 있습니다.</p></details>
+<details class="faq-item"><summary>MySQL·PostgreSQL·Oracle 방언 차이도 구분해서 설명하나요?</summary><p>아니요. 하나의 공통 키워드 목록을 기준으로 절을 나누므로 특정 DBMS 전용 문법은 인식하지 못하고, 표준적인 SELECT/FROM/WHERE/JOIN 계열 구조에 대한 일반적인 설명만 제공합니다.</p></details>
+<details class="faq-item"><summary>입력하는 동안 자동으로 설명이 갱신되나요?</summary><p>네, 입력을 멈춘 뒤 약 0.5초 후 자동으로 다시 분석해 카드가 갱신됩니다(디바운스 처리). 설명 버튼을 눌러 즉시 갱신할 수도 있습니다.</p></details>
+<details class="faq-item"><summary>입력한 SQL이 서버로 전송되나요?</summary><p>아니요. 정규식 매칭과 문자열 자르기 모두 브라우저 안에서만 이루어지며, 입력한 쿼리는 어디로도 전송되지 않습니다.</p></details>`
+  },
+  en:{h1Accent:'Query Explainer',sub:'Enter a SQL query and get a step-by-step explanation of each clause',backLink:'← All Tools',langBtn:'🌐 한국어',btnExplain:'Explain',btnSample:'Sample',btnClear:'Clear',emptyMsg:'Enter a SQL query and click Explain',
+    clauses:{
+      SELECT:{label:'SELECT',desc:(v)=>`Columns to retrieve: ${v}`,detail:(v)=>v.includes('*')?'* returns all columns.':v.match(/COUNT|SUM|AVG|MAX|MIN/)?'Contains aggregate functions.':''},
+      FROM:{label:'FROM',desc:(v)=>`Source table(s): ${v}`,detail:()=>'The primary table for the query.'},
+      JOIN:{label:'JOIN',desc:(v)=>`Join with another table: ${v}`,detail:(v)=>v.toUpperCase().startsWith('LEFT')?'LEFT JOIN: keeps all rows from the left table.':v.toUpperCase().startsWith('RIGHT')?'RIGHT JOIN: keeps all rows from the right table.':'INNER JOIN: returns only matching rows from both tables.'},
+      WHERE:{label:'WHERE',desc:(v)=>`Row filter condition: ${v}`,detail:(v)=>v.includes('AND')||v.includes('OR')?'Compound condition.':v.includes('LIKE')?'Pattern matching with LIKE.':v.includes('IN')?'IN clause: matches any value in a list.':''},
+      'GROUP BY':{label:'GROUP BY',desc:(v)=>`Group by columns: ${v}`,detail:()=>'Used with aggregate functions (COUNT, SUM, etc.).'},
+      HAVING:{label:'HAVING',desc:(v)=>`Group filter condition: ${v}`,detail:()=>'WHERE filters rows; HAVING filters aggregated groups.'},
+      'ORDER BY':{label:'ORDER BY',desc:(v)=>`Sort by: ${v}`,detail:(v)=>v.toUpperCase().includes('DESC')?'Sorted in descending order.':'Sorted in ascending order (default).'},
+      LIMIT:{label:'LIMIT',desc:(v)=>`Max rows to return: ${v}`,detail:()=>'Used for performance and pagination.'},
+      OFFSET:{label:'OFFSET',desc:(v)=>`Rows to skip: ${v}`,detail:()=>'Used with LIMIT for pagination.'},
+      INSERT:{label:'INSERT',desc:(v)=>`Insert data: ${v}`,detail:()=>'Adds new rows to the table.'},
+      UPDATE:{label:'UPDATE',desc:(v)=>`Update data: ${v}`,detail:()=>'Modifies existing row values.'},
+      DELETE:{label:'DELETE',desc:(v)=>`Delete data: ${v}`,detail:()=>'Removes rows from the table.'},
+      CREATE:{label:'CREATE',desc:(v)=>`Create: ${v}`,detail:()=>'Creates a new table or index.'},
+    },
+    seoHtml:`<h2>SQL Query Explainer</h2><p>This tool doesn\'t build a parse tree — it uses a single regex to find where keywords like SELECT, FROM, and WHERE appear in the text, then slices out the raw text between consecutive keywords into cards. Since it has no concept of parenthesis nesting depth, a subquery\'s own SELECT/FROM/WHERE get listed as flat cards identical in appearance to the outer query\'s clauses, with nothing visually distinguishing which ones are nested. LEFT JOIN, RIGHT JOIN, INNER JOIN, and WITH (CTE) also get the correct colored badge, but since there\'s no dedicated explanation text for those specific keywords in the language dictionary, the raw SQL text often just gets echoed back in the description field instead of an actual explanation.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>Does it actually show subquery nesting structure?</summary><p>No. Since the regex finds keyword positions across the whole string regardless of parenthesis depth, a subquery\'s SELECT/FROM/WHERE get listed flat, right alongside the outer query\'s clauses. There\'s no way to tell from the card list alone which clauses belong to a nested subquery.</p></details>
+<details class="faq-item"><summary>What explanation do I get for LEFT JOIN or RIGHT JOIN?</summary><p>The badge color is correctly shown as a JOIN type, but since there\'s no dictionary entry for the specific keys LEFT JOIN, RIGHT JOIN, or INNER JOIN, no detailed explanation appears — the raw join condition text just gets repeated in the description field instead. The specific explanation ("keeps all rows from the left table," etc.) is only wired up to the case where the SQL just says plain "JOIN" with no modifier.</p></details>
+<details class="faq-item"><summary>Does it explain a WITH clause (CTE)?</summary><p>The WITH keyword gets split into its own card, but there\'s no dedicated explanation text prepared for it, so the raw text just appears again instead. Nothing is explained about the CTE\'s structure or how it\'s reused.</p></details>
+<details class="faq-item"><summary>Does it suggest optimization tips like using indexes or avoiding SELECT *?</summary><p>No. This tool is focused entirely on splitting clauses and describing what each one does — there\'s no logic anywhere in the code that generates performance optimization suggestions.</p></details>
+<details class="faq-item"><summary>Will it fix errors in my query?</summary><p>No. There\'s no error-correction feature — it just finds keywords in whatever text you typed and splits it into cards. If there\'s a syntax error, you won\'t get an error message, just oddly-cut cards.</p></details>
+<details class="faq-item"><summary>Does it distinguish syntax differences between MySQL, PostgreSQL, Oracle, etc.?</summary><p>No. It splits clauses using one shared keyword list, so DBMS-specific syntax isn\'t recognized — it only provides generic explanations for standard SELECT/FROM/WHERE/JOIN-style structures.</p></details>
+<details class="faq-item"><summary>Does the explanation update automatically while I type?</summary><p>Yes — about 0.5 seconds after you stop typing, it automatically re-analyzes and refreshes the cards (debounced). You can also click the Explain button to refresh immediately.</p></details>
+<details class="faq-item"><summary>Is my SQL sent to a server?</summary><p>No. Both the regex matching and text slicing happen entirely in the browser — the query you type is never transmitted anywhere.</p></details>`
+  },
+};
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
+function cycleLang(){const i=LANGS.indexOf(_lang);_lang=LANGS[(i+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+function applyLang(){const t=_i18n[_lang];document.documentElement.lang=_lang;['h1Accent','subEl','backLink','langBtn','btnExplain','btnSample','btnClear'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id==='subEl'?'sub':id]||el.textContent;});document.getElementById('seoDiv').innerHTML=t.seoHtml;if(!document.getElementById('sqlIn').value)document.getElementById('resultArea').innerHTML='';else explain();}
+const CLAUSE_ORDER=['WITH','CREATE','INSERT','UPDATE','DELETE','SELECT','FROM','JOIN','LEFT JOIN','RIGHT JOIN','INNER JOIN','WHERE','GROUP BY','HAVING','ORDER BY','LIMIT','OFFSET'];
+const CLAUSE_BADGE={'SELECT':'badge-select','FROM':'badge-from','JOIN':'badge-join','LEFT JOIN':'badge-join','RIGHT JOIN':'badge-join','INNER JOIN':'badge-join','WHERE':'badge-where','GROUP BY':'badge-group','HAVING':'badge-having','ORDER BY':'badge-order','LIMIT':'badge-limit','OFFSET':'badge-limit','INSERT':'badge-insert','UPDATE':'badge-update','DELETE':'badge-delete','CREATE':'badge-create','WITH':'badge-other'};
+function parseSQL(sql){
+  const norm=sql.replace(/\s+/g,' ').trim();
+  const results=[];
+  const re=new RegExp(`\\b(${CLAUSE_ORDER.map(c=>c.replace(' ','\\s+')).join('|')})\\b`,'gi');
+  const matches=[];let m;while((m=re.exec(norm))!==null)matches.push({key:m[1].toUpperCase().replace(/\s+/,' '),idx:m.index});
+  for(let i=0;i<matches.length;i++){
+    const {key,idx}=matches[i];const end=i+1<matches.length?matches[i+1].idx:norm.length;
+    const raw=norm.slice(idx+key.length,end).trim();
+    results.push({key,val:raw||'—'});
+  }
+  return results;
+}
+function explain(){
+  const t=_i18n[_lang];const sql=document.getElementById('sqlIn').value.trim();
+  if(!sql){document.getElementById('resultArea').innerHTML=`<div class="empty-msg">${t.emptyMsg}</div>`;return;}
+  const clauses=parseSQL(sql);
+  if(!clauses.length){document.getElementById('resultArea').innerHTML=`<div class="empty-msg">${t.emptyMsg}</div>`;return;}
+  const html=clauses.map(({key,val})=>{
+    const cdef=t.clauses[key]||{label:key,desc:(v)=>v,detail:()=>''};
+    const badge=CLAUSE_BADGE[key]||'badge-other';
+    const desc=cdef.desc(val);const detail=cdef.detail(val);
+    return`<div class="clause-card"><span class="clause-badge ${badge}">${cdef.label||key}</span><div class="clause-body"><div class="clause-code">${val}</div><div class="clause-desc">${desc}</div>${detail?`<div class="clause-detail">${detail}</div>`:''}</div></div>`;
+  }).join('');
+  document.getElementById('resultArea').innerHTML=html;
+}
+let _autoTimer=null;
+function autoExplain(){clearTimeout(_autoTimer);_autoTimer=setTimeout(explain,500);}
+function loadSample(){document.getElementById('sqlIn').value=`SELECT u.name, COUNT(o.id) AS order_count\nFROM users u\nLEFT JOIN orders o ON u.id = o.user_id\nWHERE u.active = 1\nGROUP BY u.id\nHAVING COUNT(o.id) > 5\nORDER BY order_count DESC\nLIMIT 10`;explain();}
+function clearAll(){document.getElementById('sqlIn').value='';document.getElementById('resultArea').innerHTML='';}
+_lang=detectLang();applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<script src="related.js" defer=""></script>
+
+
+</body></html>

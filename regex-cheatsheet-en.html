@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regex Cheatsheet - Regular Expression Reference | MODOO HUB</title>
+<meta name="description" content="A complete reference covering regex special characters, quantifiers, groups, flags and anchors at a glance. A free cheatsheet with example code and a live regex tester.">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="canonical" href="https://modoohub.com/regex-cheatsheet-en.html">
+<link rel="alternate" hreflang="ko" href="https://modoohub.com/regex-cheatsheet.html">
+<link rel="alternate" hreflang="en" href="https://modoohub.com/regex-cheatsheet-en.html">
+<link rel="alternate" hreflang="x-default" href="https://modoohub.com/regex-cheatsheet.html">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="theme-instrument.css">
+<style>
+main{max-width:1000px;}
+.cheat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:24px;}
+.card-title{font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.07em;}
+table{width:100%;border-collapse:collapse;}
+td{padding:5px 0;font-size:12px;vertical-align:top;line-height:1.5;}
+td:first-child{font-family:var(--mono);color:var(--cyan);padding-right:12px;white-space:nowrap;font-size:13px;}
+td:last-child{color:var(--text-dim);}
+.tester-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:600px){.tester-row{grid-template-columns:1fr;}}
+input,textarea{width:100%;background:rgba(0,0,0,0.2);border:1px solid var(--glass-border);border-radius:6px;padding:8px 10px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;}
+input:focus,textarea:focus{border-color:var(--cyan);}
+textarea{resize:vertical;min-height:100px;line-height:1.6;}
+.result-box{background:rgba(0,0,0,0.2);border:1px solid var(--glass-border);border-radius:6px;padding:10px;font-family:var(--mono);font-size:12px;min-height:100px;line-height:1.8;max-height:200px;overflow:auto;}
+.match-hl{background:rgba(63,216,200,.2);color:var(--cyan);border-radius:2px;padding:0 2px;}
+.err{color:var(--danger);}
+.label{font-size:12px;color:var(--text-dim);letter-spacing:.07em;text-transform:uppercase;font-family:var(--sans);margin-bottom:6px;}
+footer{text-align:center;font-size:12px;color:var(--text-dim);margin-top:32px;}
+</style>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-NR6VJF0534"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','region':['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],'wait_for_update':500});gtag('js',new Date());gtag('config','G-NR6VJF0534');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Regex Cheatsheet","url":"https://modoohub.com/regex-cheatsheet-en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Complete regex cheatsheet with special characters, quantifiers, groups, anchors, and flags. Includes live regex tester."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Difference between \\d and [0-9]?","acceptedAnswer":{"@type":"Answer","text":"Functionally identical in most contexts. Even with the u (unicode) flag on, \\d itself still only means ASCII digits ([0-9]) — matching digits from other numeral systems requires a Unicode property escape like \\p{Nd}."}},{"@type":"Question","name":"Greedy vs lazy quantifiers?","acceptedAnswer":{"@type":"Answer","text":"Greedy (*) matches as much as possible first, then backtracks one character at a time on failure; lazy (*?) matches as little as possible first, then expands one character at a time on failure. Even when the final result looks the same, the number of backtracking steps — and therefore performance — can differ."}},{"@type":"Question","name":"What are lookahead and lookbehind?","acceptedAnswer":{"@type":"Answer","text":"(?=abc) is a lookahead: it matches a position followed by abc without including abc in the result. (?<=abc) is a lookbehind: the mirror image, matching a position preceded by abc. Both are zero-width assertions — they don't consume any characters."}},{"@type":"Question","name":"Capture vs non-capture group?","acceptedAnswer":{"@type":"Answer","text":"(...) is a capture group — you can reference the matched text later via $1, \\1, etc. (?:...) only groups, without adding an entry to the capture array, which makes it slightly lighter."}},{"@type":"Question","name":"When would I use the u (unicode) or y (sticky) flags?","acceptedAnswer":{"@type":"Answer","text":"u makes the engine correctly treat surrogate-pair characters (like many emoji) as a single character, and enables \\u{...} code point escapes and \\p{...} Unicode property escapes. y (sticky) only attempts a match starting exactly at lastIndex and never scans forward — unlike g, which scans the whole string — so it's for checking \"does this match starting right here.\" Toggle both in the live tester above to see how they actually change the results."}},{"@type":"Question","name":"Why does the match count show a number with no visible highlight?","acceptedAnswer":{"@type":"Answer","text":"This happens with patterns that produce zero-length matches, like a* against text with no \"a\" characters. The match is counted correctly, but since highlighting wraps matched characters and a zero-length match has nothing to wrap, nothing visible appears on screen."}},{"@type":"Question","name":"Can regex cause performance issues?","acceptedAnswer":{"@type":"Answer","text":"Nested quantifiers, like (a+)+, can trigger \"catastrophic backtracking\" — an exponential blowup in backtracking attempts depending on the input — which can make the browser appear to freeze. For complex patterns, it's safer to avoid nested quantifiers or restructure with atomic-group-like patterns where possible."}},{"@type":"Question","name":"Is there a regex generator tool?","acceptedAnswer":{"@type":"Answer","text":"Yes — regex-generator lets you auto-generate patterns for email, URL, phone, and more."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modoohub.com/regex-cheatsheet-en.html">
+<meta property="og:title" content="Regex Cheatsheet - Regular Expression Reference | MODOO HUB">
+<meta property="og:description" content="A complete reference covering regex special characters, quantifiers, groups, flags and anchors at a glance. A free cheatsheet with example code and a live regex tester.">
+<meta property="og:image" content="https://modoohub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Regex Cheatsheet - Regular Expression Reference | MODOO HUB">
+<meta name="twitter:description" content="A complete reference covering regex special characters, quantifiers, groups, flags and anchors at a glance. A free cheatsheet with example code and a live regex tester.">
+<meta name="twitter:image" content="https://modoohub.com/og-image.png">
+<script src="/consent.js"></script>
+<script src="/mh-i18n-common.js" defer=""></script>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <span class="header-label">MODOO HUB</span>
+  <a href="index.html" class="back-link" id="backLink">← All Tools</a>
+  <div class="header-actions"><button onclick="try{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}catch(e){}location.href='regex-cheatsheet.html?lang=ko'" type="button" class="lang-toggle" id="langBtn">🌐 한국어</button></div>
+</header>
+<nav class="tool-nav" aria-label="Tool categories"><a href="guides/index.html" data-en="📚 Guides">📚 Guides</a><a href="category/finance-calculators.html" data-en="Finance Calculators">Finance Calculators</a><a href="category/health-calculators.html" data-en="Health Calculators">Health Calculators</a><a href="category/date-time-tools.html" data-en="Date &amp; Time Tools">Date &amp; Time Tools</a><a href="category/data-tools.html" data-en="Data Formatter Tools">Data Formatter Tools</a><a href="category/security-tools.html" data-en="Security &amp; Encoding">Security &amp; Encoding</a><a href="category/text-tools.html" data-en="Text Tools">Text Tools</a><a href="category/ai-tools.html" data-en="AI Tools">AI Tools</a><a href="category/developer-tools.html" data-en="Developer Tools" aria-current="page">Developer Tools</a><a href="category/image-tools.html" data-en="Image Tools">Image Tools</a><a href="category/pdf-tools.html" data-en="PDF Tools">PDF Tools</a><a href="category/generator-tools.html" data-en="Generator Tools">Generator Tools</a></nav>
+<main id="main" tabindex="-1">
+  <div class="eyebrow" data-eyebrow-src="Developer · Instrument">Developer · Instrument</div>
+  <h1>Regex <span id="h1b">Cheatsheet</span></h1>
+  <p class="subtitle" id="subEl">Complete regex reference with special chars, quantifiers, groups + live tester</p>
+
+  <div class="card">
+    <div class="field-label" id="labelTester">Live Regex Tester</div>
+    <div class="tester-row">
+      <div>
+        <label class="label" id="labelRegex" for="regexIn">Regex (without / /)</label><input id="regexIn" placeholder="[a-z]+" oninput="runTest()">
+        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-muted)"><input type="checkbox" id="fG" checked="" onchange="runTest()"> g</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-muted)"><input type="checkbox" id="fI" onchange="runTest()"> i</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-muted)"><input type="checkbox" id="fM" onchange="runTest()"> m</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-muted)"><input type="checkbox" id="fS" onchange="runTest()"> s (dotAll)</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-muted)"><input type="checkbox" id="fU" onchange="runTest()"> u (unicode)</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-muted)"><input type="checkbox" id="fY" onchange="runTest()"> y (sticky)</label>
+        </div>
+        <label class="label" style="margin-top:8px" id="labelText" for="testText">Test Text</label><textarea id="testText" placeholder="Hello World 123" oninput="runTest()"></textarea>
+      </div>
+      <div>
+        <div class="label" id="labelResult">Result (matches highlighted)</div>
+        <div class="result-box" id="resultBox"></div>
+        <div id="matchCount" style="font-size:11px;color:var(--text-dim);margin-top:6px;font-family:'DM Mono',monospace;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cheat-grid" id="cheatGrid"><div class="card"><div class="card-title">Character Classes</div><div class="tbl-scroll" tabindex="0" role="region" aria-label="Table (scrollable)"><table><tbody><tr><td>.</td><td>Any char except newline</td></tr><tr><td>\d</td><td>Digit [0-9]</td></tr><tr><td>\D</td><td>Non-digit</td></tr><tr><td>\w</td><td>Word char [a-zA-Z0-9_]</td></tr><tr><td>\W</td><td>Non-word char</td></tr><tr><td>\s</td><td>Whitespace (space/tab/newline)</td></tr><tr><td>\S</td><td>Non-whitespace</td></tr><tr><td>[abc]</td><td>a, b, or c</td></tr><tr><td>[^abc]</td><td>Not a, b, or c</td></tr><tr><td>[a-z]</td><td>a through z</td></tr></tbody></table></div></div><div class="card"><div class="card-title">Anchors</div><div class="tbl-scroll" tabindex="0" role="region" aria-label="Table (scrollable)"><table><tbody><tr><td>^</td><td>Start of string/line</td></tr><tr><td>$</td><td>End of string/line</td></tr><tr><td>\b</td><td>Word boundary</td></tr><tr><td>\B</td><td>Non-word boundary</td></tr></tbody></table></div></div><div class="card"><div class="card-title">Quantifiers</div><div class="tbl-scroll" tabindex="0" role="region" aria-label="Table (scrollable)"><table><tbody><tr><td>*</td><td>0 or more</td></tr><tr><td>+</td><td>1 or more</td></tr><tr><td>?</td><td>0 or 1</td></tr><tr><td>{n}</td><td>Exactly n</td></tr><tr><td>{n,}</td><td>n or more</td></tr><tr><td>{n,m}</td><td>n to m</td></tr><tr><td>*?</td><td>0+ (lazy)</td></tr><tr><td>+?</td><td>1+ (lazy)</td></tr><tr><td>??</td><td>0 or 1 (lazy)</td></tr></tbody></table></div></div><div class="card"><div class="card-title">Groups &amp; Alternation</div><div class="tbl-scroll" tabindex="0" role="region" aria-label="Table (scrollable)"><table><tbody><tr><td>(abc)</td><td>Capture group</td></tr><tr><td>(?:abc)</td><td>Non-capture group</td></tr><tr><td>(?<n>abc)</n></td><td>Named capture</td></tr><tr><td>a|b</td><td>a or b</td></tr><tr><td>(?=abc)</td><td>Positive lookahead</td></tr><tr><td>(?!abc)</td><td>Negative lookahead</td></tr><tr><td>(?&lt;=abc)</td><td>Positive lookbehind</td></tr><tr><td>(?<!--abc)</td--></td><td>Negative lookbehind</td></tr></tbody></table></div></div><div class="card"><div class="card-title">Escapes</div><div class="tbl-scroll" tabindex="0" role="region" aria-label="Table (scrollable)"><table><tbody><tr><td>\.</td><td>Literal dot</td></tr><tr><td>\*</td><td>Literal *</td></tr><tr><td>\+</td><td>Literal +</td></tr><tr><td>\?</td><td>Literal ?</td></tr><tr><td>\\</td><td>Literal backslash</td></tr></tbody></table></div></div><div class="card"><div class="card-title">Flags</div><div class="tbl-scroll" tabindex="0" role="region" aria-label="Table (scrollable)"><table><tbody><tr><td>g</td><td>Global search</td></tr><tr><td>i</td><td>Case-insensitive</td></tr><tr><td>m</td><td>Multiline (^ $ per line)</td></tr><tr><td>s</td><td>DotAll (. matches newline)</td></tr><tr><td>u</td><td>Unicode mode</td></tr><tr><td>y</td><td>Sticky search</td></tr></tbody></table></div></div></div>
+  <div class="seo" id="seoDiv"><p style="font-size:13px;margin-bottom:16px;"><a href="guides/regex-zero-width-match-count-not-visible-en.html" style="color:var(--cyan);">📖 Why the match count shows up but no highlight appears →</a></p><h2>Regex Cheatsheet</h2><p>A complete reference for regular expression special characters, quantifiers, groups, anchors, and flags. The live tester lets you toggle all six flags JavaScript's RegExp supports — g (global), i (case-insensitive), m (multiline), s (dotAll), <strong>u (unicode), and y (sticky)</strong> — as checkboxes and see how the match results actually change. One caveat: highlighting works by wrapping matched characters in a span, so a zero-length match (an empty-string match, like what <code>a*</code> produces against text with no "a") is still counted correctly in the match count but renders as a zero-width span you can't see — the match is real, it's just visually invisible. Covers <strong>JavaScript, Python, Java, PHP</strong> and most languages that use standard regex syntax.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>Difference between \d and [0-9]?</summary><p>Functionally identical in most contexts. Even with the u (unicode) flag on, \d itself still only means ASCII digits ([0-9]) — matching digits from other numeral systems requires a Unicode property escape like \p{Nd}.</p></details>
+<details class="faq-item"><summary>Greedy vs lazy quantifiers?</summary><p>Greedy (*) matches as much as possible first, then backtracks one character at a time on failure; lazy (*?) matches as little as possible first, then expands one character at a time on failure. Even when the final result looks the same, the number of backtracking steps — and therefore performance — can differ.</p></details>
+<details class="faq-item"><summary>What are lookahead and lookbehind?</summary><p>(?=abc) is a lookahead: it matches a position followed by abc without including abc in the result. (?&lt;=abc) is a lookbehind: the mirror image, matching a position preceded by abc. Both are zero-width assertions — they don't consume any characters.</p></details>
+<details class="faq-item"><summary>Capture vs non-capture group?</summary><p>(...) is a capture group — you can reference the matched text later via $1, \1, etc. (?:...) only groups, without adding an entry to the capture array, which makes it slightly lighter.</p></details>
+<details class="faq-item"><summary>When would I use the u (unicode) or y (sticky) flags?</summary><p>u makes the engine correctly treat surrogate-pair characters (like many emoji) as a single character, and enables \u{...} code point escapes and \p{...} Unicode property escapes. y (sticky) only attempts a match starting exactly at lastIndex and never scans forward — unlike g, which scans the whole string — so it's for checking "does this match starting right here." Toggle both in the live tester above to see how they actually change the results.</p></details>
+<details class="faq-item"><summary>Why does the match count show a number with no visible highlight?</summary><p>This happens with patterns that produce zero-length matches, like <code>a*</code> against text with no "a" characters. The match is counted correctly, but since highlighting wraps matched characters and a zero-length match has nothing to wrap, nothing visible appears on screen.</p></details>
+<details class="faq-item"><summary>Can regex cause performance issues?</summary><p>Nested quantifiers, like (a+)+, can trigger "catastrophic backtracking" — an exponential blowup in backtracking attempts depending on the input — which can make the browser appear to freeze. For complex patterns, it's safer to avoid nested quantifiers or restructure with atomic-group-like patterns where possible.</p></details>
+<details class="faq-item"><summary>Is there a regex generator tool?</summary><p>Yes — regex-generator lets you auto-generate patterns for email, URL, phone, and more.</p></details></div>
+</main>
+<script>
+const SECTIONS={
+  ko:[
+    {title:'문자 클래스',rows:[['.',  '개행 제외 임의 문자'],[`\\d`,'숫자 [0-9]'],[`\\D`,'비숫자'],[`\\w`,'단어문자 [a-zA-Z0-9_]'],[`\\W`,'비단어문자'],[`\\s`,'공백(스페이스·탭·개행)'],[`\\S`,'비공백'],[`[abc]`,'a, b, c 중 하나'],[`[^abc]`,'a·b·c 제외'],[`[a-z]`,'a~z 중 하나']]},
+    {title:'앵커',rows:[['^','문자열(줄) 시작'],['$','문자열(줄) 끝'],[`\\b`,'단어 경계'],[`\\B`,'비단어경계'],[`\\A`,'문자열 시작'],[`\\Z`,'문자열 끝(일부 엔진)']]},
+    {title:'수량자',rows:[['*','0회 이상'],['+','1회 이상'],['?','0 또는 1회'],['{n}','정확히 n회'],['{n,}','n회 이상'],['{n,m}','n~m회'],[`*?`,  '0회 이상 (게으른)'],[`+?`,'1회 이상 (게으른)'],['??','0·1회 (게으른)']]},
+    {title:'그룹·대안',rows:[['(abc)','캡처 그룹'],[`(?:abc)`,'비캡처 그룹'],[`(?<n>abc)`,'네임드 캡처'],[`a|b`,'a 또는 b'],[`(?=abc)`,'전방 긍정 탐색'],[`(?!abc)`,'전방 부정 탐색'],[`(?<=abc)`,'후방 긍정 탐색'],[`(?<!abc)`,'후방 부정 탐색']]},
+    {title:'이스케이프',rows:[[`\\.`,'리터럴 점'],[`\\*`,'리터럴 *'],[`\\+`,'리터럴 +'],[`\\?`,'리터럴 ?'],[`\\(\\)`,'리터럴 괄호'],[`\\[\\]`,'리터럴 대괄호'],[`\\\\`,'리터럴 백슬래시']]},
+    {title:'플래그',rows:[['g','전체 검색 (global)'],['i','대소문자 무시'],['m','다중행 (^ $ 각 줄)'],['s','dotAll (. 개행 포함)'],['u','유니코드 모드'],['y','끈적 검색 (sticky)']]}
+  ]
+};
+SECTIONS.en=[
+  {title:'Character Classes',rows:[['.',  'Any char except newline'],[`\\d`,'Digit [0-9]'],[`\\D`,'Non-digit'],[`\\w`,'Word char [a-zA-Z0-9_]'],[`\\W`,'Non-word char'],[`\\s`,'Whitespace (space/tab/newline)'],[`\\S`,'Non-whitespace'],[`[abc]`,'a, b, or c'],[`[^abc]`,'Not a, b, or c'],[`[a-z]`,'a through z']]},
+  {title:'Anchors',rows:[['^','Start of string/line'],['$','End of string/line'],[`\\b`,'Word boundary'],[`\\B`,'Non-word boundary']]},
+  {title:'Quantifiers',rows:[['*','0 or more'],['+','1 or more'],['?','0 or 1'],['{n}','Exactly n'],['{n,}','n or more'],['{n,m}','n to m'],[`*?`,'0+ (lazy)'],[`+?`,'1+ (lazy)'],['??','0 or 1 (lazy)']]},
+  {title:'Groups & Alternation',rows:[['(abc)','Capture group'],[`(?:abc)`,'Non-capture group'],[`(?<n>abc)`,'Named capture'],[`a|b`,'a or b'],[`(?=abc)`,'Positive lookahead'],[`(?!abc)`,'Negative lookahead'],[`(?<=abc)`,'Positive lookbehind'],[`(?<!abc)`,'Negative lookbehind']]},
+  {title:'Escapes',rows:[[`\\.`,'Literal dot'],[`\\*`,'Literal *'],[`\\+`,'Literal +'],[`\\?`,'Literal ?'],[`\\\\`,'Literal backslash']]},
+  {title:'Flags',rows:[['g','Global search'],['i','Case-insensitive'],['m','Multiline (^ $ per line)'],['s','DotAll (. matches newline)'],['u','Unicode mode'],['y','Sticky search']]}
+];
+const _i18n={
+  ko:{pageTitle:'정규식 치트시트 - Regex 특수문자·패턴 참조표 | MODOO HUB',h1b:'치트시트',sub:'정규식 특수문자·패턴 완전 참조표 + 실시간 테스터',backLink:'← 모두의 툴',langBtn:'🌐 EN',labelTester:'실시간 Regex 테스터',labelRegex:'정규식 (/ / 없이)',labelText:'테스트 텍스트',labelResult:'결과 (매칭 하이라이트)',matchCount:(n)=>`${n}개 매칭`,noMatch:'매칭 없음',
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/regex-zero-width-match-count-not-visible.html" style="color:var(--cyan);">📖 정규식 매칭 개수는 뜨는데 하이라이트가 안 보이는 이유 가이드 보기</a></p><h2>정규식 치트시트란?</h2><p>정규식(Regex)의 모든 특수문자, 수량자, 그룹, 앵커, 플래그를 한눈에 볼 수 있는 참조표입니다. 실시간 테스터는 JavaScript RegExp가 지원하는 6개 플래그 중 g(전역)·i(대소문자 무시)·m(다중행)·s(dotAll)·<strong>u(유니코드)·y(sticky)</strong>까지 모두 체크박스로 켜고 끄며 실제 매칭 결과 변화를 확인할 수 있습니다. 다만 매칭 결과 하이라이트는 문자를 실제로 감싸는 방식이라, <code>a*</code>처럼 길이 0짜리 매칭(빈 문자열 매칭)이 발생하면 "매칭 개수"에는 정상적으로 카운트되지만 화면에는 폭이 0이라 아무것도 보이지 않을 수 있습니다 — 매칭 자체가 없는 게 아니라 시각적으로만 안 보이는 것이니 참고하세요. <strong>JavaScript, Python, Java, PHP</strong> 등 대부분의 언어에 적용되는 표준 정규식 문법을 다룹니다.</p>
+<h2 class="seo-sub">자주 묻는 질문</h2>
+<details class="faq-item"><summary>\\d와 [0-9]의 차이는?</summary><p>기본적으로 동일합니다. 단, u(유니코드) 플래그를 켠 상태에서 \\p{Nd}처럼 유니코드 속성 이스케이프를 쓰면 아랍 숫자 외의 다른 문자 체계 숫자도 포함할 수 있는데, \\d 자체는 유니코드 모드에서도 여전히 ASCII 숫자([0-9])만 의미합니다.</p></details>
+<details class="faq-item"><summary>욕심쟁이(greedy)와 게으른(lazy) 수량자 차이는?</summary><p>욕심쟁이(*)는 가능한 많이 매칭한 뒤 실패하면 한 글자씩 양보하며 되돌아가고, 게으른(*?)은 가능한 적게 매칭한 뒤 실패하면 한 글자씩 늘려가며 다시 시도합니다. 결과가 같아 보여도 백트래킹 횟수가 달라 성능 차이가 날 수 있습니다.</p></details>
+<details class="faq-item"><summary>전방 탐색(lookahead)과 후방 탐색(lookbehind)은 무엇인가요?</summary><p>(?=abc)는 뒤에 abc가 오는 위치를 찾되 abc 자체는 매칭 결과에 포함하지 않는 전방 탐색이고, (?&lt;=abc)는 반대로 앞에 abc가 있는 위치를 찾는 후방 탐색입니다. 둘 다 "너비 0" 어서션이라 실제 문자를 소비하지 않습니다.</p></details>
+<details class="faq-item"><summary>캡처 그룹과 비캡처 그룹의 차이는?</summary><p>(...)는 캡처 그룹으로 매칭 내용을 $1, \\1 등으로 나중에 참조할 수 있고, (?:...)는 그룹화만 하고 참조는 불가능한 대신 캡처 배열에 항목이 늘지 않아 약간 더 가볍습니다.</p></details>
+<details class="faq-item"><summary>u(유니코드)·y(sticky) 플래그는 언제 사용하나요?</summary><p>u 플래그는 서로게이트 페어로 이루어진 이모지 등을 하나의 문자로 올바르게 처리하고 \\u{...} 코드포인트 이스케이프와 \\p{...} 유니코드 속성 이스케이프를 활성화합니다. y(sticky) 플래그는 lastIndex 위치에서만 매칭을 시도하고 앞으로 스캔하지 않아, g 플래그처럼 문자열 전체를 훑지 않고 "정확히 여기서부터 매칭되는가"만 확인할 때 씁니다. 이 페이지의 실시간 테스터에서 두 플래그를 모두 켜고 끄며 실제 매칭 결과가 어떻게 달라지는지 확인할 수 있습니다.</p></details>
+<details class="faq-item"><summary>매칭 개수는 표시되는데 하이라이트가 안 보이는 경우가 있나요?</summary><p>네, <code>a*</code>처럼 길이 0짜리(빈 문자열) 매칭이 발생하는 패턴을 사용하면 그렇습니다. 매칭 자체는 정상적으로 카운트되지만, 하이라이트가 문자를 감싸는 방식이라 폭이 0인 매칭은 화면에 아무것도 보이지 않게 표시됩니다.</p></details>
+<details class="faq-item"><summary>정규식 성능 이슈가 생길 수 있나요?</summary><p>중첩된 수량자((a+)+처럼)는 입력에 따라 백트래킹 경우의 수가 지수적으로 늘어나는 "파국적 백트래킹(catastrophic backtracking)"을 일으켜 브라우저가 멈춘 것처럼 보일 수 있습니다. 복잡한 패턴은 가능하면 수량자 중첩을 피하거나 원자 그룹으로 대체하는 것이 안전합니다.</p></details>
+<details class="faq-item"><summary>정규식 생성기 도구도 있나요?</summary><p>regex-generator 도구에서 이메일, URL, 전화번호 등 패턴별 정규식을 자동 생성할 수 있습니다.</p></details>`
+  },
+  en:{pageTitle:'Regex Cheatsheet - Regular Expression Reference | MODOO HUB',h1b:'Cheatsheet',sub:'Complete regex reference with special chars, quantifiers, groups + live tester',backLink:'← All Tools',langBtn:'🌐 한국어',labelTester:'Live Regex Tester',labelRegex:'Regex (without / /)',labelText:'Test Text',labelResult:'Result (matches highlighted)',matchCount:(n)=>`${n} match${n===1?'':'es'}`,noMatch:'No matches',
+    seoHtml:`<p style="font-size:13px;margin-bottom:16px;"><a href="guides/regex-zero-width-match-count-not-visible-en.html" style="color:var(--cyan);">📖 Why the match count shows up but no highlight appears →</a></p><h2>Regex Cheatsheet</h2><p>A complete reference for regular expression special characters, quantifiers, groups, anchors, and flags. The live tester lets you toggle all six flags JavaScript's RegExp supports — g (global), i (case-insensitive), m (multiline), s (dotAll), <strong>u (unicode), and y (sticky)</strong> — as checkboxes and see how the match results actually change. One caveat: highlighting works by wrapping matched characters in a span, so a zero-length match (an empty-string match, like what <code>a*</code> produces against text with no "a") is still counted correctly in the match count but renders as a zero-width span you can't see — the match is real, it's just visually invisible. Covers <strong>JavaScript, Python, Java, PHP</strong> and most languages that use standard regex syntax.</p>
+<h2 class="seo-sub">FAQ</h2>
+<details class="faq-item"><summary>Difference between \\d and [0-9]?</summary><p>Functionally identical in most contexts. Even with the u (unicode) flag on, \\d itself still only means ASCII digits ([0-9]) — matching digits from other numeral systems requires a Unicode property escape like \\p{Nd}.</p></details>
+<details class="faq-item"><summary>Greedy vs lazy quantifiers?</summary><p>Greedy (*) matches as much as possible first, then backtracks one character at a time on failure; lazy (*?) matches as little as possible first, then expands one character at a time on failure. Even when the final result looks the same, the number of backtracking steps — and therefore performance — can differ.</p></details>
+<details class="faq-item"><summary>What are lookahead and lookbehind?</summary><p>(?=abc) is a lookahead: it matches a position followed by abc without including abc in the result. (?&lt;=abc) is a lookbehind: the mirror image, matching a position preceded by abc. Both are zero-width assertions — they don't consume any characters.</p></details>
+<details class="faq-item"><summary>Capture vs non-capture group?</summary><p>(...) is a capture group — you can reference the matched text later via $1, \\1, etc. (?:...) only groups, without adding an entry to the capture array, which makes it slightly lighter.</p></details>
+<details class="faq-item"><summary>When would I use the u (unicode) or y (sticky) flags?</summary><p>u makes the engine correctly treat surrogate-pair characters (like many emoji) as a single character, and enables \\u{...} code point escapes and \\p{...} Unicode property escapes. y (sticky) only attempts a match starting exactly at lastIndex and never scans forward — unlike g, which scans the whole string — so it's for checking "does this match starting right here." Toggle both in the live tester above to see how they actually change the results.</p></details>
+<details class="faq-item"><summary>Why does the match count show a number with no visible highlight?</summary><p>This happens with patterns that produce zero-length matches, like <code>a*</code> against text with no "a" characters. The match is counted correctly, but since highlighting wraps matched characters and a zero-length match has nothing to wrap, nothing visible appears on screen.</p></details>
+<details class="faq-item"><summary>Can regex cause performance issues?</summary><p>Nested quantifiers, like (a+)+, can trigger "catastrophic backtracking" — an exponential blowup in backtracking attempts depending on the input — which can make the browser appear to freeze. For complex patterns, it's safer to avoid nested quantifiers or restructure with atomic-group-like patterns where possible.</p></details>
+<details class="faq-item"><summary>Is there a regex generator tool?</summary><p>Yes — regex-generator lets you auto-generate patterns for email, URL, phone, and more.</p></details>`
+  },
+};
+const LANGS=['ko','en'];
+let _lang='ko';
+function detectLang(){const u=new URLSearchParams(location.search).get('lang');if(u&&_i18n[u])return u;const s=localStorage.getItem('modoo_lang');if(s&&_i18n[s])return s;const n=(navigator.language||'').slice(0,2);return n==='zh'?'en':n==='ja'?'en':n==='ko'?'ko':'en';}
+function cycleLang(){const idx=LANGS.indexOf(_lang);_lang=LANGS[(idx+1)%LANGS.length];localStorage.setItem('modoo_lang',_lang);const u=new URL(location.href);u.searchParams.set('lang',_lang);history.replaceState({},'',u);applyLang();}
+function applyLang(){const t=_i18n[_lang];document.documentElement.lang=_lang;document.title=t.pageTitle;
+  document.getElementById('h1b').textContent=t.h1b;document.getElementById('subEl').textContent=t.sub;
+  document.getElementById('backLink').textContent=t.backLink;document.getElementById('langBtn').textContent=t.langBtn;
+  document.getElementById('labelTester').textContent=t.labelTester;document.getElementById('labelRegex').textContent=t.labelRegex;
+  document.getElementById('labelText').textContent=t.labelText;document.getElementById('labelResult').textContent=t.labelResult;
+  document.getElementById('seoDiv').innerHTML=t.seoHtml;
+  renderCheat();runTest();
+}
+function renderCheat(){
+  const secs=SECTIONS[_lang]||SECTIONS.ko;
+  document.getElementById('cheatGrid').innerHTML=secs.map(s=>`<div class="card"><div class="card-title">${s.title}</div><table>${s.rows.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table></div>`).join('');
+}
+function runTest(){
+  const t=_i18n[_lang];const pat=document.getElementById('regexIn').value;const text=document.getElementById('testText').value;
+  const box=document.getElementById('resultBox');const cnt=document.getElementById('matchCount');
+  if(!pat){box.textContent=text;cnt.textContent='';return;}
+  let flags='';
+  if(document.getElementById('fG').checked)flags+='g';if(document.getElementById('fI').checked)flags+='i';
+  if(document.getElementById('fM').checked)flags+='m';if(document.getElementById('fS').checked)flags+='s';
+  if(document.getElementById('fU').checked)flags+='u';if(document.getElementById('fY').checked)flags+='y';
+  try{
+    const re=new RegExp(pat,flags);const matches=[...text.matchAll(new RegExp(pat,flags.includes('g')?flags:flags+'g'))];
+    if(matches.length===0){box.textContent=text;cnt.textContent=t.noMatch;cnt.style.color='var(--danger)';return;}
+    cnt.textContent=t.matchCount(matches.length);cnt.style.color='var(--good)';
+    let result='';let last=0;
+    matches.forEach(m=>{result+=escHtml(text.slice(last,m.index));result+=`<span class="match-hl">${escHtml(m[0])}</span>`;last=m.index+m[0].length;});
+    result+=escHtml(text.slice(last));box.innerHTML=result;
+  }catch(e){box.innerHTML=`<span class="err">Error: ${e.message}</span>`;cnt.textContent='';}
+}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+['fG','fI','fM','fS','fU','fY'].forEach(id=>document.getElementById(id).addEventListener('change',runTest));
+_lang=detectLang();applyLang();
+</script>
+<script src="theme-instrument.js" defer=""></script>
+<footer style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:48px;padding:24px;">© 2026 MODOO HUB · <a href="privacy.html" style="color:var(--text-dim);text-decoration:none;">Privacy Policy</a> · <a href="about.html" style="color:var(--text-dim);text-decoration:none;">About</a> · <a href="contact.html" style="color:var(--text-dim);text-decoration:none;">Contact</a> · <a href="terms.html" style="color:var(--text-dim);text-decoration:none;">Terms</a></footer>
+<script src="related.js" defer=""></script>
+
+
+</body></html>
