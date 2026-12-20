@@ -6,6 +6,7 @@ const sg=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='st
 return {sig,lang:document.documentElement.lang,title:document.title,els:document.querySelectorAll('*').length,txt:t,han,hscroll:document.documentElement.scrollWidth>innerWidth+1,
  rt:document.querySelectorAll('.rt-section').length,consent:document.querySelectorAll('#mh-consent').length,skip:document.querySelectorAll('a.skip-link').length,foot:document.querySelectorAll('footer').length,
  canon:(document.querySelector('link[rel=canonical]')||{}).href,hl:[...document.querySelectorAll('link[rel=alternate]')].map(l=>l.hreflang).join(','),
+ blob:document.querySelectorAll('[src^="blob:"],[src*="localhost"],[href^="blob:"]').length,
  btn:(document.querySelector('.lang-toggle,#langBtn')||{}).textContent}})()`;
 http.get('http://127.0.0.1:'+process.env.PORT+'/json', r => { let d = ''; r.on('data', c => d += c); r.on('end', async () => {
   const t = JSON.parse(d).filter(x => x.type === 'page'); const ws = new WebSocket(t[0].webSocketDebuggerUrl);
@@ -27,7 +28,7 @@ http.get('http://127.0.0.1:'+process.env.PORT+'/json', r => { let d = ''; r.on('
     const norm = x => (x || '').replace(/\d+/g, '#');
     const rec = { slug: s, lang: sta.lang, titleEq: ref.title === sta.title, elsRef: ref.els, elsSta: sta.els, txtEq: ref.txt === sta.txt, txtEqNum: norm(ref.txt) === norm(sta.txt),
       hanRef: ref.han, hanSta: sta.han, errsRef: ref.errs, errsSta: sta.errs, hscroll: sta.hscroll, rt: sta.rt, consent: sta.consent, skip: sta.skip, footRef: ref.foot, footSta: sta.foot,
-      canon: sta.canon, hl: sta.hl, btn: sta.btn };
+      canon: sta.canon, hl: sta.hl, blob: sta.blob, btn: sta.btn };
     rec.sigDiff = {}; for (const k of new Set([...Object.keys(ref.sig||{}), ...Object.keys(sta.sig||{})])) { const x = (ref.sig||{})[k]||0, y = (sta.sig||{})[k]||0; if (x !== y) rec.sigDiff[k] = x + '->' + y }
     if (!rec.txtEqNum) { const a = ref.txt, b = sta.txt; let i = 0; while (i < a.length && a[i] === b[i]) i++; rec.diffAt = [a.slice(Math.max(0, i - 30), i + 60), (b || '').slice(Math.max(0, i - 30), i + 60)]; }
     out.write(JSON.stringify(rec) + '\n');

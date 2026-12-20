@@ -9,6 +9,8 @@ const EXTRACT = `(()=>{
   const root=document.documentElement.cloneNode(true);
   const rm=s=>root.querySelectorAll(s).forEach(e=>e.remove());
   rm('#mh-consent');rm('a.skip-link');rm('style#rt-style');rm('style#mh-layout-fix');rm('.rt-section');rm('script[data-rt-bc]');
+  // 로드 시 스크립트가 DOM에 넣은 런타임 전용 URL(blob:, localhost)은 정적 스냅샷에서 걷어낸다.
+  root.querySelectorAll('*').forEach(e=>{['src','srcset','poster','href'].forEach(a=>{const v=e.getAttribute(a)||'';if(/^(blob:|filesystem:)|^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(v)){if(a==='href')e.removeAttribute(a);else e.remove();}})});
   if(!src.querySelector('meta[name="theme-color"]')){const m=root.querySelector('meta[name="theme-color"]');if(m)m.remove()}
   const faq=[...document.querySelectorAll('.faq-item, details.faq-item')].map(d=>{const s=d.querySelector('summary'),p=d.querySelector('p, .a, div');return s&&p?{q:s.textContent.trim().replace(/^Q\\.\\s*/,''),a:p.textContent.trim()}:null}).filter(Boolean);
   return {html:root.outerHTML,title:document.title,lang:document.documentElement.lang,faq,

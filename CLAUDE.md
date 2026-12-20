@@ -3,12 +3,12 @@
 ## 프로젝트 개요
 - **사이트**: https://modoohub.com
 - **구성**: 단일 HTML 파일 집합 (SPA 아님, 각 툴마다 별도 .html)
-- **현재 툴 수**: 319개 (실측 3종 일치 — CATEGORY_MAP 319개 = 실제 도구 페이지 319개 = 홈페이지 도구 카드 중 도구 링크 319개. 홈페이지 tool-card 앵커 중 8개는 가이드 링크라 도구 수에서 제외 — Pass 4(2026-12-11)에서 정정)
-- **HTML 파일**: 394개 (루트 기준, 스텁·카테고리·법적 페이지 포함)
-- **sitemap.xml**: 766 URL 항목 (루트 334 + 가이드 431 + 홈 1, 2026-12-11 실측)
+- **노출 툴 수**: **312개** (2026-12-20 실측 — CATEGORY_MAP 319개 = 노출 312개 + canonical 통합 noindex 7개(apr-calculator·emi-calculator·gst-calculator·loan-payoff-calculator·salary-per-hour-calculator·salary-reverse·sip-calculator). 홈·카테고리 허브·about·llms.txt 모두 312 기준)
+- **HTML 파일**: **1,235개** (루트 704: KO 393·EN 311 / category 22 / guides 509, 2026-12-20 실측)
+- **sitemap.xml**: **1,106 URL 항목** (도구 626 = KO 315·EN 311 / 가이드 457 = KO 229·EN 228 / 카테고리 22 / 홈 1, 2026-12-20 실측)
 - **카테고리 허브**: /category/ 디렉토리, 11개 HTML (category-i18n.js는 2026-12-13 삭제됨 — 어느 파일도 로드하지 않는 데드 파일이었음)
 - **카테고리 허브 영어판**: `/category/SLUG-en.html` 11개 (2026-12-17). 한국어 허브는 `mh-i18n.js` + 인라인 `_i18n`/`CARD_EN`로 페이지 안 전환, 영어판은 정적 영어 + hreflang ko/en/x-default. 도구 카드 영어 이름·설명은 `index.html`의 en 사전(`toolXxxName/Desc`)을 재사용. 허브 문구를 고치면 ko·en 두 파일을 같이 수정.
-- **도구 영어 정적 페이지**: `/SLUG-en.html` 310개 (2026-12-17). 한국어 `SLUG.html`을 `?lang=en`으로 렌더링해 저장한 것이라 **한국어 페이지를 고치면 영어판도 `scripts/en-tools/README.md` 절차로 재생성**해야 한다. 한·영 양쪽에 hreflang ko/en/x-default, sitemap 등재. 예외: `loan-calc`는 기존 `loan-calculator-en`과 쌍. `related.js`는 `SLUG-en`을 `SLUG`로 인식(자체 키가 있으면 그대로). 영어판 언어 버튼은 한국어 페이지(`?lang=ko`)로 이동.
+- **도구 영어 정적 페이지**: `/SLUG-en.html` 310개 + 기존 `loan-calculator-en.html` = 루트 EN 311개 (2026-12-20 기준). 한국어 `SLUG.html`을 `?lang=en`으로 렌더링해 저장한 것이라 **한국어 페이지를 고치면 영어판도 `scripts/en-tools/README.md` 절차로 재생성**해야 한다. 한·영 양쪽에 hreflang ko/en/x-default, sitemap 등재. 예외: `loan-calc`는 기존 `loan-calculator-en`과 쌍. `related.js`는 `SLUG-en`을 `SLUG`로 인식(자체 키가 있으면 그대로). 영어판 언어 버튼은 한국어 페이지(`?lang=ko`)로 이동.
 
 ## 필수 코드 (모든 새 HTML 파일에 공통)
 
@@ -67,7 +67,7 @@ Google Fonts 외부 로드 전면 폐지(EU IP 전송 이슈). `/fonts.css` + `/
 <link rel="alternate" hreflang="en" href="https://modoohub.com/SLUG-en.html">
 <link rel="alternate" hreflang="x-default" href="https://modoohub.com/SLUG.html">
 ```
-`sitemap.xml`의 `<xhtml:link>`도 같은 규칙(실제 영문 URL이 있을 때만).
+hreflang의 단일 소스는 **페이지 레벨 `<link rel="alternate" hreflang>`**이다(2026-12-20 뮤즈 20회 토론 결정). `sitemap.xml`에는 `<xhtml:link>`를 넣지 않는다 — 같은 신호를 두 곳에 두면 어긋났을 때 혼란이 커지기 때문. 대신 sitemap의 URL 집합·lastmod는 `audit/gen_sitemap_lastmod.py`로 실제 파일 수정 이력에 맞춘다.
 
 ### related.js (반드시 </body> 직전)
 ```html

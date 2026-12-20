@@ -14,3 +14,10 @@
 주의: 렌더링한 DOM을 저장하므로 공용 스크립트가 만든 노드(`#mh-consent`, `a.skip-link`, `style#rt-style`,
 `style#mh-layout-fix`, `.rt-section`, `script[data-rt-bc]`)는 빌더가 제거한다. 공용 스크립트가 새 노드를 만들면 여기도 고칠 것.
 `gen_out/`은 중간 산출물이라 커밋하지 않는다.
+
+## 2026-12-20 보강(한글 잔재·런타임 URL 방어)
+- `gen_en.js` EXTRACT가 `src`/`href`/`srcset`/`poster`에 `blob:`·`localhost`·`127.0.0.1`을 쓰는 요소를 스냅샷에서 제거한다.
+- `build_tool_en.py`가 생성 후에도 같은 런타임 전용 URL을 한 번 더 제거한다(`img`는 통째로, 그 밖은 속성만).
+- 로드 직후 스크립트가 DOM을 채우는 컨테이너는 `RESET`/`RESET_OUTER`에 등록한다: `svg-viewer#previewInner`, `ulid-generator#tsLabel`, `date-calc#resultValue/#resultSub`.
+- `korean-age`·`pregnancy-due-date`의 date input `max`(스냅샷 날짜)는 빈 값으로, `capital-gains-tax` 푸터는 영문 문구로, 숨김용 한국어 `guide-links` 블록과 한국어 `meta keywords`는 영문판에서 제거한다.
+- 검증은 `python3 audit/verify_site.py`(ERROR 0/WARN 0) + `verify_en.js`의 `blob` 필드(0이어야 함)로 한다.
