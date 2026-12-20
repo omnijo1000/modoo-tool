@@ -12,6 +12,17 @@ RESET = {'text-merger': ['blocksList'], 'color-picker': ['presets'], 'dsr-calc':
 
 RESET_OUTER = {'acquisition-tax': ['result'], 'unemployment': ['resultArea']}
 RESET['currency-converter'] = ['rRate', 'rMain']
+# 로드 직후 스크립트가 값을 채우거나 미리보기를 그리는 컨테이너(스냅샷 잔재 방지)
+RESET['svg-viewer'] = ['previewInner']
+RESET['ulid-generator'] = ['tsLabel']
+RESET['date-calc'] = ['resultValue', 'resultSub']
+SNAPSHOT_DATE_MAX = {'korean-age', 'pregnancy-due-date'}
+RUNTIME_URL = r'(?:blob:|filesystem:|https?://(?:localhost|127\.0\.0\.1)(?::\d+)?(?:/|$))'
+# 스냅샷에 한국어로 남는 꼬리말·숨김이 필요한 블록을 영문판에서 정리한다.
+HAN = re.compile('[가-힯]')
+EN_FOOTER = {'capital-gains-tax': (
+    '양도소득세 계산기 · 소득세법 §55·§95·§104 및 조세특례제한법 기준(2026~2028년 양도분, 2027~2028년분은 국회 통과·공포 전 개정안 기준). 출처: 국세청 홈택스·국가법령정보센터. 실제 세액은 취득·양도 시점 개별 사정에 따라 다르므로 세무사 상담 권장',
+    'Capital Gains Tax Calculator · Income Tax Act §§55·95·104 and Restriction of Special Taxation Act (disposals in 2026–2028; 2027–2028 figures based on bills pending passage and promulgation). Sources: National Tax Service Hometax · Korea Law Information Center. Actual tax varies by individual acquisition and sale circumstances — consult a tax professional')}
 
 def outer_span(h, eid):
     m = re.search(r'<(\w+)\b[^>]*\bid="%s"[^>]*>' % re.escape(eid), h)
@@ -105,9 +116,9 @@ def build(slug, force=False):
         return '<script type="application/ld+json">' + json.dumps(out if isinstance(j, list) else out[0], ensure_ascii=False, separators=(',', ':')) + '</script>'
     h = re.sub(r'<script type="application/ld\+json">(.*?)</script>', ld, h, flags=re.S)
     # 4) force EN at runtime
-    h = h.replace('<head>', "<head>\n<script>try{localStorage.setItem('modoo_lang','en');localStorage.setItem('lang','en')}catch(e){}</script>", 1)
+    h = h.replace('<head>', "<head>\n<script>try{localStorage.setItem('modoo_lang','en');var _u=new URL(location.href);if(_u.searchParams.get('lang')&&_u.searchParams.get('lang')!=='en'){_u.searchParams.set('lang','en');history.replaceState(null,'',_u.toString());}}catch(e){}</script>", 1)
     # 5) lang button -> Korean page
-    nav = f"try{{localStorage.setItem('modoo_lang','ko');localStorage.setItem('lang','ko')}}catch(e){{}}location.href='{slug}.html?lang=ko'"
+    nav = f"try{{localStorage.setItem('modoo_lang','ko')}}catch(e){{}}location.href='{slug}.html?lang=ko'"
     n = [0]
     def btn(mm):
         n[0] += 1
@@ -157,6 +168,18 @@ def build(slug, force=False):
         a = outer_span(h, eid); src = open(f'{ROOT}/{slug}.html', encoding='utf-8').read(); b = outer_span(src, eid)
         if not a or not b: flag(slug, 'reset outer not found: ' + eid); continue
         h = h[:a[0]] + src[b[0]:b[1]] + h[a[1]:]
+    # 생성 후처리: 정적 HTML에 박힌 런타임 전용 URL(blob:/localhost)은 걷어낸다.
+    h = re.sub(r'<img\b[^>]*\bsrc="' + RUNTIME_URL + r'[^"]*"[^>]*>', '', h)
+    h = re.sub(r'\s(?:src|href|srcset|poster)="' + RUNTIME_URL + r'[^"]*"', '', h)
+    if slug in SNAPSHOT_DATE_MAX:
+        h = re.sub(r'(<input\b[^>]*type="date"[^>]*?) max="20\d\d-\d\d-\d\d"', r'\1 max=""', h)
+    # 영문판과 함께 있는 숨김용 한국어 guide-links 블록은 영문판에서 뺀다.
+    h = re.sub(r'<div class="guide-links"[^>]*>.*?</div>\s*(?=<div class="guide-links-en")', '', h, count=1, flags=re.S)
+    if slug in EN_FOOTER:
+        ko, en = EN_FOOTER[slug]
+        h = h.replace(ko, en)
+    # 영문판에 한국어 meta keywords가 남으면 뺀다(검색엔진은 무시, 정적 한글 잔재 제거).
+    h = re.sub(r'<meta name="keywords" content="[^"]*[가-힯][^"]*">\n?', '', h)
     return '<!DOCTYPE html>\n' + h
 
 if __name__ == '__main__':

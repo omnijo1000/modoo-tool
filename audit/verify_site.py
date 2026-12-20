@@ -29,6 +29,21 @@ from urllib.parse import urldefrag, urljoin, urlparse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://modoohub.com"
 SKIP_DIRS_ALWAYS = {".git", "node_modules", ".serena", "__pycache__"}
+# CATEGORY_MAP에는 대표 페이지로 canonical 통합된 noindex 중복 도구 7개가 함께 있다.
+# 노출 도구 = 319 - 7 = 312. (2026-12-20 기준)
+TOTAL_TOOL_ENTRIES = 319
+HIDDEN_INTEGRATED = {
+    "apr-calculator", "emi-calculator", "gst-calculator", "loan-payoff-calculator",
+    "salary-per-hour-calculator", "salary-reverse", "sip-calculator",
+}
+VISIBLE_TOOLS = TOTAL_TOOL_ENTRIES - len(HIDDEN_INTEGRATED)
+# 노출 도구 슬러그 → 영문 정적 도구 파일명(확장자 제외).
+# loan-calc의 영문 쌍은 기존 loan-calculator-en.html이고, loan-calculator-en은 자기 자신이 영문판이다.
+EN_TOOL_EXCEPTIONS = {"loan-calc": "loan-calculator-en", "loan-calculator-en": "loan-calculator-en"}
+
+
+def en_tool_file(slug):
+    return EN_TOOL_EXCEPTIONS.get(slug) or (slug + "-en")
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -224,6 +239,11 @@ def check_links(pages, served, strict_anchors=True):
                     anchor_missing += 1
                     warn(f"앵커 대상 없음(동일 페이지): {path} → #{frag}")
                 continue
+            if href.startswith(("blob:", "filesystem:")) or re.match(
+                    r"https?://(?:localhost|127\.0\.0\.1)(?::\d+)?(?:/|$)", href):
+                broken += 1
+                err(f"런타임 전용 URL이 정적 HTML에 박힘: {path} → {href[:80]}")
+                continue
             if href.startswith(("http://", "https://")) and "modoohub.com" not in href:
                 continue
             target_path, frag = to_site_path(href, path)
@@ -408,11 +428,26 @@ def category_map():
     return dict(pairs)
 
 
+def item_list_urls(page):
+    """JSON-LD ItemList의 itemListElement url 목록(없으면 None)."""
+    for block in page.jsonld:
+        try:
+            data = json.loads(block)
+        except json.JSONDecodeError:
+            continue
+        for node in walk(data):
+            t = node.get("@type")
+            types = t if isinstance(t, list) else [t]
+            if "ItemList" in types:
+                return [it.get("url", "") for it in (node.get("itemListElement") or [])]
+    return None
+
+
 def check_categories(pages, page_map, served):
     cmap = category_map()
     print(f"[4] CATEGORY_MAP 항목 {len(cmap)}")
-    if len(cmap) != 312:
-        err(f"CATEGORY_MAP 항목이 312개가 아님: {len(cmap)}")
+    if len(cmap) != TOTAL_TOOL_ENTRIES:
+        err(f"CATEGORY_MAP 항목이 {TOTAL_TOOL_ENTRIES}개가 아님: {len(cmap)}")
     by_cat = defaultdict(list)
     for slug, cat in cmap.items():
         by_cat[cat].append(slug)
@@ -428,18 +463,33 @@ def check_categories(pages, page_map, served):
                 and "noindex" in a.get("content", "").lower()
                 for t, a in pg.tags)
     }
+    integrated = noindex_slugs & set(cmap)
+    if integrated != HIDDEN_INTEGRATED:
+        err(f"CATEGORY_MAP 속 noindex 통합 도구가 예상과 다름: {sorted(integrated ^ HIDDEN_INTEGRATED)}")
+    visible = [s for s in cmap if s not in noindex_slugs]
+    if len(visible) != VISIBLE_TOOLS:
+        err(f"노출 도구 수가 {VISIBLE_TOOLS}개가 아님: {len(visible)}")
     secondary = ("/index.html", "/about.html", "/contact.html", "/privacy.html",
                  "/terms.html", "/404.html")
-    tool_pages = {p for p in pages
-                  if p.count("/") == 1 and p not in secondary
-                  and 'http-equiv="refresh"' not in page_map[p].raw
-                  and not re.match(r"/naver[0-9a-f]+\.html$", p)}
+    en_tool_files = {en_tool_file(s) for s in visible}
+    ko_tool_pages = {p for p in pages
+                     if p.count("/") == 1 and p not in secondary
+                     and not p.endswith("-en.html")
+                     and 'http-equiv="refresh"' not in page_map[p].raw
+                     and not re.match(r"/naver[0-9a-f]+\.html$", p)}
     cat_files = {p for p in pages if p.startswith("/category/")}
-    expected_cats = {f"/category/{c}.html" for c in by_cat}
-    if cat_files != expected_cats:
-        err(f"카테고리 페이지 집합 불일치: {sorted(cat_files ^ expected_cats)}")
+    en_cat_files = {p for p in cat_files if p.endswith("-en.html")}
+    ko_cat_files = cat_files - en_cat_files
+    expected_ko_cats = {f"/category/{c}.html" for c in by_cat}
+    if ko_cat_files != expected_ko_cats:
+        err(f"카테고리 페이지 집합 불일치: {sorted(ko_cat_files ^ expected_ko_cats)}")
+    expected_en_cats = {f"/category/{c}-en.html" for c in by_cat}
+    if en_cat_files != expected_en_cats:
+        err(f"영문 카테고리 허브 집합 불일치: {sorted(en_cat_files ^ expected_en_cats)}")
+
+    # --- 한국어 허브 11개 ---
     listed = set()
-    for path in sorted(cat_files):
+    for path in sorted(ko_cat_files):
         page = page_map[path]
         cat = path.split("/")[-1][:-5]
         want = sorted(s for s in by_cat.get(cat, []) if s not in noindex_slugs)
@@ -463,10 +513,6 @@ def check_categories(pages, page_map, served):
             err(f"{cat}: ItemList numberOfItems 없음")
         elif int(m.group(1)) != len(want):
             err(f"{cat}: numberOfItems {m.group(1)} != CATEGORY_MAP {len(want)}")
-        crumb = re.search(r"\"BreadcrumbList\".*?\"name\":\"([^\"]+)\",\"item\":\"[^\"]*category/",
-                          page.raw, re.S)
-        label = crumb.group(1) if crumb else None
-        # 허브 본문에 "… 54개"처럼 실제 개수가 표기되는지(전체 312개 카드와 혼동 방지)
         counts = re.findall(r"(?:도구|계산기)\s*(\d+)개", page.text) + \
                  re.findall(r"(\d+)개\s*(?:도구|계산기)", page.text)
         counts = [c for c in counts if c != "312"]
@@ -476,11 +522,75 @@ def check_categories(pages, page_map, served):
             warn(f"{cat}: 본문에 'N개' 개수 표기 없음")
         if not any("BreadcrumbList" in b for b in page.jsonld):
             err(f"{cat}: BreadcrumbList 없음")
-    not_listed = (tool_pages - {f'/{slug}.html' for slug in listed}
+    not_listed = (ko_tool_pages - {f'/{slug}.html' for slug in listed}
                   - {f'/{s}.html' for s in noindex_slugs})
     if not_listed:
         err(f"어느 카테고리에도 없는 툴 페이지 {len(not_listed)}개: "
             f"{sorted(not_listed)[:8]}")
+
+    # --- 영문 카테고리 허브 11개 + 영문 정적 도구 페이지 311개 ---
+    en_listed = set()
+    for path in sorted(en_cat_files):
+        page = page_map[path]
+        cat = path.split("/")[-1][:-8]          # '-en.html' 제거
+        want = sorted(s for s in by_cat.get(cat, []) if s not in noindex_slugs)
+        want_files = {en_tool_file(s) for s in want}
+        links = set()
+        ko_links = set()
+        for tag, attrs in page.tags:
+            if tag != "a":
+                continue
+            m = re.fullmatch(r"\.\./([a-z0-9\-]+)\.html", attrs.get("href", ""))
+            if not m:
+                continue
+            slug = m.group(1)
+            if slug in en_tool_files:
+                links.add(slug)
+            elif slug in cmap:
+                ko_links.add(slug)
+        if ko_links:
+            err(f"{cat}-en: 영문 허브 카드가 한국어 도구 페이지를 가리킴 {sorted(ko_links)[:6]}")
+        if links != want_files:
+            miss = sorted(want_files - links)
+            ext = sorted(links - want_files)
+            err(f"{cat}-en: 영문 카드 {len(links)}개 vs 기대 {len(want_files)}개 "
+                f"(누락 {miss[:6]} / 초과 {ext[:6]})")
+        en_listed |= links
+        m = re.search(r'"numberOfItems":\s*(\d+)', page.raw)
+        if not m:
+            err(f"{cat}-en: ItemList numberOfItems 없음")
+        elif int(m.group(1)) != len(want):
+            err(f"{cat}-en: numberOfItems {m.group(1)} != CATEGORY_MAP {len(want)}")
+        urls = item_list_urls(page)
+        want_urls = [f"{SITE}/{en_tool_file(s)}.html" for s in want]
+        if urls is None:
+            err(f"{cat}-en: ItemList 없음")
+        elif sorted(urls) != sorted(want_urls):
+            n_ko = sum(1 for u in urls if u.endswith(tuple(f"/{s}.html" for s in want) + ()))
+            diff = len(set(want_urls) - set(urls))
+            err(f"{cat}-en: ItemList URL이 영문 도구와 불일치(기대 {len(want_urls)} / 실제 {len(urls)} / 누락 {diff})")
+        counts = re.findall(r"(\d+)\s*(?:tools|calculators)\b", page.text, re.I)
+        counts = [c for c in counts if c != "312"]
+        if counts and str(len(want)) not in counts:
+            err(f"{cat}-en: 본문 표기 {sorted(set(counts))} != CATEGORY_MAP {len(want)}")
+        elif not counts:
+            warn(f"{cat}-en: 본문에 'N tools/calculators' 표기 없음")
+        if not any("BreadcrumbList" in b for b in page.jsonld):
+            err(f"{cat}-en: BreadcrumbList 없음")
+
+    expected_en_pages = {f"/{f}.html" for f in en_tool_files}
+    actual_en_pages = {p for p in pages if p.count("/") == 1 and p.endswith("-en.html")
+                       and not re.match(r"/naver[0-9a-f]+\.html$", p)
+                       and p not in secondary}
+    if actual_en_pages != expected_en_pages:
+        miss = sorted(expected_en_pages - actual_en_pages)
+        ext = sorted(actual_en_pages - expected_en_pages)
+        err(f"영문 도구 정적 페이지 집합 불일치(기대 {len(expected_en_pages)} / 실제 {len(actual_en_pages)}): "
+            f"누락 {miss[:6]} / 초과 {ext[:6]}")
+    not_en_listed = expected_en_pages - {f"/{s}.html" for s in en_listed}
+    if not_en_listed:
+        err(f"어느 영문 카테고리에도 없는 EN 툴 페이지 {len(not_en_listed)}개: "
+            f"{sorted(not_en_listed)[:8]}")
 
 
 # --------------------------------------------------------------------------- #
@@ -651,6 +761,58 @@ def check_fonts(pages, page_map):
 
 
 # --------------------------------------------------------------------------- #
+# 8. 영문 정적 페이지 한글 잔재(허용 목록 포함)
+# --------------------------------------------------------------------------- #
+# 언어 전환 버튼 문구는 의도된 한국어 표시이므로 검사에서 제외한다.
+EN_LANG_SWITCH_TEXT = {"🌐 한국어", "한국어", "🌐 KO"}
+# 한국어 예시·용어 병기가 의도된 영문 도구(허용 목록). UI 문구는 허용하지 않는다.
+# 새 용어 예시가 생기면 이유를 주석으로 함께 기록한다.
+EN_EXAMPLE_SLUGS = {
+    "age-calculator", "ai-email-generator", "ai-resume-generator", "ai-token-counter",
+    "anagram-checker", "color-contrast-checker", "find-replace", "freelancer-rate-calculator",
+    "keyword-extractor", "lorem-ipsum-generator", "markdown-chat-exporter", "ngram-analyzer",
+    "regex-tester", "remove-duplicate-words", "savings-calc", "sentence-counter",
+    "text-reverser", "text-similarity-checker", "unicode-converter", "unicode-inspector",
+    "unit-converter", "url-decoder", "url-encoder", "word-counter", "wpm-calculator",
+}
+# 예시 입력 placeholder는 허용한다(언어 변환 예시).
+EN_ATTR_HANGUL_ALLOW = {("unicode-converter", "placeholder"), ("unicode-inspector", "placeholder")}
+
+
+def check_en_hangul(page_map):
+    han = re.compile(r"[가-힣]")
+    attr_hits = 0
+    text_hits = 0
+    for path, page in page_map.items():
+        is_root_en = path.count("/") == 1 and path.endswith("-en.html")
+        is_cat_en = path.startswith("/category/") and path.endswith("-en.html")
+        if not (is_root_en or is_cat_en):
+            continue
+        slug = path.rsplit("/", 1)[-1][:-8]        # '-en.html' 제거
+        for tag, attrs in page.tags:
+            for a in ("aria-label", "alt", "placeholder", "title"):
+                v = attrs.get(a, "")
+                if han.search(v) and (slug, a) not in EN_ATTR_HANGUL_ALLOW:
+                    attr_hits += 1
+                    err(f"영문 페이지 속성 한글: {path} <{tag} {a}=\"{v[:30]}\">")
+            if tag == "meta" and attrs.get("property") == "og:site_name" and han.search(attrs.get("content", "")):
+                attr_hits += 1
+                err(f"영문 페이지 og:site_name 한글: {path} → {attrs.get('content')}")
+            if tag == "meta" and attrs.get("name", "").lower() == "keywords" and han.search(attrs.get("content", "")):
+                attr_hits += 1
+                err(f"영문 페이지 meta keywords 한글: {path}")
+        if is_root_en and slug not in EN_EXAMPLE_SLUGS:
+            txt = page.text
+            for sw in EN_LANG_SWITCH_TEXT:
+                txt = txt.replace(sw, " ")
+            if han.search(txt):
+                text_hits += 1
+                sample = han.findall(txt)
+                err(f"영문 페이지 정적 본문 한글: {path} ({len(sample)}자, 허용 목록에 없음)")
+    print(f"[8] 영문 한글 잔재: 속성 {attr_hits} / 본문 {text_hits}")
+
+
+# --------------------------------------------------------------------------- #
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--verbose", action="store_true")
@@ -670,6 +832,7 @@ def main():
     check_meta(pages, page_map)
     check_serving(served)
     check_fonts(pages, page_map)
+    check_en_hangul(page_map)
 
     print()
     for w in warnings[:400] if args.verbose else warnings[:10]:

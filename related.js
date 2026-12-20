@@ -896,6 +896,9 @@
   var enStatic = false;
   if (!CATEGORY_MAP[page] && /-en$/.test(page) && CATEGORY_MAP[page.slice(0, -3)]) { page = page.slice(0, -3); enStatic = true; }
   var pageCat = CATEGORY_MAP[page];
+  // 정적 영문판에서 관련 도구·카테고리 링크는 영문 페이지로 보낸다(없는 slug 예외는 영문 쌍 파일명).
+  var EN_STATIC_FILE = { 'loan-calc': 'loan-calculator-en', 'loan-calculator-en': 'loan-calculator-en' };
+  function enStaticFile(s) { return EN_STATIC_FILE[s] || (s + '-en'); }
 
   // ── 브레드크럼 JSON-LD (언어 전환 시 갱신 가능하도록 in-place 업데이트) ──
   function renderBreadcrumbSchema() {
@@ -983,7 +986,7 @@
     if (pageCat && CAT_INFO[pageCat]) {
       var cI = CAT_INFO[pageCat];
       var cName = cI[lang] || cI.en;
-      catLinkHtml = '<a href="category/' + pageCat + '.html" class="rt-cat-link">' +
+      catLinkHtml = '<a href="category/' + pageCat + (enStatic ? '-en' : '') + '.html" class="rt-cat-link">' +
         cI.icon + ' ' + CAT_LABELS[lang] + ' ' + cName + ' (' + cI.count + ') →</a>';
     }
     var GUIDES_LABELS = { ko: '가이드 전체 보기', en: 'All guides', zh: '全部指南', ja: 'ガイド一覧' };
@@ -995,7 +998,7 @@
       relatedSlugs.map(function (s) {
         var info = T[s];
         var name = info[lang] || info.en;
-        return '<a href="' + s + '.html" class="rt-card"><span class="rt-icon">' + info.icon + '</span><span>' + name + '</span></a>';
+        return '<a href="' + (enStatic ? enStaticFile(s) : s) + '.html" class="rt-card"><span class="rt-icon">' + info.icon + '</span><span>' + name + '</span></a>';
       }).join('') +
       '</div>' + catLinkHtml;
 

@@ -60,7 +60,7 @@
 
 | 항목 | 현재 상태 | 점검 주기 |
 |---|---|---|
-| `sitemap.xml` — 파일 존재·스텁 미등재·canonical 정합 | 정상 (766 URL) | 신규 툴/슬러그 변경 시 |
+| `sitemap.xml` — 파일 존재·스텁 미등재·canonical 정합 | 정상 (1,106 URL) | 신규 툴/슬러그 변경 시 |
 | `sitemap.xml` — `<lastmod>` | 2026-09-06 대량 갱신(754 URL). 배포 훅에서 자동화 권장 | **10+ 파일 배포마다** |
 | 리다이렉트 스텁 (69개) | `<meta refresh>` + `noindex,follow` + sitemap 미등재 | 반기 1회 |
 | `robots.txt` | `Disallow: /privacy.html` 제거됨(2026-09-06). `/promotion/`·`/design-mockups/` 차단 유지 | 반기 1회 |
@@ -90,7 +90,7 @@
 
 ## 4. 고립 페이지
 
-- **진짜 고립 0건.** sitemap 766 URL 전부 파일 존재, 내부 링크 그래프 정상.
+- **진짜 고립 0건.** sitemap 1,106 URL 전부 파일 존재, 내부 링크 그래프 정상.
 - `guides/index.html` 가이드 카드는 **정적 HTML `<a>`** (430개, JS는 검색·필터만) — 크롤러 도달 정상. (2026-09-06 재확인: 이전 "JS 렌더" 판단은 오류였음)
 - 점검: 신규 툴 추가 후 `related.js` T{}·GROUPS[]·CATEGORY_MAP 등록 여부 `grep -c "'SLUG':" related.js` 확인.
 
