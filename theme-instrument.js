@@ -647,10 +647,145 @@
     });
   }
 
+  /* ---- result copy button (whitelisted calculators) ----
+     Some top calculators show a result readout with no way to copy it. A
+     shared button is appended inside the result container on an explicit
+     page -> selector whitelist only (never guessed), so pages without a
+     result, or pages that already ship their own copy control, are untouched.
+     The button inherits visibility from its container: hidden containers stay
+     hidden until the page shows the result. */
+  var COPY_RESULT_TARGET = {
+    'salary.html': '#result', 'salary-en.html': '#result',
+    'loan-calc.html': '#result', 'loan-calculator-en.html': '#resultArea',
+    'age-calculator.html': '#resultArea', 'age-calculator-en.html': '#resultArea',
+    'bmi-calc.html': '.readout', 'bmi-calc-en.html': '.readout',
+    'cheongyak-score.html': '#result', 'cheongyak-score-en.html': '#result',
+    'compound-interest.html': '#resultArea', 'compound-interest-en.html': '#resultArea',
+    'severance.html': '#result', 'severance-en.html': '#result',
+    'acquisition-tax.html': '#result', 'acquisition-tax-en.html': '#result',
+    'unit-converter.html': '.result-box', 'unit-converter-en.html': '.result-box',
+    'dday.html': '#ddayResult', 'dday-en.html': '#ddayResult',
+    'currency-converter.html': '.result-box', 'currency-converter-en.html': '.result-box'
+  };
+  function resultCopyStrings(){
+    var lang = (document.documentElement.lang || 'ko').slice(0,2);
+    if(lang === 'en') return {btn:'Copy result', done:'Copied \u2713', fail:'Copy failed'};
+    return {btn:'\uACB0\uACFC \uBCF5\uC0AC', done:'\uBCF5\uC0AC\uB428 \u2713', fail:'\uBCF5\uC0AC \uC2E4\uD328'};
+  }
+  function copyViaExecCommand(text){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly','');
+      ta.style.position='fixed'; ta.style.top='-1000px'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+  function collectResultText(host){
+    try{
+      var clone = host.cloneNode(true);
+      var row = clone.querySelector('.mh-copy-row');
+      if(row && row.parentNode) row.parentNode.removeChild(row);
+      /* drop non-result chrome: tooltips, gauge tick labels, screen-reader-only text, scripts */
+      var junk = clone.querySelectorAll('.tooltip, .info-badge, .info, .gauge, .vh, script, style, [aria-hidden="true"]');
+      for(var j=0;j<junk.length;j++) if(junk[j].parentNode) junk[j].parentNode.removeChild(junk[j]);
+      clone.removeAttribute('id');
+      var withId = clone.querySelectorAll('[id]');
+      for(var i=0;i<withId.length;i++) withId[i].removeAttribute('id');
+      clone.style.position='absolute'; clone.style.left='-9999px'; clone.style.top='0';
+      clone.style.width=(host.offsetWidth || 320)+'px'; clone.style.display='block';
+      document.body.appendChild(clone);
+      var raw = clone.innerText || clone.textContent || '';
+      document.body.removeChild(clone);
+      var lines = raw.split('\n').map(function(l){ return l.replace(/\s+/g,' ').trim(); }).filter(Boolean);
+      var body = lines.join('\n');
+      if(!body) return '';
+      var h1 = document.querySelector('h1');
+      var title = h1 ? h1.innerText.replace(/\s+/g,' ').trim() : '';
+      return title ? (title + '\n' + body) : body;
+    }catch(e){ return ''; }
+  }
+  function initResultCopy(){
+    try{
+      var file = (location.pathname.split('/').pop() || '');
+      var sel = COPY_RESULT_TARGET[file];
+      if(!sel) return;
+      var host = document.querySelector(sel);
+      if(!host || host.querySelector('.mh-copy-row')) return;
+      var row = document.createElement('div');
+      row.className = 'mh-copy-row';
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'mh-copy-result';
+      btn.textContent = resultCopyStrings().btn;
+      var status = document.createElement('span');
+      status.id = 'mhCopyStatus'; status.className = 'mh-copy-status';
+      status.setAttribute('role','status'); status.setAttribute('aria-live','polite');
+      btn.setAttribute('aria-describedby','mhCopyStatus');
+      row.appendChild(btn); row.appendChild(status);
+      host.appendChild(row);
+      var resetT = null;
+      function syncLabel(){ if(!btn.dataset.mhDone) btn.textContent = resultCopyStrings().btn; }
+      window.__mhCopyResultSync = syncLabel;
+      btn.addEventListener('click', function(){
+        var s = resultCopyStrings();
+        var text = collectResultText(host);
+        if(!text){ status.textContent = s.fail; return; }
+        function ok(){
+          btn.textContent = s.done; btn.dataset.mhDone = '1'; status.textContent = '';
+          if(resetT) clearTimeout(resetT);
+          resetT = setTimeout(function(){ delete btn.dataset.mhDone; btn.textContent = resultCopyStrings().btn; resetT = null; }, 1800);
+        }
+        function fail(){
+          status.textContent = s.fail;
+          setTimeout(function(){ if(status.textContent === s.fail) status.textContent = ''; }, 2200);
+        }
+        try{
+          if(navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(text).then(ok, function(){ if(copyViaExecCommand(text)) ok(); else fail(); });
+          }else{ if(copyViaExecCommand(text)) ok(); else fail(); }
+        }catch(e){ if(copyViaExecCommand(text)) ok(); else fail(); }
+      });
+    }catch(e){}
+  }
+
+  /* ---- bring a newly calculated result into view (whitelisted calculators) ----
+     Only on pages with an explicit Calculate button (.calc-btn) whose result
+     container starts hidden / below the fold: after the click, if the result
+     is visible and still off-screen, scroll it into view. Respects reduced
+     motion and leaves results that are already on-screen untouched. */
+  function initResultScroll(){
+    try{
+      var file = (location.pathname.split('/').pop() || '');
+      var sel = COPY_RESULT_TARGET[file];
+      if(!sel) return;
+      var host = document.querySelector(sel);
+      if(!host) return;
+      var buttons = document.querySelectorAll('button.calc-btn');
+      if(!buttons.length) return;
+      function maybeScroll(){
+        if(host.offsetParent === null) return;
+        var r = host.getBoundingClientRect();
+        if(r.width === 0) return;
+        if(r.top >= 0 && r.top < innerHeight * 0.5) return;
+        var reduce = false;
+        try{ reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+        host.style.scrollMarginTop = '12px';
+        try{ host.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'}); }catch(e){ host.scrollIntoView(); }
+      }
+      for(var i=0;i<buttons.length;i++){
+        buttons[i].addEventListener('click', function(){ setTimeout(maybeScroll, 140); });
+      }
+    }catch(e){}
+  }
+
   injectThemeColor(); /* before first paint where possible */
 
   document.addEventListener('DOMContentLoaded', function(){
     recordRecentTool();
+    initResultCopy();
+    initResultScroll();
     initTooltips();
     injectSkipLink();
     initKeyboardClickables();
@@ -662,7 +797,7 @@
     initResultAnnouncer();
     initRbtnA11y();
     initTableScroll();
-    try{ new MutationObserver(function(){ localizeEyebrow(); localizeVhLabels(); localizeSkipLink(); localizeToolNav(); (function(){ var n = document.querySelector('.tool-nav'); if(n && n.__mhCenter) requestAnimationFrame(n.__mhCenter); })(); initRbtnA11y(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']}); }catch(e){}
+    try{ new MutationObserver(function(){ localizeEyebrow(); localizeVhLabels(); localizeSkipLink(); localizeToolNav(); if(window.__mhCopyResultSync) window.__mhCopyResultSync(); (function(){ var n = document.querySelector('.tool-nav'); if(n && n.__mhCenter) requestAnimationFrame(n.__mhCenter); })(); initRbtnA11y(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']}); }catch(e){}
     /* dynamically rendered controls (template-string innerHTML) arrive after
        the one-shot init above: rescan on DOM additions, debounced. Only
        childList is observed, so our own tabindex/role/aria writes cannot
