@@ -919,6 +919,34 @@ def check_en_jsonld_urls(page_map):
     print(f"[10] 영문 JSON-LD 한국어 URL: {bad}")
 
 
+def check_ko_webapp_lang(page_map):
+    """[11] KO 색인 가능 루트 페이지의 WebApplication JSON-LD가 영문만인지."""
+    bad = 0
+    for path, page in sorted(page_map.items()):
+        if path.endswith("-en.html") or path.count("/") != 1:
+            continue
+        if path == "/404.html" or re.match(r"/naver[0-9a-f]+\.html$", path):
+            continue
+        if any(t == "meta" and a.get("name", "").lower() == "robots" and "noindex" in a.get("content", "").lower()
+               for t, a in page.tags):
+            continue
+        if 'http-equiv="refresh"' in page.raw:
+            continue
+        for b in re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', page.raw, re.S):
+            if len(b) > 60000 or "WebApplication" not in b:
+                continue
+            try:
+                d = json.loads(b)
+            except Exception:
+                continue
+            if isinstance(d, dict) and d.get("@type") == "WebApplication":
+                txt = json.dumps(d, ensure_ascii=False)
+                if len(txt) > 150 and not re.search(r"[가-힣]", txt):
+                    bad += 1
+                    err(f"KO 페이지 WebApplication 스키마가 영문만: {path}")
+    print(f"[11] KO WebApplication 영문 스키마: {bad}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--verbose", action="store_true")
@@ -941,6 +969,7 @@ def main():
     check_en_hangul(page_map)
     check_en_links(served)
     check_en_jsonld_urls(page_map)
+    check_ko_webapp_lang(page_map)
 
     print()
     for w in warnings[:400] if args.verbose else warnings[:10]:
