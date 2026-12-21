@@ -648,6 +648,8 @@ def check_meta(pages, page_map):
             err(f"canonical 중복({len(ps)}): {ps[:4]} → {href}")
     # 자기참조 확인
     bad_self = 0
+    no_og_url = 0
+    bad_og_url = 0
     for path, page in page_map.items():
         hrefs = [a["href"] for tag, a in page.tags
                  if tag == "link" and a.get("rel") == "canonical"]
@@ -659,6 +661,15 @@ def check_meta(pages, page_map):
         elif hrefs[0] != want:
             bad_self += 1
             warn(f"canonical 자기참조 아님: {path} → {hrefs[0]}")
+        # og:url 은 canonical 과 같아야 한다(누락도 오류)
+        ogurls = [a.get("content", "") for t, a in page.tags
+                  if t == "meta" and a.get("property") == "og:url"]
+        if not ogurls:
+            no_og_url += 1
+            err(f"og:url 없음: {path}")
+        elif ogurls[0] != (hrefs[0] if hrefs else want):
+            bad_og_url += 1
+            err(f"og:url ≠ canonical: {path} → {ogurls[0]}")
     # hreflang 대상 존재
     bad_alt = 0
     for path, page in page_map.items():
@@ -669,7 +680,7 @@ def check_meta(pages, page_map):
                 if resolve(p, path, set(page_map)) is None:
                     bad_alt += 1
                     err(f"hreflang 대상 없음: {path} → {a['href']}")
-    print(f"[5] 메타: title 없음 {no_title} / title중복 "
+    print(f"[5] 메타: title 없음 {no_title} / og:url 누락 {no_og_url} / og:url≠canonical {bad_og_url} / title중복 "
           f"{sum(1 for v in titles.values() if len(v) > 1)} / canonical 비자기참조 {bad_self}"
           f" / hreflang 깨짐 {bad_alt}")
 
