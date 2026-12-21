@@ -813,6 +813,93 @@ def check_en_hangul(page_map):
 
 
 # --------------------------------------------------------------------------- #
+def _i18n_ko_spans(raw):
+    """EN 정적 판의 _i18n = { ko:{...}, en:{...} } 중 데드 ko 블록 범위."""
+    def match_brace(open_pos):
+        i, depth, n = open_pos, 0, len(raw)
+        while i < n:
+            c = raw[i]
+            if c in "\"'`":
+                q = c; i += 1
+                while i < n:
+                    if raw[i] == "\\": i += 2; continue
+                    if raw[i] == q: break
+                    i += 1
+            elif c == "{": depth += 1
+            elif c == "}":
+                depth -= 1
+                if depth == 0: return i
+            i += 1
+        return n - 1
+    spans = []
+    for m in re.finditer(r"_i18n\s*=\s*\{", raw):
+        obj_open = raw.find("{", m.start())
+        obj_close = match_brace(obj_open)
+        mk = re.search(r"\bko\s*:\s*\{", raw[obj_open:obj_close])
+        if not mk: continue
+        ko_open = raw.find("{", obj_open + mk.start())
+        spans.append((ko_open, match_brace(ko_open) + 1))
+    return spans
+
+
+EN_LINK_SKIP = {"privacy.html", "about.html", "contact.html", "terms.html",
+                "guides/index.html", "index.html", "404.html", "../index.html", "/index.html", "/"}
+
+
+def check_en_links(served):
+    """[9] EN 정적 판(정적 HTML + _i18n.en)이 영문 쌍이 있는 KO 페이지로 링크하지 않는지."""
+    leak = 0
+    pat = re.compile(r'(?<![.\w$-])href=(\\?["\'])([^"\'\\?#<>\s]+?\.html)((?:[?#][^"\'\\<>]*)?)\1')
+    for path in sorted(served):
+        if not path.endswith("-en.html"):
+            continue
+        if path.count("/") != 1 and not path.startswith("category/"):
+            continue
+        rel = path.lstrip("/")
+        raw = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        spans = _i18n_ko_spans(raw)
+        base = os.path.dirname(rel)
+        for m in pat.finditer(raw):
+            if any(a <= m.start() < b for a, b in spans):
+                continue
+            h, tail = m.group(2), m.group(3) or ""
+            if h.startswith(("http", "//", "/", "../")) or "$" in h or "{" in h or "lang=" in tail:
+                continue
+            if h in EN_LINK_SKIP or h.endswith("-en.html"):
+                continue
+            cand = os.path.normpath(os.path.join(base, h)).replace("\\", "/")
+            if cand == rel:
+                continue
+            encand = "loan-calculator-en.html" if cand == "loan-calc.html" else cand[:-5] + "-en.html"
+            if not os.path.exists(os.path.join(ROOT, encand)):
+                continue
+            if base and not encand.startswith(base + "/"):
+                continue
+            leak += 1
+            err(f"영문 페이지가 한국어 페이지로 링크(영문 쌍 존재): {path} → {h}")
+    print(f"[9] 영문→한국어 내부 링크 누수: {leak}")
+
+
+def check_en_jsonld_urls(page_map):
+    """[10] EN 페이지 JSON-LD의 절대 URL이 KO 페이지를 가리키지 않는지."""
+    bad = 0
+    for path in sorted(page_map):
+        if not path.endswith("-en.html"):
+            continue
+        if path.count("/") != 1 and not path.startswith("category/"):
+            continue
+        raw = open(os.path.join(ROOT, path.lstrip("/")), encoding="utf-8").read()
+        for b in re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', raw, re.S):
+            if len(b) > 60000:
+                continue
+            for u in re.findall(r'https://modoohub\.com/[A-Za-z0-9_\-/]+\.html', b):
+                if u.endswith("-en.html"):
+                    continue
+                bad += 1
+                err(f"영문 페이지 JSON-LD가 한국어 URL을 가리킴: {path} → {u}")
+    print(f"[10] 영문 JSON-LD 한국어 URL: {bad}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--verbose", action="store_true")
@@ -833,6 +920,8 @@ def main():
     check_serving(served)
     check_fonts(pages, page_map)
     check_en_hangul(page_map)
+    check_en_links(served)
+    check_en_jsonld_urls(page_map)
 
     print()
     for w in warnings[:400] if args.verbose else warnings[:10]:
