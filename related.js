@@ -895,6 +895,8 @@
   // 정적 영문판(SLUG-en.html)은 SLUG 항목을 그대로 쓴다. loan-calculator-en처럼 자체 키가 있으면 그 키 유지.
   var enStatic = false;
   if (!CATEGORY_MAP[page] && /-en$/.test(page) && CATEGORY_MAP[page.slice(0, -3)]) { page = page.slice(0, -3); enStatic = true; }
+  // loan-calculator-en은 자체 키가 CATEGORY_MAP/T에 있는 영문판(loan-calc의 영문 쌍) — 키는 유지하되 영문판으로 취급
+  else if (page === 'loan-calculator-en' && CATEGORY_MAP[page]) { enStatic = true; }
   var pageCat = CATEGORY_MAP[page];
   // 정적 영문판에서 관련 도구·카테고리 링크는 영문 페이지로 보낸다(없는 slug 예외는 영문 쌍 파일명).
   var EN_STATIC_FILE = { 'loan-calc': 'loan-calculator-en', 'loan-calculator-en': 'loan-calculator-en' };
@@ -915,7 +917,7 @@
       itemListElement: [
         { '@type':'ListItem', position:1, name:'MODOO HUB', item:'https://modoohub.com/' },
         { '@type':'ListItem', position:2, name:catName, item:'https://modoohub.com/category/' + pageCat + (enStatic ? '-en' : '') + '.html' },
-        { '@type':'ListItem', position:3, name:toolName, item:'https://modoohub.com/' + page + (enStatic ? '-en' : '') + '.html' }
+        { '@type':'ListItem', position:3, name:toolName, item:'https://modoohub.com/' + (enStatic ? enStaticFile(page) : page) + '.html' }
       ]
     };
     var s = document.querySelector('script[data-rt-bc]');
@@ -975,6 +977,11 @@
     if (!page || !RELATED[page]) return;
     var relatedSlugs = RELATED[page]
       .filter(function (s) { return T[s]; })
+      // loan-calc ↔ loan-calculator-en 은 같은 도구의 한·영 쌍 — 현재 페이지와 같은 도구 카드는 뺀다
+      .filter(function (s) {
+        if (enStatic) return enStaticFile(s) !== enStaticFile(page);
+        return s !== 'loan-calculator-en';
+      })
       .slice(0, MAX_RELATED);
     if (!relatedSlugs.length) return;
 

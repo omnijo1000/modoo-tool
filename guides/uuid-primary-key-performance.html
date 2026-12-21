@@ -7,6 +7,7 @@
 <title>UUID를 DB 기본키로 쓰면 느려지는 이유</title>
 <meta name="description" content="UUID v4를 관계형DB 기본키(클러스터드 인덱스)로 쓰면 왜 삽입 성능이 나빠지는지, B-트리 페이지 분할·캐시 지역성 저하 원리와 UUID v7.">
 <link rel="canonical" href="https://modoohub.com/guides/uuid-primary-key-performance.html">
+<meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="UUID를 DB 기본키로 쓰면 느려지는 이유">
 <meta property="og:description" content="UUID v4를 관계형DB 기본키(클러스터드 인덱스)로 쓰면 왜 삽입 성능이 나빠지는지, B-트리 페이지 분할·캐시 지역성 저하 원리와 UUID v7.">
 <meta property="og:type" content="article">
@@ -30,7 +31,7 @@
 {"@context":"https://schema.org","@type":"Article","headline":"UUID를 DB 기본키로 쓰면 느려지는 이유 — B-트리 페이지 분할과 v7·ULID 대안","description":"UUID v4를 관계형DB 기본키(클러스터드 인덱스)로 쓰면 왜 삽입 성능이 나빠지는지, B-트리 페이지 분할·캐시 지역성 저하 원리와 UUID v7·ULID가 이를 어떻게 해결하는지 정리합니다.","datePublished":"2026-08-19","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@context":"https://schema.org","@type":"FAQPage", "inLanguage": "ko","mainEntity":[
 {"@type":"Question","name":"UUID v4를 기본키로 쓰면 왜 느려지나요?","acceptedAnswer":{"@type":"Answer","text":"UUID v4는 122비트가 완전히 랜덤이라 새로 삽입되는 값이 인덱스의 정렬 순서상 임의의 위치에 끼어듭니다. InnoDB 같은 엔진은 기본키를 클러스터드 인덱스로 쓰기 때문에 이 랜덤 삽입이 이미 가득 찬 B-트리 리프 페이지 중간을 계속 쪼개는 페이지 분할을 유발하고, 그 결과 삽입할 페이지가 버퍼풀에 없을 확률도 높아져 디스크 I/O가 늘어납니다."}},
 {"@type":"Question","name":"UUID v7은 이 문제를 어떻게 해결하나요?","acceptedAnswer":{"@type":"Answer","text":"UUID v7은 128비트 중 앞쪽 48비트에 밀리초 단위 유닉스 타임스탬프를 넣고 나머지에 랜덤 값을 채우는 구조라, 값 자체가 생성 시각 순으로 대체로 정렬됩니다. 그래서 새 행이 대부분 인덱스의 오른쪽 끝(가장 최근 페이지)에 순차적으로 붙게 되어 auto-increment 정수 기본키와 비슷하게 페이지 분할이 크게 줄어듭니다."}},
 {"@type":"Question","name":"ULID는 UUID와 뭐가 다른가요?","acceptedAnswer":{"@type":"Answer","text":"ULID도 128비트 식별자지만 상위 48비트 타임스탬프 + 하위 80비트 랜덤 구조를 가지고, 이를 Base32로 인코딩한 26자 문자열로 표현합니다. UUID v7과 마찬가지로 시간순 정렬이 가능해 인덱스 삽입 지역성 문제를 해결하며, 문자열 정렬 순서가 곧 생성 시각 순서와 일치한다는 점이 특징입니다. 다만 UUID처럼 IETF 표준 포맷은 아니고 별도의 공개 스펙으로 관리됩니다."}},

@@ -54,6 +54,7 @@ html[lang="en"] .guide-links{display:none;}
 </script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://modoohub.com/jwt-decoder.html">
+<meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="JWT 디코더 | MODOO HUB">
 <meta property="og:description" content="JWT 디코더. JWT 토큰을 붙여넣어 Header·Payload·Signature를 확인하고 만료 시간과 클레임을 검사합니다. 토큰은 서버로 전송되지 않습니다.">
 <meta property="og:image" content="https://modoohub.com/og-image.png">
@@ -65,101 +66,134 @@ html[lang="en"] .guide-links{display:none;}
 {
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  "inLanguage": "ko",
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "What is a JWT?",
+      "name": "토큰은 얼마나 커도 되나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "JWT (JSON Web Token) is a compact token format for securely transmitting information between parties. It consists of three Base64URL-encoded parts — Header, Payload, Signature — separated by dots."
+        "text": "JWT는 HTTP 헤더로 오가므로 실무에서는 4~8KB 이내를 권장합니다. 클레임을 많이 넣어 8KB를 넘기면 프록시·서버의 헤더 크기 제한(흔히 8KB)에 걸려 431 응답이 날 수 있습니다. 권한 목록이 길다면 토큰에 다 담지 말고 사용자 ID만 담아 서버에서 조회하세요."
       }
     },
     {
       "@type": "Question",
-      "name": "Is a JWT encrypted?",
+      "name": "Base64URL과 일반 Base64는 무엇이 다른가요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. A standard JWT (JWS) is signed, not encrypted. The Payload is only Base64-encoded, so anyone can read it. Never put sensitive data like passwords or personal IDs in the Payload."
+        "text": "JWT는 URL·헤더에서 안전하도록 '+'를 '-', '/'를 '_'로 바꾸고 끝의 '=' 패딩을 생략합니다. 복사한 토큰 끝에 '='가 없어도 정상이며, 디코딩할 때는 길이를 4의 배수로 맞추려고 패딩을 다시 붙입니다."
       }
     },
     {
       "@type": "Question",
-      "name": "How do I check the expiry time (exp) of a JWT?",
+      "name": "한글 클레임이 깨져 보이는 이유는?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Paste the token and the tool automatically parses the exp claim, displaying the expiry date and time in human-readable format along with whether it has already expired."
+        "text": "이 디코더는 Payload를 UTF-8로 디코딩하므로 표준 JWT의 한글 클레임은 정확히 표시됩니다. 여전히 깨져 보인다면 토큰 자체가 UTF-8이 아닌 인코딩으로 만들어진 경우입니다. 토큰 발급 시 Payload를 UTF-8로 인코딩해 다시 발급받아야 합니다."
       }
     },
     {
       "@type": "Question",
-      "name": "Can this tool verify a JWT signature?",
+      "name": "JWT란 무엇인가요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Signature verification requires the server's secret key (HS256) or public key (RS256). This tool only decodes the token to inspect its contents."
+        "text": "JWT(JSON Web Token)는 당사자 간 정보를 안전하게 전달하기 위한 토큰 형식입니다. Header.Payload.Signature 세 부분이 점(.)으로 구분되며 각 부분은 Base64URL로 인코딩됩니다."
       }
     },
     {
       "@type": "Question",
-      "name": "What is the security risk of alg:none in a JWT header?",
+      "name": "JWT는 암호화되어 있나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "alg:none means no signature. Servers that accept it are vulnerable to token forgery attacks where anyone can craft a valid-looking token. Always reject alg:none on the server side."
+        "text": "아닙니다. JWT는 서명으로 무결성을 보장하지만 Payload는 Base64 인코딩만 되어 있어 누구나 읽을 수 있습니다. 민감한 정보(비밀번호, 개인정보 등)를 Payload에 포함하지 마세요."
       }
     },
     {
       "@type": "Question",
-      "name": "What is the difference between iat, exp, and nbf claims?",
+      "name": "JWT 만료시간(exp)을 어떻게 확인하나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "iat (Issued At) is the creation time, exp (Expiration) is the expiry time, and nbf (Not Before) is the earliest valid time. All use Unix timestamps and are defined in RFC 7519."
+        "text": "토큰을 붙여넣으면 Payload의 exp 클레임을 자동으로 파싱해 만료 여부와 시간을 사람이 읽기 쉬운 형태로 표시합니다."
       }
     },
     {
       "@type": "Question",
-      "name": "What is the difference between RS256 and HS256?",
+      "name": "JWT 서명(Signature)을 이 도구로 검증할 수 있나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "HS256 uses a symmetric secret key for both signing and verification. RS256 uses asymmetric keys — private key to sign, public key to verify. RS256 is preferred when sharing verification with external services."
+        "text": "아닙니다. 서명 검증은 서버의 비밀키(secret)나 공개키가 필요합니다. 이 도구는 토큰 디코딩(내용 확인)만 지원하며 서명 유효성은 확인하지 않습니다."
       }
     },
     {
       "@type": "Question",
-      "name": "Should I store JWTs in cookies or localStorage?",
+      "name": "JWT의 alg 헤더가 none이면 어떤 문제가 있나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "HttpOnly + Secure cookies are safer against XSS attacks since JavaScript cannot access them. localStorage is vulnerable to XSS. Cookies require CSRF protection, but that's manageable."
+        "text": "alg:none은 서명이 없음을 의미합니다. 이를 허용하는 서버는 토큰 위변조 공격에 취약합니다. 반드시 서버에서 alg:none을 거부하도록 설정하세요."
       }
     },
     {
       "@type": "Question",
-      "name": "What should I do if a JWT is stolen?",
+      "name": "iat, exp, nbf 클레임의 차이는 무엇인가요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "JWTs are stateless and hard to revoke by default. Mitigations include token blocklists, short expiry times, and Refresh Token rotation to limit the damage window."
+        "text": "iat(Issued At)는 발급 시각, exp(Expiration)는 만료 시각, nbf(Not Before)는 유효 시작 시각을 Unix 타임스탬프로 나타냅니다. 모두 RFC 7519 표준 클레임입니다."
       }
     },
     {
       "@type": "Question",
-      "name": "What information should I put in the JWT Payload?",
+      "name": "RS256과 HS256의 차이는 무엇인가요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Include only the minimum data needed for authorization: user ID, roles, scopes, issuer. Never include passwords, credit card numbers, or other sensitive data — the Payload is readable by anyone."
+        "text": "HS256은 대칭키 방식으로 동일한 비밀키로 서명과 검증을 합니다. RS256은 비대칭키 방식으로 개인키로 서명하고 공개키로 검증합니다. 외부 서비스와 검증을 공유할 때 RS256이 더 안전합니다."
       }
     },
     {
       "@type": "Question",
-      "name": "What is the difference between an Access Token and a Refresh Token?",
+      "name": "JWT를 쿠키에 저장할까요, localStorage에 저장할까요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Access Tokens have a short lifetime (minutes to an hour) and authenticate API requests. Refresh Tokens have a longer lifetime and are used only to obtain new Access Tokens."
+        "text": "HttpOnly + Secure 쿠키 저장이 XSS 공격으로부터 안전합니다. localStorage는 JavaScript로 접근 가능해 XSS에 취약합니다. 쿠키는 CSRF 대책도 함께 적용해야 합니다."
       }
     },
     {
       "@type": "Question",
-      "name": "Is my JWT sent to a server when I use this tool?",
+      "name": "JWT 토큰이 탈취되면 어떻게 해야 하나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. All decoding is performed locally in your browser's JavaScript. You can safely paste production JWTs to inspect their contents."
+        "text": "JWT는 기본적으로 서버에서 무효화하기 어렵습니다. 대응 방안으로 토큰 블랙리스트, 짧은 만료 시간 설정, Refresh Token 회전(rotation) 방식을 사용합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "JWT Payload에 어떤 정보를 담아야 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "사용자 ID, 역할(role), 권한(scope), 발급자(iss) 등 인증에 필요한 최소한의 정보만 포함하세요. 비밀번호, 카드번호 등 민감한 정보는 절대 포함하지 마세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Refresh Token과 Access Token의 차이는 무엇인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Access Token은 짧은 만료 시간(수 분~1시간)을 가지며 API 요청 인증에 사용됩니다. Refresh Token은 긴 유효기간을 가지며 새로운 Access Token을 발급받는 데만 사용됩니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "입력한 JWT가 서버로 전송되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "아닙니다. 모든 디코딩은 브라우저의 JavaScript에서 처리됩니다. 실제 서비스의 JWT 토큰도 안전하게 디코딩해 내용을 확인할 수 있습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Base64URL과 일반 Base64는 무엇이 다른가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "JWT는 URL·헤더에서 안전하도록 \\'+\\'를 \\'-\\', \\'/\\'를 \\'_\\'로 바꾸고 끝의 \\'=\\' 패딩을 생략합니다. 복사한 토큰 끝에 \\'=\\'가 없어도 정상이며, 디코딩할 때는 길이를 4의 배수로 맞추려고 패딩을 다시 붙입니다."
       }
     }
   ]
@@ -168,8 +202,8 @@ html[lang="en"] .guide-links{display:none;}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "JWT Decoder",
+  "@type": "WebApplication", "inLanguage": "ko",
+  "name": "JWT 디코더 - JWT 토큰 분석 및 검증",
   "url": "https://modoohub.com/jwt-decoder.html",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "All",
@@ -178,7 +212,7 @@ html[lang="en"] .guide-links{display:none;}
     "price": "0",
     "priceCurrency": "USD"
   },
-  "description": "Free online JWT decoder. Decode JWT headers and payloads, inspect claims, and check expiry times instantly in your browser."
+  "description": "JWT 디코더. JWT 토큰을 붙여넣어 Header·Payload·Signature를 확인하고 만료 시간과 클레임을 검사합니다. 토큰은 서버로 전송되지 않습니다."
 }
 </script>
 <link rel="canonical" href="https://modoohub.com/jwt-decoder.html">
@@ -190,40 +224,6 @@ html[lang="en"] .guide-links{display:none;}
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to Decode a JWT Token",
-  "description": "Decode and inspect the header, payload, and signature of a JSON Web Token.",
-  "step": [
-    {
-      "@type": "HowToStep",
-      "position": 1,
-      "name": "Open the JWT Decoder",
-      "text": "Navigate to the JWT Decoder tool on MODOO HUB."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 2,
-      "name": "Paste your JWT",
-      "text": "Paste the full JWT token (three dot-separated parts) into the input field."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 3,
-      "name": "View decoded sections",
-      "text": "The tool displays the decoded header and payload as readable JSON."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 4,
-      "name": "Check expiration",
-      "text": "Verify the exp claim to confirm whether the token is still valid."
-    }
-  ]
-}
-</script>
 <script src="/consent.js"></script>
 <script src="/mh-i18n-common.js" defer></script>
 </head>

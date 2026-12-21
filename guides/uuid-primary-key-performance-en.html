@@ -12,6 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://modoohub.com/guides/uuid-primary-key-performance-en.html">
 <meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:image" content="https://modoohub.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Why UUID Primary Keys Slow Down Your Database">
@@ -31,7 +32,7 @@
 {"@context":"https://schema.org","@type":"Article","headline":"Why UUID Primary Keys Slow Down Your Database — B-Tree Page Splits and the v7/ULID Fix","description":"Why does using UUID v4 as a relational database primary key (clustered index) hurt insert performance? A look at B-tree page splits and cache locality loss, plus how UUID v7 and ULID solve it.","datePublished":"2026-08-19","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@context":"https://schema.org","@type":"FAQPage", "inLanguage": "en","mainEntity":[
 {"@type":"Question","name":"Why does using UUID v4 as a primary key slow things down?","acceptedAnswer":{"@type":"Answer","text":"UUID v4's 122 random bits mean every newly inserted value lands at an unpredictable position in the index's sort order. Since engines like InnoDB use the primary key as the clustered index, this random insertion keeps splitting already-full B-tree leaf pages (a page split), and it also raises the odds that the target page isn't already in the buffer pool, which drives up disk I/O."}},
 {"@type":"Question","name":"How does UUID v7 solve this problem?","acceptedAnswer":{"@type":"Answer","text":"UUID v7 puts a millisecond-precision Unix timestamp in the top 48 of its 128 bits and fills the rest with random data, so the value itself is roughly sorted by creation time. That means new rows mostly get appended sequentially at the rightmost end of the index (the most recent page), which greatly reduces page splits — similar to an auto-increment integer primary key."}},
 {"@type":"Question","name":"How is ULID different from UUID?","acceptedAnswer":{"@type":"Answer","text":"ULID is also a 128-bit identifier, structured as a 48-bit timestamp plus 80 bits of randomness, represented as a 26-character Base32-encoded string. Like UUID v7, it sorts chronologically, which solves the index insert-locality problem, and its defining trait is that string sort order matches creation-time order exactly. Unlike UUID, though, it isn't an IETF standard format — it's maintained as a separate open spec."}},

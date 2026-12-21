@@ -648,6 +648,8 @@ def check_meta(pages, page_map):
             err(f"canonical 중복({len(ps)}): {ps[:4]} → {href}")
     # 자기참조 확인
     bad_self = 0
+    no_og_url = 0
+    bad_og_url = 0
     for path, page in page_map.items():
         hrefs = [a["href"] for tag, a in page.tags
                  if tag == "link" and a.get("rel") == "canonical"]
@@ -659,6 +661,15 @@ def check_meta(pages, page_map):
         elif hrefs[0] != want:
             bad_self += 1
             warn(f"canonical 자기참조 아님: {path} → {hrefs[0]}")
+        # og:url 은 canonical 과 같아야 한다(누락도 오류)
+        ogurls = [a.get("content", "") for t, a in page.tags
+                  if t == "meta" and a.get("property") == "og:url"]
+        if not ogurls:
+            no_og_url += 1
+            err(f"og:url 없음: {path}")
+        elif ogurls[0] != (hrefs[0] if hrefs else want):
+            bad_og_url += 1
+            err(f"og:url ≠ canonical: {path} → {ogurls[0]}")
     # hreflang 대상 존재
     bad_alt = 0
     for path, page in page_map.items():
@@ -669,7 +680,7 @@ def check_meta(pages, page_map):
                 if resolve(p, path, set(page_map)) is None:
                     bad_alt += 1
                     err(f"hreflang 대상 없음: {path} → {a['href']}")
-    print(f"[5] 메타: title 없음 {no_title} / title중복 "
+    print(f"[5] 메타: title 없음 {no_title} / og:url 누락 {no_og_url} / og:url≠canonical {bad_og_url} / title중복 "
           f"{sum(1 for v in titles.values() if len(v) > 1)} / canonical 비자기참조 {bad_self}"
           f" / hreflang 깨짐 {bad_alt}")
 
@@ -813,6 +824,129 @@ def check_en_hangul(page_map):
 
 
 # --------------------------------------------------------------------------- #
+def _i18n_ko_spans(raw):
+    """EN 정적 판의 _i18n = { ko:{...}, en:{...} } 중 데드 ko 블록 범위."""
+    def match_brace(open_pos):
+        i, depth, n = open_pos, 0, len(raw)
+        while i < n:
+            c = raw[i]
+            if c in "\"'`":
+                q = c; i += 1
+                while i < n:
+                    if raw[i] == "\\": i += 2; continue
+                    if raw[i] == q: break
+                    i += 1
+            elif c == "{": depth += 1
+            elif c == "}":
+                depth -= 1
+                if depth == 0: return i
+            i += 1
+        return n - 1
+    spans = []
+    for m in re.finditer(r"_i18n\s*=\s*\{", raw):
+        obj_open = raw.find("{", m.start())
+        obj_close = match_brace(obj_open)
+        mk = re.search(r"\bko\s*:\s*\{", raw[obj_open:obj_close])
+        if not mk: continue
+        ko_open = raw.find("{", obj_open + mk.start())
+        spans.append((ko_open, match_brace(ko_open) + 1))
+    return spans
+
+
+EN_LINK_SKIP = {"privacy.html", "about.html", "contact.html", "terms.html",
+                "guides/index.html", "index.html", "404.html", "../index.html", "/index.html", "/"}
+
+
+def check_en_links(served):
+    """[9] EN 정적 판(정적 HTML + _i18n.en)이 영문 쌍이 있는 KO 페이지로 링크하지 않는지."""
+    leak = 0
+    pat = re.compile(r'(?<![.\w$-])href=(\\?["\'])([^"\'\\?#<>\s]+?\.html)((?:[?#][^"\'\\<>]*)?)\1')
+    skip_targets = {"privacy.html", "about.html", "contact.html", "terms.html",
+                    "guides/index.html", "index.html", "404.html"}
+    for path in sorted(served):
+        if not path.endswith("-en.html"):
+            continue
+        rel = path.lstrip("/")
+        if not (rel.count("/") == 0 or rel.startswith("category/") or rel.startswith("guides/")):
+            continue
+        raw = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        spans = _i18n_ko_spans(raw)
+        code_spans = [(m.start(), m.end()) for m in re.finditer(r"<script\b.*?</script>|<style\b.*?</style>", raw, re.S)]
+        base = os.path.dirname(rel)
+        for m in pat.finditer(raw):
+            if any(a <= m.start() < b for a, b in spans) or any(a <= m.start() < b for a, b in code_spans):
+                continue
+            h, tail = m.group(2), m.group(3) or ""
+            if h.startswith(("http", "//", "/")) or "$" in h or "{" in h or "lang=" in tail:
+                continue
+            if h.endswith("-en.html"):
+                continue
+            ts = raw.rfind("<", 0, m.start()); te = raw.find(">", m.end())
+            tag = raw[ts:te + 1] if ts >= 0 and te >= 0 else ""
+            if any(x in tag for x in ('hreflang="ko"', "hreflang='ko'", 'lang="ko"', "lang='ko'", "lang-toggle")):
+                continue
+            cand = os.path.normpath(os.path.join(base, h)).replace("\\", "/")
+            if cand.startswith("..") or cand == rel:
+                continue
+            if os.path.basename(cand) in skip_targets or cand in skip_targets:
+                continue
+            encand = "loan-calculator-en.html" if cand == "loan-calc.html" else cand[:-5] + "-en.html"
+            if not os.path.exists(os.path.join(ROOT, encand)):
+                continue
+            leak += 1
+            err(f"영문 페이지가 한국어 페이지로 링크(영문 쌍 존재): {rel} → {h}")
+    print(f"[9] 영문→한국어 내부 링크 누수: {leak}")
+
+
+def check_en_jsonld_urls(page_map):
+    """[10] EN 페이지 JSON-LD의 절대 URL이 KO 페이지를 가리키지 않는지."""
+    bad = 0
+    for path in sorted(page_map):
+        if not path.endswith("-en.html"):
+            continue
+        rel = path.lstrip("/")
+        if not (rel.count("/") == 0 or rel.startswith("category/") or rel.startswith("guides/")):
+            continue
+        raw = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        for b in re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', raw, re.S):
+            if len(b) > 60000:
+                continue
+            for u in re.findall(r'https://modoohub\.com/[A-Za-z0-9_\-/]+\.html', b):
+                if u.endswith("-en.html"):
+                    continue
+                bad += 1
+                err(f"영문 페이지 JSON-LD가 한국어 URL을 가리킴: {path} → {u}")
+    print(f"[10] 영문 JSON-LD 한국어 URL: {bad}")
+
+
+def check_ko_webapp_lang(page_map):
+    """[11] KO 색인 가능 루트 페이지의 WebApplication JSON-LD가 영문만인지."""
+    bad = 0
+    for path, page in sorted(page_map.items()):
+        if path.endswith("-en.html") or path.count("/") != 1:
+            continue
+        if path == "/404.html" or re.match(r"/naver[0-9a-f]+\.html$", path):
+            continue
+        if any(t == "meta" and a.get("name", "").lower() == "robots" and "noindex" in a.get("content", "").lower()
+               for t, a in page.tags):
+            continue
+        if 'http-equiv="refresh"' in page.raw:
+            continue
+        for b in re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', page.raw, re.S):
+            if len(b) > 60000 or "WebApplication" not in b:
+                continue
+            try:
+                d = json.loads(b)
+            except Exception:
+                continue
+            if isinstance(d, dict) and d.get("@type") == "WebApplication":
+                txt = json.dumps(d, ensure_ascii=False)
+                if len(txt) > 150 and not re.search(r"[가-힣]", txt):
+                    bad += 1
+                    err(f"KO 페이지 WebApplication 스키마가 영문만: {path}")
+    print(f"[11] KO WebApplication 영문 스키마: {bad}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--verbose", action="store_true")
@@ -833,6 +967,9 @@ def main():
     check_serving(served)
     check_fonts(pages, page_map)
     check_en_hangul(page_map)
+    check_en_links(served)
+    check_en_jsonld_urls(page_map)
+    check_ko_webapp_lang(page_map)
 
     print()
     for w in warnings[:400] if args.verbose else warnings[:10]:

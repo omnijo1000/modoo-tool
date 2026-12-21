@@ -12,6 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://modoohub.com/guides/yaml-norway-problem-boolean-parsing-en.html">
 <meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:image" content="https://modoohub.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="YAML&#x27;s Norway Problem — Why an Unquoted NO Becomes false">
@@ -31,7 +32,7 @@
 {"@context":"https://schema.org","@type":"Article","headline":"YAML's Norway Problem — Why an Unquoted NO Becomes false","description":"YAML 1.1 parsers auto-interpret unquoted no/yes/on/off as booleans, which turns the country code NO (Norway) into false. The real difference between YAML 1.1 and 1.2, and which spec this site's tools follow.","datePublished":"2026-08-19","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@context":"https://schema.org","@type":"FAQPage", "inLanguage": "en","mainEntity":[
 {"@type":"Question","name":"What exactly is YAML's Norway Problem?","acceptedAnswer":{"@type":"Answer","text":"Under the YAML 1.1 spec, unquoted words like no, yes, on, off, y, and n are automatically interpreted as the booleans true/false. Because of this, writing the ISO 3166 country code NO (Norway) unquoted as country: NO gets parsed not as the string 'NO' but as the boolean false — a well-known bug that came to be called the Norway Problem."}},
 {"@type":"Question","name":"What's the actual difference between YAML 1.1 and 1.2 in boolean handling?","acceptedAnswer":{"@type":"Answer","text":"YAML 1.1 broadly recognizes y, Y, yes, Yes, YES, n, N, no, No, NO, true, True, TRUE, false, False, FALSE, on, On, ON, off, Off, OFF as booleans. The YAML 1.2 core schema, revised in 2009, narrows that down to only true/false (and case variants) — words like no or on are no longer treated as booleans automatically and remain plain strings."}},
 {"@type":"Question","name":"Which spec version does this site's YAML tool follow?","acceptedAnswer":{"@type":"Answer","text":"This site's YAML tools, including yaml-validator.html, use the js-yaml 4.x library, which follows the YAML 1.2 core schema by default. So validating country: NO here parses it correctly as the string 'NO', not false."}},
@@ -108,14 +109,14 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
   <p>The YAML 1.2 spec, revised in 2009, tackled this confusion head-on. It narrowed the core schema's range of strings auto-recognized as booleans down to just <code>true/false</code> (and case variants like <code>True/TRUE</code>), and stopped giving <code>yes/no/on/off</code> any special treatment — they're now left as plain strings. In other words, a parser that follows YAML 1.2 parses <code>country: NO</code> as the plain string "NO." But a spec change doesn't mean every implementation immediately caught up. PyYAML's default loaders (<code>yaml.load</code>, <code>yaml.safe_load</code>), widely used in the Python ecosystem, are known to still operate on YAML 1.1 rules — meaning the same file can be interpreted differently depending on which language or library reads it, something worth keeping in mind in practice at all times.</p>
 
   <h2>4. Which rule does this site's tool follow?</h2>
-  <p>This site's YAML-related tools, including the <a href="../yaml-validator.html">YAML Validator</a>, use the JavaScript library <strong>js-yaml 4.x</strong> as the parsing engine, and this library follows the <strong>YAML 1.2 core schema</strong> by default. So if you enter <code>country: NO</code> into this tool and validate it, you'll see it correctly parsed as the string "NO," not the boolean false. That said, this behavior is specific to this site's tools — if a server backend re-reads the same file with a parser that follows YAML 1.1 rules, like PyYAML's default loader, the result can differ. That's why quoting any string that overlaps with a boolean candidate word — country codes, on/off switch values, and the like — is the safest habit, regardless of which parser you're using.</p>
+  <p>This site's YAML-related tools, including the <a href="../yaml-validator-en.html">YAML Validator</a>, use the JavaScript library <strong>js-yaml 4.x</strong> as the parsing engine, and this library follows the <strong>YAML 1.2 core schema</strong> by default. So if you enter <code>country: NO</code> into this tool and validate it, you'll see it correctly parsed as the string "NO," not the boolean false. That said, this behavior is specific to this site's tools — if a server backend re-reads the same file with a parser that follows YAML 1.1 rules, like PyYAML's default loader, the result can differ. That's why quoting any string that overlaps with a boolean candidate word — country codes, on/off switch values, and the like — is the safest habit, regardless of which parser you're using.</p>
 
   <h2>5. Summary — a checklist for writing YAML</h2>
   <ul>
     <li><strong>Check for boolean-candidate words</strong>: first check whether any string value (country codes, switch names, etc.) overlaps with no, yes, on, off, y, or n.</li>
     <li><strong>Always quote anything ambiguous</strong>: wrapping it in quotes, like <code>country: "NO"</code>, locks it in as a string no matter which parser reads it.</li>
     <li><strong>Check your parser's version</strong>: check the docs for whichever library you're using to see whether it follows YAML 1.1 or 1.2 rules.</li>
-    <li><strong>Verify the actual parsed result with a validation tool</strong>: before deploying, check the actual parsed structure visually with the <a href="../yaml-validator.html">YAML Validator</a>.</li>
+    <li><strong>Verify the actual parsed result with a validation tool</strong>: before deploying, check the actual parsed structure visually with the <a href="../yaml-validator-en.html">YAML Validator</a>.</li>
   </ul>
 
   <h2>Frequently Asked Questions</h2>

@@ -12,6 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://modoohub.com/guides/url-double-encoding-plus-vs-percent20-en.html">
 <meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:image" content="https://modoohub.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Why Double Encoding (%2520) Happens">
@@ -31,7 +32,7 @@
 {"@context":"https://schema.org","@type":"Article","headline":"Why Double Encoding (%2520) Happens — encodeURIComponent and the '+' Trap","description":"Encoding an already-encoded URL turns %20 into %2520. A look at the difference between form data's '+' and API's '%20' for representing spaces, plus practical checkpoints to prevent double encoding.","datePublished":"2026-08-19","dateModified":"2026-12-14","author":{"@type":"Organization","name":"MODOO HUB"}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@context":"https://schema.org","@type":"FAQPage", "inLanguage": "en","mainEntity":[
 {"@type":"Question","name":"Why does %2520 happen?","acceptedAnswer":{"@type":"Answer","text":"It happens when a string that's already percent-encoded gets encoded a second time. A single space first becomes %20 during the first encoding pass. If that string is then encoded again without checking whether it's already encoded, the % character in %20 itself gets re-encoded to %25, leaving %2520 as the final result. If the server decodes this value only once, what's left isn't a space but the literal string '%20'."}},
 {"@type":"Question","name":"Do HTML forms and REST APIs encode spaces differently?","acceptedAnswer":{"@type":"Answer","text":"Yes. An HTML form with method=GET follows the application/x-www-form-urlencoded spec and encodes a space as +. A REST API request built with the commonly used encodeURIComponent(), on the other hand, encodes a space as %20. Both are valid representations, but depending on which spec the server parses against, a + may be misread as a literal '+' character instead of a space."}},
 {"@type":"Question","name":"Should I use encodeURIComponent or encodeURI to avoid double encoding?","acceptedAnswer":{"@type":"Answer","text":"Neither function prevents double encoding on its own. What matters is clearly distinguishing what you're encoding. Encode individual query parameter values with encodeURIComponent, and encode an already-assembled full URL with encodeURI — the key to avoiding double encoding is never re-encoding a value with another function after it's already been encoded."}},
@@ -105,7 +106,7 @@ details.faq-item p{padding:10px 14px;font-size:13px;color:var(--text-dim);line-h
   <p>Separate from double encoding, there's another source of confusion: there are actually two different ways to represent a space in the first place. When an HTML form is submitted with <code>method="GET"</code>, it follows the <code>application/x-www-form-urlencoded</code> spec and represents a space as a <code>+</code> sign. <code>encodeURIComponent()</code>, commonly used when building REST API requests, represents a space as <code>%20</code> instead. Both notations are valid by spec, but a <code>+</code> outside a form-data context can be interpreted as a literal plus sign — so if you feed a query string built from a form directly into a REST API parser, that <code>+</code> can end up misread as an actual '+' character instead of a space.</p>
 
   <h2>3. How to prevent double encoding in practice</h2>
-  <p>As this site's <a href="../url-encoder.html">URL Encoder</a> explains, <code>encodeURIComponent</code> is designed for encoding a "single" query parameter value, while <code>encodeURI</code> is designed for encoding an "entire," already-assembled URL. Double encoding usually happens when that distinction gets blurred — typically in defensive code that re-encodes a value "just in case" it wasn't already encoded. The most reliable safeguard is to first try decoding a value with <code>decodeURIComponent</code> before encoding it, to check whether it's already encoded. If a string shows <code>%25</code> or a repeating <code>%2X</code> pattern, suspect double encoding and go back to check the original state.</p>
+  <p>As this site's <a href="../url-encoder-en.html">URL Encoder</a> explains, <code>encodeURIComponent</code> is designed for encoding a "single" query parameter value, while <code>encodeURI</code> is designed for encoding an "entire," already-assembled URL. Double encoding usually happens when that distinction gets blurred — typically in defensive code that re-encodes a value "just in case" it wasn't already encoded. The most reliable safeguard is to first try decoding a value with <code>decodeURIComponent</code> before encoding it, to check whether it's already encoded. If a string shows <code>%25</code> or a repeating <code>%2X</code> pattern, suspect double encoding and go back to check the original state.</p>
 
   <h2>4. Summary</h2>
   <ul>
