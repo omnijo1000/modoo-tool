@@ -861,33 +861,40 @@ def check_en_links(served):
     """[9] EN 정적 판(정적 HTML + _i18n.en)이 영문 쌍이 있는 KO 페이지로 링크하지 않는지."""
     leak = 0
     pat = re.compile(r'(?<![.\w$-])href=(\\?["\'])([^"\'\\?#<>\s]+?\.html)((?:[?#][^"\'\\<>]*)?)\1')
+    skip_targets = {"privacy.html", "about.html", "contact.html", "terms.html",
+                    "guides/index.html", "index.html", "404.html"}
     for path in sorted(served):
         if not path.endswith("-en.html"):
             continue
-        if path.count("/") != 1 and not path.startswith("category/"):
-            continue
         rel = path.lstrip("/")
+        if not (rel.count("/") == 0 or rel.startswith("category/") or rel.startswith("guides/")):
+            continue
         raw = open(os.path.join(ROOT, rel), encoding="utf-8").read()
         spans = _i18n_ko_spans(raw)
+        code_spans = [(m.start(), m.end()) for m in re.finditer(r"<script\b.*?</script>|<style\b.*?</style>", raw, re.S)]
         base = os.path.dirname(rel)
         for m in pat.finditer(raw):
-            if any(a <= m.start() < b for a, b in spans):
+            if any(a <= m.start() < b for a, b in spans) or any(a <= m.start() < b for a, b in code_spans):
                 continue
             h, tail = m.group(2), m.group(3) or ""
-            if h.startswith(("http", "//", "/", "../")) or "$" in h or "{" in h or "lang=" in tail:
+            if h.startswith(("http", "//", "/")) or "$" in h or "{" in h or "lang=" in tail:
                 continue
-            if h in EN_LINK_SKIP or h.endswith("-en.html"):
+            if h.endswith("-en.html"):
+                continue
+            ts = raw.rfind("<", 0, m.start()); te = raw.find(">", m.end())
+            tag = raw[ts:te + 1] if ts >= 0 and te >= 0 else ""
+            if any(x in tag for x in ('hreflang="ko"', "hreflang='ko'", 'lang="ko"', "lang='ko'", "lang-toggle")):
                 continue
             cand = os.path.normpath(os.path.join(base, h)).replace("\\", "/")
-            if cand == rel:
+            if cand.startswith("..") or cand == rel:
+                continue
+            if os.path.basename(cand) in skip_targets or cand in skip_targets:
                 continue
             encand = "loan-calculator-en.html" if cand == "loan-calc.html" else cand[:-5] + "-en.html"
             if not os.path.exists(os.path.join(ROOT, encand)):
                 continue
-            if base and not encand.startswith(base + "/"):
-                continue
             leak += 1
-            err(f"영문 페이지가 한국어 페이지로 링크(영문 쌍 존재): {path} → {h}")
+            err(f"영문 페이지가 한국어 페이지로 링크(영문 쌍 존재): {rel} → {h}")
     print(f"[9] 영문→한국어 내부 링크 누수: {leak}")
 
 
@@ -897,9 +904,10 @@ def check_en_jsonld_urls(page_map):
     for path in sorted(page_map):
         if not path.endswith("-en.html"):
             continue
-        if path.count("/") != 1 and not path.startswith("category/"):
+        rel = path.lstrip("/")
+        if not (rel.count("/") == 0 or rel.startswith("category/") or rel.startswith("guides/")):
             continue
-        raw = open(os.path.join(ROOT, path.lstrip("/")), encoding="utf-8").read()
+        raw = open(os.path.join(ROOT, rel), encoding="utf-8").read()
         for b in re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', raw, re.S):
             if len(b) > 60000:
                 continue
