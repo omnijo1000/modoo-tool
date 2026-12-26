@@ -947,6 +947,30 @@ def check_ko_webapp_lang(page_map):
     print(f"[11] KO WebApplication 영문 스키마: {bad}")
 
 
+LANG_ROUTE_SKIP = {"/index.html", "/about.html", "/contact.html", "/terms.html", "/privacy.html", "/404.html"}
+
+
+def check_lang_route(page_map):
+    """[12] hreflang 쌍(ko/en)이 있는 페이지는 브라우저 언어(navigator.language)로 언어를 바꾸지 않는다.
+
+    Googlebot은 en-US 로케일로 렌더링하므로, KO 페이지가 navigator.language 로 영어로 전환되면
+    KO/EN 두 URL 이 같은 영문 DOM 으로 렌더링돼 '중복 페이지, Google이 다른 표준 선택' 이 발생한다.
+    언어는 URL(hreflang)이 결정하고, 사용자가 토글을 누른 경우(?lang=/localStorage)에만 바뀌어야 한다.
+    """
+    bad = 0
+    for path, page in sorted(page_map.items()):
+        if path in LANG_ROUTE_SKIP:
+            continue
+        has_alt = any(t == "link" and a.get("rel") == "alternate" and a.get("hreflang") in ("ko", "en")
+                      for t, a in page.tags)
+        if not has_alt:
+            continue
+        if "navigator.language" in page.raw:
+            bad += 1
+            err(f"hreflang 페이지가 브라우저 언어(navigator.language)로 자동 전환: {path}")
+    print(f"[12] hreflang 페이지 브라우저-언어 자동전환: {bad}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--verbose", action="store_true")
@@ -970,6 +994,7 @@ def main():
     check_en_links(served)
     check_en_jsonld_urls(page_map)
     check_ko_webapp_lang(page_map)
+    check_lang_route(page_map)
 
     print()
     for w in warnings[:400] if args.verbose else warnings[:10]:
